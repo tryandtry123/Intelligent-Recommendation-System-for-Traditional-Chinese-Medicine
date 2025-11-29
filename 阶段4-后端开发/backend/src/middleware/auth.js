@@ -1,0 +1,41 @@
+const jwt = require('jsonwebtoken');
+const User = require('../models/User');
+
+/**
+ * 保护路由中间件
+ * 验证请求头中的 Bearer Token
+ */
+exports.protect = async (req, res, next) => {
+    let token;
+
+    if (
+        req.headers.authorization &&
+        req.headers.authorization.startsWith('Bearer')
+    ) {
+        try {
+            // 获取Token (Bearer <token>)
+            token = req.headers.authorization.split(' ')[1];
+
+            // 验证Token
+            const decoded = jwt.verify(token, process.env.JWT_SECRET || 'secret_key_fallback_do_not_use_in_production');
+
+            // 获取用户并挂载到req对象
+            req.user = await User.findById(decoded.id);
+
+            next();
+        } catch (error) {
+            console.error('Token验证失败:', error);
+            return res.status(401).json({
+                success: false,
+                message: '未授权，Token无效'
+            });
+        }
+    }
+
+    if (!token) {
+        return res.status(401).json({
+            success: false,
+            message: '未授权，无Token'
+        });
+    }
+};
