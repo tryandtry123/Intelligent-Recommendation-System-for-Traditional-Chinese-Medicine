@@ -694,5 +694,213 @@
         ],
         "usage": "水煎服",
         "cautions": "阴虚火旺者慎用"
+    },
+    {
+        "name": "玉屏风散",
+        "pinyin": "yupingfengsan",
+        "category": "补益剂-补气",
+        "composition": [
+            {
+                "herbName": "黄芪",
+                "dosage": "60g",
+                "role": "君药"
+            },
+            {
+                "herbName": "白术",
+                "dosage": "30g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "防风",
+                "dosage": "30g",
+                "role": "佐药"
+            }
+        ],
+        "functions": "益气固表止汗",
+        "indications": [
+            "表虚自汗",
+            "易感风邪",
+            "过敏性鼻炎",
+            "慢性荨麻疹",
+            "反复感冒"
+        ],
+        "source": "《丹溪心法》",
+        "targetConstitution": [
+            "特禀质",
+            "气虚质"
+        ],
+        "usage": "研末，每服6-9g，日2-3次，水煎亦可",
+        "cautions": "表实邪盛者忌用"
+    },
+    {
+        "name": "消风散",
+        "pinyin": "xiaofengsan",
+        "category": "治风剂",
+        "composition": [
+            {
+                "herbName": "荆芥",
+                "dosage": "10g",
+                "role": "君药"
+            },
+            {
+                "herbName": "防风",
+                "dosage": "10g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "蝉蜕",
+                "dosage": "6g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "生地黄",
+                "dosage": "15g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "当归",
+                "dosage": "10g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "苦参",
+                "dosage": "10g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "苍术",
+                "dosage": "10g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "甘草",
+                "dosage": "6g",
+                "role": "使药"
+            }
+        ],
+        "functions": "疏风养血，清热除湿",
+        "indications": [
+            "风疹",
+            "湿疹",
+            "皮肤瘙痒",
+            "荨麻疹",
+            "过敏性皮炎"
+        ],
+        "source": "《外科正宗》",
+        "targetConstitution": [
+            "特禀质",
+            "湿热质",
+            "血瘀质"
+        ],
+        "usage": "水煎服，日1剂",
+        "cautions": "脾虚便溏者慎用"
+    },
+    {
+        "name": "过敏煎",
+        "pinyin": "guominjian",
+        "category": "治风剂",
+        "composition": [
+            {
+                "herbName": "防风",
+                "dosage": "10g",
+                "role": "君药"
+            },
+            {
+                "herbName": "乌梅",
+                "dosage": "10g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "五味子",
+                "dosage": "10g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "银柴胡",
+                "dosage": "10g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "甘草",
+                "dosage": "6g",
+                "role": "使药"
+            }
+        ],
+        "functions": "祛风脱敏，益气固表",
+        "indications": [
+            "过敏性鼻炎",
+            "过敏性哮喘",
+            "过敏性皮肤病",
+            "荨麻疹"
+        ],
+        "source": "《祝谌予临床经验集》",
+        "targetConstitution": [
+            "特禀质"
+        ],
+        "usage": "水煎服，日1剂",
+        "cautions": "无明显禁忌"
+    },
+    {
+        "name": "小青龙汤",
+        "pinyin": "xiaoqinglongtang",
+        "category": "解表剂-辛温解表",
+        "composition": [
+            {
+                "herbName": "麻黄",
+                "dosage": "9g",
+                "role": "君药"
+            },
+            {
+                "herbName": "桂枝",
+                "dosage": "9g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "干姜",
+                "dosage": "9g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "细辛",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "五味子",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "白芍",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "半夏",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "甘草",
+                "dosage": "6g",
+                "role": "使药"
+            }
+        ],
+        "functions": "解表散寒，温肺化饮",
+        "indications": [
+            "风寒表证",
+            "咳嗽气喘",
+            "痰多清稀",
+            "过敏性鼻炎",
+            "支气管哮喘"
+        ],
+        "source": "《伤寒论》",
+        "targetConstitution": [
+            "特禀质",
+            "阳虚质",
+            "痰湿质"
+        ],
+        "usage": "水煎服，日1剂",
+        "cautions": "阴虚干咳无痰者忌用"
     }
 ]

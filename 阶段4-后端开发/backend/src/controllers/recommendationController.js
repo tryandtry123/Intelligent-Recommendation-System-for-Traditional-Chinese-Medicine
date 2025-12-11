@@ -17,10 +17,21 @@ exports.generateRecommendation = async (req, res) => {
         }
 
         // 1. 基于体质的筛选逻辑
-        // 查找适合该体质的方剂
+        // 查找适合该体质的方剂 (targetConstitution 是数组，需要使用 $in 或直接匹配数组元素)
+        console.log('查询体质:', constitution);
+        console.log('体质字节:', Buffer.from(constitution).toString('hex'));
+        const totalCount = await Prescription.countDocuments({});
+        console.log('数据库总方剂数:', totalCount);
+
+        // 先查询所有特禀质方剂确认数据格式
+        const testQuery = await Prescription.find({}).select('name targetConstitution');
+        console.log('数据库中的方剂格式:', JSON.stringify(testQuery.slice(0, 2)));
+
         const matchingPrescriptions = await Prescription.find({
-            targetConstitution: constitution
-        }).select('name category functions indications targetConstitution composition');
+            targetConstitution: constitution  // MongoDB会自动匹配数组中的元素
+        }).select('name category functions indications targetConstitution composition source');
+
+        console.log('查询到的方剂数量:', matchingPrescriptions.length);
 
         if (matchingPrescriptions.length === 0) {
             return res.json({
