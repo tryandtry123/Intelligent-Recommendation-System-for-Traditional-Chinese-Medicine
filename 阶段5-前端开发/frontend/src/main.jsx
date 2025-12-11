@@ -1,24 +1,32 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { AuthProvider } from './contexts/AuthContext';
 import Layout from './components/Layout';
 import Home from './pages/Home';
 import Recommendation from './pages/Recommendation';
+import Herbs from './pages/Herbs';
+import Prescriptions from './pages/Prescriptions';
+import Login from './pages/Login';
+import Register from './pages/Register';
 import './index.css';
 
 const App = () => {
     return (
-        <BrowserRouter>
-            <Layout>
-                <Routes>
-                    <Route path="/" element={<Home />} />
-                    <Route path="/recommend" element={<Recommendation />} />
-                    <Route path="/herbs" element={<div className="text-center py-20">本草百科功能开发中...</div>} />
-                    <Route path="/prescriptions" element={<div className="text-center py-20">方剂大全功能开发中...</div>} />
-                    <Route path="/login" element={<div className="text-center py-20">登录功能开发中...</div>} />
-                </Routes>
-            </Layout>
-        </BrowserRouter>
+        <AuthProvider>
+            <BrowserRouter>
+                <Layout>
+                    <Routes>
+                        <Route path="/" element={<Home />} />
+                        <Route path="/recommend" element={<Recommendation />} />
+                        <Route path="/herbs" element={<Herbs />} />
+                        <Route path="/prescriptions" element={<Prescriptions />} />
+                        <Route path="/login" element={<Login />} />
+                        <Route path="/register" element={<Register />} />
+                    </Routes>
+                </Layout>
+            </BrowserRouter>
+        </AuthProvider>
     );
 };
 

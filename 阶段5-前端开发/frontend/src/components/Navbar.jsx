@@ -1,12 +1,20 @@
 import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { Sprout, Search, BookOpen, User } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Sprout, Search, BookOpen, User, LogOut } from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext';
 
 const Navbar = () => {
     const location = useLocation();
+    const navigate = useNavigate();
+    const { user, isAuthenticated, logout } = useAuth();
 
     const isActive = (path) => {
         return location.pathname === path ? 'text-primary font-bold' : 'text-gray-600 hover:text-primary';
+    };
+
+    const handleLogout = () => {
+        logout();
+        navigate('/');
     };
 
     return (
@@ -40,10 +48,26 @@ const Navbar = () => {
                 </div>
 
                 <div className="flex items-center gap-4">
-                    <Link to="/login" className="btn btn-primary py-2 px-4 text-sm">
-                        <User className="w-4 h-4 mr-2" />
-                        登录
-                    </Link>
+                    {isAuthenticated ? (
+                        <div className="flex items-center gap-3">
+                            <div className="flex items-center gap-2 px-3 py-2 bg-primary/10 rounded-full">
+                                <User className="w-4 h-4 text-primary" />
+                                <span className="text-sm font-medium text-primary">{user?.username}</span>
+                            </div>
+                            <button
+                                onClick={handleLogout}
+                                className="flex items-center gap-1 px-3 py-2 text-sm text-gray-600 hover:text-red-500 transition-colors"
+                            >
+                                <LogOut className="w-4 h-4" />
+                                退出
+                            </button>
+                        </div>
+                    ) : (
+                        <Link to="/login" className="btn btn-primary py-2 px-4 text-sm">
+                            <User className="w-4 h-4 mr-2" />
+                            登录
+                        </Link>
+                    )}
                 </div>
             </div>
         </nav>
@@ -51,3 +75,4 @@ const Navbar = () => {
 };
 
 export default Navbar;
+

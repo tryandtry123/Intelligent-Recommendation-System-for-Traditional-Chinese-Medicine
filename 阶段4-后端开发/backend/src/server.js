@@ -31,17 +31,11 @@ app.get('/api/health', (req, res) => {
     });
 });
 
-// Import routes
-// const herbRoutes = require('./routes/herbs'); // User deleted this file
-// const prescriptionRoutes = require('./routes/prescriptions'); // User deleted this file
-const recommendationRoutes = require('./routes/recommendations');
-const authRoutes = require('./routes/auth');
-
-// Register routes
-// app.use('/api/herbs', herbRoutes); // User deleted this file
-// app.use('/api/prescriptions', prescriptionRoutes); // User deleted this file
-app.use('/api/recommend', recommendationRoutes);
-app.use('/api/auth', authRoutes);
+// 注册路由
+app.use('/api/auth', require('./routes/auth'));
+app.use('/api/recommend', require('./routes/recommendations'));
+app.use('/api/herbs', require('./routes/herbs'));
+app.use('/api/prescriptions', require('./routes/prescriptions'));
 
 const PORT = process.env.PORT || 5000;
 

@@ -1,0 +1,217 @@
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Search, Filter, X } from 'lucide-react';
+
+const Herbs = () => {
+    const [herbs, setHerbs] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [searchTerm, setSearchTerm] = useState('');
+    const [selectedHerb, setSelectedHerb] = useState(null);
+
+    useEffect(() => {
+        fetchHerbs();
+    }, []);
+
+    const fetchHerbs = async () => {
+        try {
+            const response = await axios.get('/api/herbs?limit=100');
+            if (response.data.success) {
+                setHerbs(response.data.data);
+            }
+        } catch (error) {
+            console.error('获取中药材失败:', error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    // 过滤逻辑
+    const filteredHerbs = herbs.filter(herb =>
+        herb.name.includes(searchTerm) ||
+        herb.pinyin.includes(searchTerm.toLowerCase())
+    );
+
+    // 图片加载处理
+    const getHerbImage = (herb) => {
+        if (!herb.pinyin) return '';
+        // 数据库里的pinyin已经没有空格了，直接使用
+        return `/images/herbs/${herb.pinyin}.jpg`;
+    };
+
+    return (
+        <div className="min-h-screen pb-20">
+            {/* 顶部搜索区 */}
+            <div className="bg-primary/5 py-12 mb-8">
+                <div className="container text-center">
+                    <h1 className="text-4xl font-bold mb-6 text-primary">本草百科</h1>
+                    <div className="max-w-xl mx-auto relative">
+                        <input
+                            type="text"
+                            placeholder="搜索中药材（名称或拼音）..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            className="w-full pl-12 pr-4 py-4 rounded-full border-none shadow-lg focus:ring-2 focus:ring-primary/50 outline-none text-lg"
+                        />
+                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-6 h-6" />
+                    </div>
+                </div>
+            </div>
+
+            {/* 列表展示区 */}
+            <div className="container">
+                {loading ? (
+                    <div className="text-center py-20 text-gray-500">加载中...</div>
+                ) : (
+                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+                        {filteredHerbs.map((herb, index) => (
+                            <motion.div
+                                key={herb._id}
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ delay: index * 0.05 }}
+                                whileHover={{ y: -2, boxShadow: "0 4px 12px rgba(0,0,0,0.1)" }}
+                                onClick={() => setSelectedHerb(herb)}
+                                className="glass-card overflow-hidden cursor-pointer group flex flex-row items-center p-2 gap-2"
+                            >
+                                {/* 左侧图片 - 小尺寸 */}
+                                <div className="w-16 h-16 flex-shrink-0 bg-gray-100 rounded-lg overflow-hidden relative">
+                                    <img
+                                        src={getHerbImage(herb)}
+                                        alt={herb.name}
+                                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
+                                        onError={(e) => {
+                                            e.target.onerror = null;
+                                            e.target.src = `https://via.placeholder.com/100x100/e5e7eb/2C5F2D?text=${herb.name}`;
+                                        }}
+                                    />
+                                </div>
+
+                                {/* 右侧信息区域 */}
+                                <div className="flex-1 min-w-0">
+                                    <h3 className="text-sm font-bold text-gray-800 mb-0.5 truncate">{herb.name}</h3>
+                                    <div className="flex flex-wrap gap-1 mb-0.5">
+                                        <span className="text-[10px] px-1.5 py-0.5 bg-green-50 text-green-700 rounded-full border border-green-100">
+                                            {herb.nature}
+                                        </span>
+                                        {(herb.flavor || []).slice(0, 1).map(f => (
+                                            <span key={f} className="text-[10px] px-1.5 py-0.5 bg-yellow-50 text-yellow-700 rounded-full border border-yellow-100">
+                                                {f}
+                                            </span>
+                                        ))}
+                                    </div>
+                                    <p className="text-[10px] text-gray-500 line-clamp-1">
+                                        {herb.functions}
+                                    </p>
+                                </div>
+                            </motion.div>
+                        ))}
+                    </div>
+                )}
+            </div>
+
+            {/* 详情弹窗 */}
+            <AnimatePresence>
+                {selectedHerb && (
+                    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+                        <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            onClick={() => setSelectedHerb(null)}
+                            className="absolute inset-0 bg-black/40 backdrop-blur-sm"
+                        />
+
+                        <motion.div
+                            initial={{ opacity: 0, scale: 0.95, y: 20 }}
+                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                            exit={{ opacity: 0, scale: 0.95, y: 20 }}
+                            className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto relative z-10"
+                        >
+                            <button
+                                onClick={() => setSelectedHerb(null)}
+                                className="sticky top-4 float-right p-2 bg-white/90 rounded-full hover:bg-gray-100 transition-colors z-20 shadow-md"
+                            >
+                                <X className="w-5 h-5" />
+                            </button>
+
+                            {/* 顶部大图 */}
+                            <div className="w-full h-64 bg-gray-50 relative">
+                                <img
+                                    src={getHerbImage(selectedHerb)}
+                                    alt={selectedHerb.name}
+                                    className="w-full h-full object-contain"
+                                    onError={(e) => {
+                                        e.target.onerror = null;
+                                        e.target.src = `https://via.placeholder.com/800x400/e5e7eb/2C5F2D?text=${selectedHerb.name}`;
+                                    }}
+                                />
+                            </div>
+
+                            {/* 详情内容 */}
+                            <div className="w-full p-6">
+                                <div className="mb-6">
+                                    <h2 className="text-3xl font-bold text-primary mb-2">{selectedHerb.name}</h2>
+                                    <p className="text-gray-500 italic font-serif">拼音：{selectedHerb.pinyin}</p>
+                                </div>
+
+                                <div className="space-y-6">
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div className="bg-green-50 p-4 rounded-lg">
+                                            <span className="block text-xs text-green-600 mb-1">性味</span>
+                                            <span className="font-bold text-gray-800">{selectedHerb.nature}，{(selectedHerb.flavor || []).join('、')}</span>
+                                        </div>
+                                        <div className="bg-yellow-50 p-4 rounded-lg">
+                                            <span className="block text-xs text-yellow-600 mb-1">归经</span>
+                                            <span className="font-bold text-gray-800">{(selectedHerb.meridian || []).join('、')}</span>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <h3 className="text-lg font-bold text-gray-800 mb-2 border-l-4 border-primary pl-3">
+                                            功效与主治
+                                        </h3>
+                                        <p className="text-gray-600 leading-relaxed mb-4">
+                                            <span className="font-bold text-gray-700">功效：</span>
+                                            {selectedHerb.functions}
+                                        </p>
+                                        <div className="flex flex-wrap gap-2">
+                                            {(selectedHerb.indications || []).map((ind, i) => (
+                                                <span key={i} className="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-sm">
+                                                    {ind}
+                                                </span>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <h3 className="text-lg font-bold text-gray-800 mb-2 border-l-4 border-primary pl-3">
+                                            用法用量
+                                        </h3>
+                                        <p className="text-gray-600">
+                                            {selectedHerb.usage}
+                                        </p>
+                                    </div>
+
+                                    {selectedHerb.cautions && (
+                                        <div className="bg-red-50 p-4 rounded-lg border border-red-100">
+                                            <h4 className="text-red-800 font-bold mb-1 flex items-center text-sm">
+                                                <Filter className="w-4 h-4 mr-2" />
+                                                使用禁忌
+                                            </h4>
+                                            <p className="text-red-700 text-sm">
+                                                {selectedHerb.cautions}
+                                            </p>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        </motion.div>
+                    </div>
+                )}
+            </AnimatePresence>
+        </div>
+    );
+};
+
+export default Herbs;
