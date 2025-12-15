@@ -1,0 +1,38 @@
+# 操作系统
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 临时文件
+*.tmp
+*.temp
+~$*.docx
+~$*.xlsx
+
+# 日志文件
+*.log
+
+# 备份文件
+*.bak
+*.backup
+
+# 项目特定
+node_modules/
+.env
+.env.local
+
+# 构建输出（如果后续添加代码）
+build/
+dist/
+out/
+
+# 依赖锁文件（可选，根据团队协作需要）
+# package-lock.json
+# yarn.lock

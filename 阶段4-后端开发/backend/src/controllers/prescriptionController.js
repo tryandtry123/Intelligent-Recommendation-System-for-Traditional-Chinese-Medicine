@@ -1,0 +1,120 @@
+const Prescription = require('../models/Prescription');
+
+/**
+ * 获取所有方剂（带分页和筛选）
+ * @route GET /api/prescriptions
+ */
+exports.getAllPrescriptions = async (req, res) => {
+    try {
+        const page = parseInt(req.query.page) || 1;
+        const limit = parseInt(req.query.limit) || 20;
+        const skip = (page - 1) * limit;
+
+        let query = {};
+
+        // 按分类筛选
+        if (req.query.category) {
+            query.category = { $regex: req.query.category, $options: 'i' };
+        }
+
+        // 按适宜体质筛选
+        if (req.query.constitution) {
+            query.targetConstitution = req.query.constitution;
+        }
+
+        // 搜索功能（按名称或拼音）
+        if (req.query.search) {
+            query.$or = [
+                { name: { $regex: req.query.search, $options: 'i' } },
+                { pinyin: { $regex: req.query.search, $options: 'i' } }
+            ];
+        }
+
+        const prescriptions = await Prescription.find(query)
+            .populate('composition.herb', 'name pinyin')
+            .limit(limit)
+            .skip(skip)
+            .sort({ name: 1 });
+
+        const total = await Prescription.countDocuments(query);
+
+        res.status(200).json({
+            success: true,
+            count: prescriptions.length,
+            total,
+            pagination: {
+                page,
+                limit,
+                pages: Math.ceil(total / limit)
+            },
+            data: prescriptions
+        });
+    } catch (error) {
+        console.error('获取方剂列表失败:', error);
+        res.status(500).json({
+            success: false,
+            message: '获取方剂列表失败',
+            error: error.message
+        });
+    }
+};
+
+/**
+ * 根据ID获取方剂详情
+ * @route GET /api/prescriptions/:id
+ */
+exports.getPrescriptionById = async (req, res) => {
+    try {
+        const prescription = await Prescription.findById(req.params.id)
+            .populate('composition.herb', 'name pinyin nature flavor meridian');
+
+        if (!prescription) {
+            return res.status(404).json({
+                success: false,
+                message: '未找到该方剂'
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            data: prescription
+        });
+    } catch (error) {
+        console.error('获取方剂详情失败:', error);
+        res.status(500).json({
+            success: false,
+            message: '获取方剂详情失败',
+            error: error.message
+        });
+    }
+};
+
+/**
+ * 按名称搜索方剂
+ * @route GET /api/prescriptions/search/:name
+ */
+exports.searchPrescriptionByName = async (req, res) => {
+    try {
+        const prescriptions = await Prescription.find({
+            $or: [
+                { name: { $regex: req.params.name, $options: 'i' } },
+                { pinyin: { $regex: req.params.name, $options: 'i' } }
+            ]
+        })
+            .populate('composition.herb', 'name pinyin')
+            .limit(10);
+
+        res.status(200).json({
+            success: true,
+            count: prescriptions.length,
+            data: prescriptions
+        });
+    } catch (error) {
+        console.error('搜索方剂失败:', error);
+        res.status(500).json({
+            success: false,
+            message: '搜索方剂失败',
+            error: error.message
+        });
+    }
+};
