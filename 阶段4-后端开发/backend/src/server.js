@@ -1,4 +1,5 @@
-require('dotenv').config();
+// Load .env file, but don't override existing environment variables (Railway sets them)
+require('dotenv').config({ override: false });
 const express = require('express');
 const cors = require('cors');
 const connectDB = require('./config/db');
