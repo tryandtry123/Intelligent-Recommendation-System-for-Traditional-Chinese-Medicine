@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import axios from 'axios';
+import api from '../services/api';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, Loader2, AlertCircle, CheckCircle2, ChevronRight } from 'lucide-react';
 
@@ -34,7 +34,7 @@ const Recommendation = () => {
                 .split(/[,，\s]+/)
                 .filter(s => s.trim().length > 0);
 
-            const response = await axios.post('/api/recommend', {
+            const response = await api.post('/recommend', {
                 constitution: formData.constitution,
                 symptoms: symptomList
             });
