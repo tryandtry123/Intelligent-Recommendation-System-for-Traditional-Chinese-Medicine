@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import api from '../services/api';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, Loader2, AlertCircle, CheckCircle2, ChevronRight } from 'lucide-react';
+import TongueDiagnosisFlow from '../components/TongueDiagnosisFlow';
 
 const Recommendation = () => {
     const [formData, setFormData] = useState({
@@ -11,6 +12,13 @@ const Recommendation = () => {
     const [loading, setLoading] = useState(false);
     const [result, setResult] = useState(null);
     const [error, setError] = useState(null);
+    const [showTongueDiagnosis, setShowTongueDiagnosis] = useState(false);
+
+    // 处理舌诊自动填充体质
+    const handleConstitutionDetected = (constitution) => {
+        setFormData({ ...formData, constitution });
+        setShowTongueDiagnosis(false);
+    };
 
     const constitutions = [
         '平和质', '气虚质', '阳虚质', '阴虚质', '痰湿质',
@@ -85,9 +93,19 @@ const Recommendation = () => {
                                         <option key={c} value={c}>{c}</option>
                                     ))}
                                 </select>
-                                <p className="text-xs text-gray-500 mt-1">
-                                    不确定体质？<a href="#" className="text-primary hover:underline">点击进行体质测试</a>
-                                </p>
+                                <button
+                                    type="button"
+                                    onClick={() => setShowTongueDiagnosis(!showTongueDiagnosis)}
+                                    className="mt-2 text-sm text-primary hover:underline focus:outline-none"
+                                >
+                                    {showTongueDiagnosis ? '收起舌诊' : '不知道体质？试试AI舌诊 🔬'}
+                                </button>
+
+                                {showTongueDiagnosis && (
+                                    <div className="mt-4">
+                                        <TongueDiagnosisFlow onConstitutionDetected={handleConstitutionDetected} />
+                                    </div>
+                                )}
                             </div>
 
                             <div>

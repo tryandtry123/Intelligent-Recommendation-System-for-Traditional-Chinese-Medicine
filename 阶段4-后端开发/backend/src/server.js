@@ -41,6 +41,8 @@ app.use('/api/auth', require('./routes/auth'));
 app.use('/api/recommend', require('./routes/recommendations'));
 app.use('/api/herbs', require('./routes/herbs'));
 app.use('/api/prescriptions', require('./routes/prescriptions'));
+app.use('/api/tongue-analysis', require('./routes/tongueAnalysis'));
+
 
 const PORT = process.env.PORT || 5000;
 
