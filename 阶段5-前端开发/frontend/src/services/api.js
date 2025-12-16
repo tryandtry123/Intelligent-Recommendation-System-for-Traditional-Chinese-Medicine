@@ -1,8 +1,11 @@
 import axios from 'axios';
 
+// 生产环境 API 地址
+const PRODUCTION_API_URL = 'https://intelligent-recommendation-system-for-traditiona-production.up.railway.app/api';
+
 // 创建 axios 实例
 const api = axios.create({
-    baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
+    baseURL: import.meta.env.VITE_API_URL || PRODUCTION_API_URL,
     headers: {
         'Content-Type': 'application/json'
     }
