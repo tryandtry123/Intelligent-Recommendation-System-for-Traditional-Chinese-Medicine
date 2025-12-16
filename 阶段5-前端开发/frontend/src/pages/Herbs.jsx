@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../services/api';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, Filter, X } from 'lucide-react';
 
@@ -15,7 +15,7 @@ const Herbs = () => {
 
     const fetchHerbs = async () => {
         try {
-            const response = await axios.get('/api/herbs?limit=100');
+            const response = await api.get('/herbs?limit=100');
             if (response.data.success) {
                 setHerbs(response.data.data);
             }

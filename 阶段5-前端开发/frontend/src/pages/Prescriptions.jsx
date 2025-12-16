@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../services/api';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, BookOpen, ChevronRight, X, Tag } from 'lucide-react';
 
@@ -19,7 +19,7 @@ const Prescriptions = () => {
 
     const fetchPrescriptions = async () => {
         try {
-            const response = await axios.get('/api/prescriptions?limit=100');
+            const response = await api.get('/prescriptions?limit=100');
             if (response.data.success) {
                 setPrescriptions(response.data.data);
             }
@@ -61,8 +61,8 @@ const Prescriptions = () => {
                                 key={cat}
                                 onClick={() => setSelectedCategory(cat)}
                                 className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${selectedCategory === cat
-                                        ? 'bg-primary text-white shadow-md'
-                                        : 'bg-white text-gray-600 hover:bg-gray-100'
+                                    ? 'bg-primary text-white shadow-md'
+                                    : 'bg-white text-gray-600 hover:bg-gray-100'
                                     }`}
                             >
                                 {cat}
