@@ -3,9 +3,23 @@ import axios from 'axios';
 // 生产环境 API 地址
 const PRODUCTION_API_URL = 'https://intelligent-recommendation-system-for-traditiona-production.up.railway.app/api';
 
+// 获取 API URL
+const getApiUrl = () => {
+    const envUrl = import.meta.env.VITE_API_URL;
+    // 如果环境变量存在且是绝对路径（以 http 开头），则使用环境变量
+    if (envUrl && envUrl.startsWith('http')) {
+        return envUrl;
+    }
+    // 否则使用硬编码的生产环境 URL
+    return PRODUCTION_API_URL;
+};
+
+const API_URL = getApiUrl();
+console.log('Current API URL:', API_URL);
+
 // 创建 axios 实例
 const api = axios.create({
-    baseURL: import.meta.env.VITE_API_URL || PRODUCTION_API_URL,
+    baseURL: API_URL,
     headers: {
         'Content-Type': 'application/json'
     }
