@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import api from '../services/api';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, Loader2, AlertCircle, CheckCircle2, ChevronRight } from 'lucide-react';
-import TongueDiagnosisFlow from '../components/TongueDiagnosisFlow';
+import ConstitutionQuestionnaire from '../components/ConstitutionQuestionnaire';
 
 const Recommendation = () => {
     const [formData, setFormData] = useState({
@@ -12,12 +12,12 @@ const Recommendation = () => {
     const [loading, setLoading] = useState(false);
     const [result, setResult] = useState(null);
     const [error, setError] = useState(null);
-    const [showTongueDiagnosis, setShowTongueDiagnosis] = useState(false);
+    const [showQuestionnaire, setShowQuestionnaire] = useState(false);
 
-    // 处理舌诊自动填充体质
+    // 处理问卷自动填充体质
     const handleConstitutionDetected = (constitution) => {
         setFormData({ ...formData, constitution });
-        setShowTongueDiagnosis(false);
+        setShowQuestionnaire(false);
     };
 
     const constitutions = [
@@ -95,15 +95,15 @@ const Recommendation = () => {
                                 </select>
                                 <button
                                     type="button"
-                                    onClick={() => setShowTongueDiagnosis(!showTongueDiagnosis)}
+                                    onClick={() => setShowQuestionnaire(!showQuestionnaire)}
                                     className="mt-2 text-sm text-primary hover:underline focus:outline-none"
                                 >
-                                    {showTongueDiagnosis ? '收起舌诊' : '不知道体质？试试AI舌诊 🔬'}
+                                    {showQuestionnaire ? '收起问卷' : '不知道体质？完成体质自测问卷 📋'}
                                 </button>
 
-                                {showTongueDiagnosis && (
+                                {showQuestionnaire && (
                                     <div className="mt-4">
-                                        <TongueDiagnosisFlow onConstitutionDetected={handleConstitutionDetected} />
+                                        <ConstitutionQuestionnaire onConstitutionDetected={handleConstitutionDetected} />
                                     </div>
                                 )}
                             </div>
