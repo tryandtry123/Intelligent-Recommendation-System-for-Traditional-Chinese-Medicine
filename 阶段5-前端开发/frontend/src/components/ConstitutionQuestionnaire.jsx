@@ -79,11 +79,7 @@ const ConstitutionQuestionnaire = ({ onConstitutionDetected }) => {
 
             if (response.data.success) {
                 setResult(response.data.data);
-
-                // 自动填充体质到父组件
-                if (onConstitutionDetected) {
-                    onConstitutionDetected(response.data.data.primaryConstitution);
-                }
+                // 不再自动填充，等用户点击"确认并填写到表单"按钮
             } else {
                 setError('评估失败，请重试');
             }
@@ -126,57 +122,122 @@ const ConstitutionQuestionnaire = ({ onConstitutionDetected }) => {
                 animate={{ opacity: 1, scale: 1 }}
                 className="questionnaire-result"
             >
+                {/* 评估完成标题 */}
                 <div className="result-header">
-                    <Award className="w-12 h-12 text-primary mb-4" />
-                    <h3 className="text-2xl font-bold mb-2">体质评估完成</h3>
-                    <p className="text-gray-600">已为您自动填写体质信息</p>
+                    <Award className="w-16 h-16 text-primary mb-4" />
+                    <h2 className="text-3xl font-bold mb-2 text-gray-800">🎯 体质评估结果</h2>
+                    <p className="text-gray-600">根据您的问卷回答，我们为您分析了最匹配的体质类型</p>
                 </div>
 
-                <div className="result-primary">
-                    <div className="constitution-badge">
-                        <span className="constitution-name">{result.primaryConstitution}</span>
-                        <span className="confidence-badge">置信度 {result.confidence}%</span>
+                {/* 主要体质结果卡片 - 类似方剂推荐的展示 */}
+                <div className="result-primary-card">
+                    <div className="flex justify-between items-start mb-4">
+                        <div>
+                            <div className="flex items-center gap-3 mb-2">
+                                <h3 className="text-3xl font-bold text-gray-900">
+                                    {result.primaryConstitution}
+                                </h3>
+                                <span className="px-3 py-1.5 bg-green-100 text-green-700 text-base rounded-full font-bold">
+                                    匹配度 {result.confidence}%
+                                </span>
+                            </div>
+                            <p className="text-sm text-gray-500">主要体质类型</p>
+                        </div>
+                        <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center text-primary font-bold text-xl">
+                            1
+                        </div>
                     </div>
-                    <p className="constitution-description">{result.description}</p>
-                </div>
 
-                {result.secondaryConstitution && (
-                    <div className="result-secondary">
-                        <p className="text-sm text-gray-600">
-                            次要体质倾向：<strong>{result.secondaryConstitution}</strong>
+                    {/* 判断依据 */}
+                    <div className="mb-4 bg-yellow-50 p-4 rounded-lg border border-yellow-200">
+                        <h4 className="text-sm font-bold text-yellow-900 mb-2 flex items-center">
+                            <CheckCircle2 className="w-4 h-4 mr-2" />
+                            判断依据
+                        </h4>
+                        <p className="text-sm text-yellow-900 leading-relaxed">
+                            根据您的25道问卷回答，系统通过加权评分算法分析，您在<strong>{result.primaryConstitution}</strong>相关症状上的得分最高，
+                            表现出明显的该体质特征。置信度为<strong>{result.confidence}%</strong>，
+                            {result.confidence >= 50 ? '判断结果较为可靠' : '建议结合专业医师诊断'}。
                         </p>
                     </div>
-                )}
 
-                <div className="result-scores">
-                    <h4 className="text-sm font-bold text-gray-700 mb-3">各体质得分</h4>
-                    <div className="score-list">
-                        {result.scores.slice(0, 5).map((item, index) => (
-                            <div key={item.constitution} className="score-item">
-                                <span className="score-rank">#{index + 1}</span>
-                                <span className="score-constitution">{item.constitution}</span>
-                                <div className="score-bar-container">
-                                    <div
-                                        className="score-bar"
-                                        style={{ width: `${(item.score / result.scores[0].score) * 100}%` }}
-                                    />
+                    {/* 体质描述 */}
+                    <div className="mb-4">
+                        <h4 className="text-sm font-bold text-gray-700 mb-2">体质特征</h4>
+                        <p className="text-gray-700 leading-relaxed">{result.description}</p>
+                    </div>
+
+                    {/* 次要体质 */}
+                    {result.secondaryConstitution && (
+                        <div className="mb-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
+                            <p className="text-sm text-blue-900">
+                                <strong>次要体质倾向：</strong>{result.secondaryConstitution}
+                                <span className="ml-2 text-xs text-blue-700">（您也表现出该体质的部分特征）</span>
+                            </p>
+                        </div>
+                    )}
+
+                    {/* 各体质得分排名 */}
+                    <div className="result-scores-section">
+                        <h4 className="text-sm font-bold text-gray-700 mb-3">📊 各体质得分排名</h4>
+                        <div className="score-list">
+                            {result.scores.map((item, index) => (
+                                <div
+                                    key={item.constitution}
+                                    className={`score-item ${index === 0 ? 'score-item-primary' : ''}`}
+                                >
+                                    <span className={`score-rank ${index === 0 ? 'score-rank-first' : ''}`}>
+                                        #{index + 1}
+                                    </span>
+                                    <span className={`score-constitution ${index === 0 ? 'font-bold' : ''}`}>
+                                        {item.constitution}
+                                    </span>
+                                    <div className="score-bar-container">
+                                        <div
+                                            className={`score-bar ${index === 0 ? 'score-bar-primary' : ''}`}
+                                            style={{ width: `${(item.score / result.scores[0].score) * 100}%` }}
+                                        />
+                                    </div>
+                                    <span className={`score-value ${index === 0 ? 'font-bold text-primary' : ''}`}>
+                                        {item.score}分
+                                    </span>
                                 </div>
-                                <span className="score-value">{item.score}</span>
-                            </div>
-                        ))}
+                            ))}
+                        </div>
                     </div>
                 </div>
 
-                <button
-                    onClick={() => {
-                        setResult(null);
-                        setAnswers({});
-                        setCurrentQuestion(0);
-                    }}
-                    className="btn btn-outline mt-4"
-                >
-                    重新测评
-                </button>
+                {/* 操作按钮 */}
+                <div className="result-actions">
+                    <button
+                        onClick={() => {
+                            if (onConstitutionDetected) {
+                                onConstitutionDetected(result.primaryConstitution);
+                            }
+                        }}
+                        className="btn btn-primary flex-1"
+                    >
+                        <CheckCircle2 className="w-5 h-5 mr-2" />
+                        确认并填写到表单
+                    </button>
+                    <button
+                        onClick={() => {
+                            setResult(null);
+                            setAnswers({});
+                            setCurrentQuestion(0);
+                        }}
+                        className="btn btn-outline"
+                    >
+                        重新测评
+                    </button>
+                </div>
+
+                {/* 免责声明 */}
+                <div className="result-disclaimer">
+                    <p className="text-xs text-gray-500 text-center">
+                        ⚠️ 本评估结果仅供参考，基于标准化问卷评估。建议结合专业中医师的望闻问切综合诊断。
+                    </p>
+                </div>
             </motion.div>
         );
     }
