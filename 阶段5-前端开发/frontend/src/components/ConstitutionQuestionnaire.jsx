@@ -177,32 +177,61 @@ const ConstitutionQuestionnaire = ({ onConstitutionDetected }) => {
                         </div>
                     )}
 
-                    {/* 各体质得分排名 */}
+                    {/*各体质倾向程度 */}
                     <div className="result-scores-section">
-                        <h4 className="text-sm font-bold text-gray-700 mb-3">📊 各体质得分排名</h4>
+                        <h4 className="text-sm font-bold text-gray-700 mb-2">📊 各体质倾向程度</h4>
+                        <p className="text-xs text-gray-500 mb-4">
+                            根据您的问卷回答，以下是您在各体质上的倾向程度（百分比越高，该体质特征越明显）
+                        </p>
                         <div className="score-list">
-                            {result.scores.map((item, index) => (
-                                <div
-                                    key={item.constitution}
-                                    className={`score-item ${index === 0 ? 'score-item-primary' : ''}`}
-                                >
-                                    <span className={`score-rank ${index === 0 ? 'score-rank-first' : ''}`}>
-                                        #{index + 1}
-                                    </span>
-                                    <span className={`score-constitution ${index === 0 ? 'font-bold' : ''}`}>
-                                        {item.constitution}
-                                    </span>
-                                    <div className="score-bar-container">
-                                        <div
-                                            className={`score-bar ${index === 0 ? 'score-bar-primary' : ''}`}
-                                            style={{ width: `${(item.score / result.scores[0].score) * 100}%` }}
-                                        />
+                            {result.scores.map((item, index) => {
+                                const percentage = Math.round((item.score / result.scores[0].score) * 100);
+                                let tendencyLevel = '', tendencyColor = '';
+                                if (percentage >= 90) { tendencyLevel = '极强倾向'; tendencyColor = 'text-red-600'; }
+                                else if (percentage >= 70) { tendencyLevel = '较强倾向'; tendencyColor = 'text-orange-600'; }
+                                else if (percentage >= 50) { tendencyLevel = '中等倾向'; tendencyColor = 'text-yellow-600'; }
+                                else if (percentage >= 30) { tendencyLevel = '较弱倾向'; tendencyColor = 'text-blue-600'; }
+                                else { tendencyLevel = '极弱倾向'; tendencyColor = 'text-gray-500'; }
+                                return (
+                                    <div
+                                        key={item.constitution}
+                                        className={`score-item ${index === 0 ? 'score-item-primary' : ''}`}
+                                    >
+                                        <span className={`score-rank ${index === 0 ? 'score-rank-first' : ''}`}>
+                                            #{index + 1}
+                                        </span>
+                                        <span className={`score-constitution ${index === 0 ? 'font-bold' : ''}`}>
+                                            {item.constitution}
+                                        </span>
+                                        <div className="score-bar-container">
+                                            <div
+                                                className={`score-bar ${index === 0 ? 'score-bar-primary' : ''}`}
+                                                style={{ width: `${percentage}%` }}
+                                            />
+                                        </div>
+                                        <span className={`score-value ${index === 0 ? 'font-bold text-primary' : ''}`}>
+                                            {percentage}%
+                                        </span>
+                                        <span className={`text-xs ml-2 ${tendencyColor} font-medium`}>
+                                            {tendencyLevel}
+                                        </span>
                                     </div>
-                                    <span className={`score-value ${index === 0 ? 'font-bold text-primary' : ''}`}>
-                                        {item.score}分
-                                    </span>
-                                </div>
-                            ))}
+                                );
+                            })}
+                        </div>
+
+                        {/* 结果说明 */}
+                        <div className="mt-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
+                            <p className="text-xs text-blue-900 leading-relaxed">
+                                <strong>💡 结果说明：</strong>
+                                {result.scores[0].score / result.scores[1].score > 1.3 ? (
+                                    <>您的<strong>{result.primaryConstitution}</strong>特征非常明显，建议重点关注该体质的调理方案。</>
+                                ) : result.scores[0].score / result.scores[1].score > 1.1 ? (
+                                    <>您的<strong>{result.primaryConstitution}</strong>特征较为突出，同时也表现出其他体质的部分特征，属于<strong>偏颇体质</strong>。</>
+                                ) : (
+                                    <>您的多个体质得分接近，属于<strong>混合型体质</strong>，建议综合考虑前3种体质的调理建议。</>
+                                )}
+                            </p>
                         </div>
                     </div>
                 </div>
