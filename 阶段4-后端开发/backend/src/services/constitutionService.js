@@ -227,17 +227,20 @@ class ConstitutionService {
             scores[constitutionType] += answer.answer * weight;
         });
 
-        // 对于平和质，采用特殊计算方式（反向计分）
-        // 如果其他体质得分都较低，则判定为平和质
+        // 对于平和质，采用特殊计算方式
+        // 平和质的判定：其他体质得分都很低，说明没有明显偏颇
         const otherConstitutionScores = Object.entries(scores)
             .filter(([key]) => key !== '平和质')
             .map(([, value]) => value);
 
         const avgOtherScore = otherConstitutionScores.reduce((a, b) => a + b, 0) / otherConstitutionScores.length;
+        const maxOtherScore = Math.max(...otherConstitutionScores);
 
-        // 如果其他体质平均分较低，提升平和质得分
-        if (avgOtherScore < 15) {
-            scores['平和质'] *= 1.5;
+        // 只有在其他体质得分都很低时，才认为是平和质
+        // 条件1: 其他体质平均分 < 6 (每题平均2分以下)
+        // 条件2: 其他体质最高分 < 8 (最高的体质也不明显)
+        if (avgOtherScore < 6 && maxOtherScore < 8) {
+            scores['平和质'] *= 2.0;  // 给予更大的加成
         }
 
         // 找出得分最高的体质
