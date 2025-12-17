@@ -156,12 +156,21 @@ const Recommendation = () => {
                     </div>
                 </div>
 
-                {/* 右侧：推荐结果 */}
+                {/* 右侧：问卷或推荐结果 */}
                 <div className="md:col-span-2 space-y-6">
-                    {!result && !loading && (
+                    {/* 显示问卷 */}
+                    {showQuestionnaire && (
+                        <div className="glass-card p-6">
+                            <ConstitutionQuestionnaire onConstitutionDetected={handleConstitutionDetected} />
+                        </div>
+                    )}
+
+                    {/* 显示推荐结果 */}
+                    {!showQuestionnaire && !result && !loading && (
                         <div className="glass-card p-12 text-center text-gray-400 border-dashed">
                             <Search className="w-16 h-16 mx-auto mb-4 opacity-20" />
                             <p>请在左侧填写信息以获取推荐方案</p>
+                            <p className="text-sm mt-2">或点击"完成体质自测问卷"按钮进行体质评估</p>
                         </div>
                     )}
 
