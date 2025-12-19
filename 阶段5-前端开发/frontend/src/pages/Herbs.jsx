@@ -27,16 +27,30 @@ const Herbs = () => {
     };
 
     // 过滤逻辑
-    const filteredHerbs = herbs.filter(herb =>
-        herb.name.includes(searchTerm) ||
-        herb.pinyin.includes(searchTerm.toLowerCase())
-    );
+    const filteredHerbs = herbs.filter(herb => {
+        // 过滤掉无效数据
+        if (!herb.name || herb.name.includes('???') || herb.name === '??') return false;
+
+        return herb.name.includes(searchTerm) ||
+            (herb.pinyin && herb.pinyin.toLowerCase().includes(searchTerm.toLowerCase()));
+    });
 
     // 图片加载处理
     const getHerbImage = (herb) => {
         if (!herb.pinyin) return '';
         // 数据库里的pinyin已经没有空格了，直接使用
         return `/images/herbs/${herb.pinyin}.jpg`;
+    };
+
+    // 数据标准化辅助函数
+    const ensureArray = (data) => {
+        if (!data) return [];
+        if (Array.isArray(data)) return data;
+        if (typeof data === 'string') {
+            // 尝试分割字符串，处理可能的逗号分隔
+            return data.split(/[,，、]/).map(item => item.trim()).filter(Boolean);
+        }
+        return [String(data)];
     };
 
     return (
@@ -92,9 +106,9 @@ const Herbs = () => {
                                     <h3 className="text-sm font-bold text-gray-800 mb-0.5 truncate">{herb.name}</h3>
                                     <div className="flex flex-wrap gap-1 mb-0.5">
                                         <span className="text-[10px] px-1.5 py-0.5 bg-green-50 text-green-700 rounded-full border border-green-100">
-                                            {herb.nature}
+                                            {herb.properties}
                                         </span>
-                                        {(herb.flavor || []).slice(0, 1).map(f => (
+                                        {ensureArray(herb.taste).slice(0, 1).map(f => (
                                             <span key={f} className="text-[10px] px-1.5 py-0.5 bg-yellow-50 text-yellow-700 rounded-full border border-yellow-100">
                                                 {f}
                                             </span>
@@ -159,11 +173,15 @@ const Herbs = () => {
                                     <div className="grid grid-cols-2 gap-4">
                                         <div className="bg-green-50 p-4 rounded-lg">
                                             <span className="block text-xs text-green-600 mb-1">性味</span>
-                                            <span className="font-bold text-gray-800">{selectedHerb.nature}，{(selectedHerb.flavor || []).join('、')}</span>
+                                            <span className="font-bold text-gray-800">
+                                                {selectedHerb.properties}，{ensureArray(selectedHerb.taste).join('、')}
+                                            </span>
                                         </div>
                                         <div className="bg-yellow-50 p-4 rounded-lg">
                                             <span className="block text-xs text-yellow-600 mb-1">归经</span>
-                                            <span className="font-bold text-gray-800">{(selectedHerb.meridian || []).join('、')}</span>
+                                            <span className="font-bold text-gray-800">
+                                                {ensureArray(selectedHerb.meridians).join('、')}
+                                            </span>
                                         </div>
                                     </div>
 
@@ -176,7 +194,7 @@ const Herbs = () => {
                                             {selectedHerb.functions}
                                         </p>
                                         <div className="flex flex-wrap gap-2">
-                                            {(selectedHerb.indications || []).map((ind, i) => (
+                                            {ensureArray(selectedHerb.indications).map((ind, i) => (
                                                 <span key={i} className="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-sm">
                                                     {ind}
                                                 </span>
