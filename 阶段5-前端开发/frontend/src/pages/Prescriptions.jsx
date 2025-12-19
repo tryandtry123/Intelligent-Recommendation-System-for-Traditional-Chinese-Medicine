@@ -55,18 +55,21 @@ const Prescriptions = () => {
                     </div>
 
                     {/* 分类标签 */}
-                    <div className="flex flex-wrap justify-center gap-2">
+                    {/* 分类标签 */}
+                    <div className="flex flex-wrap justify-center gap-3 max-w-4xl mx-auto px-4">
                         {categories.map(cat => (
-                            <button
+                            <motion.button
                                 key={cat}
+                                whileHover={{ scale: 1.05 }}
+                                whileTap={{ scale: 0.95 }}
                                 onClick={() => setSelectedCategory(cat)}
-                                className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${selectedCategory === cat
-                                    ? 'bg-primary text-white shadow-md'
-                                    : 'bg-white text-gray-600 hover:bg-gray-100'
+                                className={`px-5 py-2.5 rounded-xl text-sm font-bold tracking-wide transition-all border ${selectedCategory === cat
+                                    ? 'bg-primary text-white border-primary shadow-lg shadow-primary/30'
+                                    : 'bg-white text-gray-600 border-gray-200 hover:border-primary/50 hover:bg-gray-50 hover:text-primary'
                                     }`}
                             >
                                 {cat}
-                            </button>
+                            </motion.button>
                         ))}
                     </div>
                 </div>
