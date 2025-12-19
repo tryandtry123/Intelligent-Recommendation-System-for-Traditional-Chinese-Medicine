@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Sprout, Search, BookOpen, User, LogOut } from 'lucide-react';
+import { Sprout, Search, BookOpen, User, LogOut, History as HistoryIcon } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 
 const Navbar = () => {
@@ -45,6 +45,12 @@ const Navbar = () => {
                         <BookOpen className="w-4 h-4" />
                         方剂大全
                     </Link>
+                    {isAuthenticated && (
+                        <Link to="/history" className={`flex items-center gap-1 transition-colors ${isActive('/history')}`}>
+                            <HistoryIcon className="w-4 h-4" />
+                            辨证历史
+                        </Link>
+                    )}
                 </div>
 
                 <div className="flex items-center gap-4">

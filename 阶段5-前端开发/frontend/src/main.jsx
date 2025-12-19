@@ -9,6 +9,7 @@ import Herbs from './pages/Herbs';
 import Prescriptions from './pages/Prescriptions';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import History from './pages/History';
 import './index.css';
 
 const App = () => {
@@ -23,6 +24,7 @@ const App = () => {
                         <Route path="/prescriptions" element={<Prescriptions />} />
                         <Route path="/login" element={<Login />} />
                         <Route path="/register" element={<Register />} />
+                        <Route path="/history" element={<History />} />
                     </Routes>
                 </Layout>
             </BrowserRouter>

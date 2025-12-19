@@ -39,3 +39,25 @@ exports.protect = async (req, res, next) => {
         });
     }
 };
+/**
+ * 可选保护路由中间件
+ * 如果有Token则验证并挂载用户，没有则直接放行
+ */
+exports.optionalProtect = async (req, res, next) => {
+    let token;
+
+    if (
+        req.headers.authorization &&
+        req.headers.authorization.startsWith('Bearer')
+    ) {
+        try {
+            token = req.headers.authorization.split(' ')[1];
+            const decoded = jwt.verify(token, process.env.JWT_SECRET || 'secret_key_fallback_do_not_use_in_production');
+            req.user = await User.findById(decoded.id);
+        } catch (error) {
+            console.error('可选Token验证失败:', error);
+            // 验证失败不报错，直接进入下一步
+        }
+    }
+    next();
+};

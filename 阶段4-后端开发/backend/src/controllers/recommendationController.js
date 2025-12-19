@@ -13,7 +13,9 @@ const { parseSymptomInput } = require('../knowledge-graph/symptomNormalizer');
  */
 exports.generateRecommendation = async (req, res) => {
     try {
-        let { symptoms, constitution, userId, useEmbedding = true } = req.body;
+        let { symptoms, constitution, useEmbedding = true } = req.body;
+        // 优先使用中间件挂载的 req.user.id，否则尝试从 body 获取（兼容旧逻辑）
+        const userId = req.user ? req.user.id : req.body.userId;
 
         if (!constitution) {
             return res.status(400).json({
@@ -28,7 +30,7 @@ exports.generateRecommendation = async (req, res) => {
         }
         symptoms = symptoms || [];
 
-        console.log('推荐请求:', { constitution, symptoms, useEmbedding });
+        console.log('推荐请求:', { constitution, symptoms, useEmbedding, userId });
 
         // 优先使用知识图谱嵌入算法
         if (useEmbedding && isEmbeddingAvailable()) {
@@ -82,6 +84,35 @@ exports.generateRecommendation = async (req, res) => {
 };
 
 /**
+ * 获取用户的推荐历史记录
+ * @route GET /api/recommend/history
+ */
+exports.getHistory = async (req, res) => {
+    try {
+        const userId = req.user.id;
+        const history = await Recommendation.find({ userId })
+            .sort({ createdAt: -1 })
+            .populate({
+                path: 'recommendations.prescription',
+                select: 'name category functions indications targetConstitution composition source usage cautions'
+            });
+
+        res.json({
+            success: true,
+            count: history.length,
+            data: history
+        });
+    } catch (error) {
+        console.error('获取历史记录失败:', error);
+        res.status(500).json({
+            success: false,
+            message: '获取历史记录失败',
+            error: error.message
+        });
+    }
+};
+
+/**
  * 获取标准症状列表（供前端使用）
  * @route GET /api/recommend/symptoms
  */
@@ -110,7 +141,7 @@ async function enrichRecommendations(recommendations) {
     for (const rec of recommendations) {
         // 从数据库获取方剂详情
         const prescription = await Prescription.findOne({ name: rec.prescriptionName })
-            .select('name category functions indications targetConstitution composition source');
+            .select('name category functions indications targetConstitution composition source usage cautions');
 
         enriched.push({
             prescription: prescription ? prescription._id : null,
@@ -154,7 +185,7 @@ async function saveRecommendationRecord(userId, symptoms, constitution, recommen
 async function ruleBasedRecommendation(req, res, symptoms, constitution, userId) {
     const matchingPrescriptions = await Prescription.find({
         targetConstitution: constitution
-    }).select('name category functions indications targetConstitution composition source');
+    }).select('name category functions indications targetConstitution composition source usage cautions');
 
     if (matchingPrescriptions.length === 0) {
         return res.json({
