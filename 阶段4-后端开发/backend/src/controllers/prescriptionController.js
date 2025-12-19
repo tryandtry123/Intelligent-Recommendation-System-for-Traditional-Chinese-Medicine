@@ -118,3 +118,85 @@ exports.searchPrescriptionByName = async (req, res) => {
         });
     }
 };
+
+/**
+ * 创建新方剂
+ * @route POST /api/prescriptions
+ */
+exports.createPrescription = async (req, res) => {
+    try {
+        const prescription = await Prescription.create(req.body);
+        res.status(201).json({
+            success: true,
+            data: prescription
+        });
+    } catch (error) {
+        console.error('创建方剂失败:', error);
+        res.status(400).json({
+            success: false,
+            message: '创建方剂失败',
+            error: error.message
+        });
+    }
+};
+
+/**
+ * 更新方剂
+ * @route PUT /api/prescriptions/:id
+ */
+exports.updatePrescription = async (req, res) => {
+    try {
+        const prescription = await Prescription.findByIdAndUpdate(req.params.id, req.body, {
+            new: true,
+            runValidators: true
+        });
+
+        if (!prescription) {
+            return res.status(404).json({
+                success: false,
+                message: '未找到该方剂'
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            data: prescription
+        });
+    } catch (error) {
+        console.error('更新方剂失败:', error);
+        res.status(400).json({
+            success: false,
+            message: '更新方剂失败',
+            error: error.message
+        });
+    }
+};
+
+/**
+ * 删除方剂
+ * @route DELETE /api/prescriptions/:id
+ */
+exports.deletePrescription = async (req, res) => {
+    try {
+        const prescription = await Prescription.findByIdAndDelete(req.params.id);
+
+        if (!prescription) {
+            return res.status(404).json({
+                success: false,
+                message: '未找到该方剂'
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            message: '方剂已成功删除'
+        });
+    } catch (error) {
+        console.error('删除方剂失败:', error);
+        res.status(500).json({
+            success: false,
+            message: '删除方剂失败',
+            error: error.message
+        });
+    }
+};

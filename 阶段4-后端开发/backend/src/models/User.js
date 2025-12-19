@@ -28,6 +28,11 @@ const userSchema = new mongoose.Schema({
         enum: ['平和质', '气虚质', '阳虚质', '阴虚质', '痰湿质', '湿热质', '血瘀质', '气郁质', '特禀质'],
         default: null
     },
+    role: {
+        type: String,
+        enum: ['user', 'admin'],
+        default: 'user'
+    },
     profile: {
         gender: {
             type: String,

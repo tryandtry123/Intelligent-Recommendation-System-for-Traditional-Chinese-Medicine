@@ -61,3 +61,19 @@ exports.optionalProtect = async (req, res, next) => {
     }
     next();
 };
+
+/**
+ * 角色授权中间件
+ * 限制只有特定角色的用户可以访问
+ */
+exports.authorize = (...roles) => {
+    return (req, res, next) => {
+        if (!req.user || !roles.includes(req.user.role)) {
+            return res.status(403).json({
+                success: false,
+                message: `用户角色 ${req.user ? req.user.role : 'unknown'} 无权访问此路由`
+            });
+        }
+        next();
+    };
+};

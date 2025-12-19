@@ -1,6 +1,9 @@
 import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Sprout, Search, BookOpen, User, LogOut, History as HistoryIcon } from 'lucide-react';
+import {
+    Sprout, Search, BookOpen, User, LogOut, History as HistoryIcon,
+    Settings
+} from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 
 const Navbar = () => {
@@ -41,7 +44,8 @@ const Navbar = () => {
                         { path: '/recommend', label: '智能辨证', icon: Search },
                         { path: '/herbs', label: '本草百科', icon: BookOpen },
                         { path: '/prescriptions', label: '方剂大全', icon: BookOpen },
-                        ...(isAuthenticated ? [{ path: '/history', label: '辨证历史', icon: HistoryIcon }] : [])
+                        ...(isAuthenticated ? [{ path: '/history', label: '辨证历史', icon: HistoryIcon }] : []),
+                        ...(user?.role === 'admin' ? [{ path: '/admin/prescriptions', label: '管理后台', icon: Settings }] : [])
                     ].map((item) => (
                         <Link
                             key={item.path}
