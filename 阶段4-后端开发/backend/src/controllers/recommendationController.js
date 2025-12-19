@@ -113,6 +113,7 @@ async function enrichRecommendations(recommendations) {
             .select('name category functions indications targetConstitution composition source');
 
         enriched.push({
+            prescription: prescription ? prescription._id : null,
             rank: rec.rank,
             prescriptionName: rec.prescriptionName,
             score: rec.score,

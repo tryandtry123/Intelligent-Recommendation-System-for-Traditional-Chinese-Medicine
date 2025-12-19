@@ -177,80 +177,83 @@ const Recommendation = () => {
 
                     <AnimatePresence>
                         {result && result.recommendations.map((rec, index) => (
-                            <motion.div
-                                key={rec.prescription}
-                                initial={{ opacity: 0, y: 20 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ delay: index * 0.1 }}
-                                className="glass-card p-6 border-l-4 border-l-primary hover:shadow-xl transition-shadow"
-                            >
-                                <div className="flex justify-between items-start mb-4">
-                                    <div>
-                                        <div className="flex items-center gap-3 mb-1">
-                                            <h3 className="text-2xl font-bold text-gray-800">
-                                                {rec.prescriptionName}
-                                            </h3>
-                                            <span className="px-2 py-1 bg-green-100 text-primary text-xs rounded-full font-medium">
-                                                匹配度 {rec.score}%
-                                            </span>
-                                        </div>
-                                        <p className="text-sm text-gray-500">
-                                            {rec.details.category} · {rec.details.source}
-                                        </p>
-                                    </div>
-                                    <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center text-primary font-bold text-lg">
-                                        {rec.rank}
-                                    </div>
-                                </div>
-
-                                <div className="mb-6 bg-yellow-50/50 p-4 rounded-lg border border-yellow-100">
-                                    <h4 className="text-sm font-bold text-yellow-800 mb-1 flex items-center">
-                                        <CheckCircle2 className="w-4 h-4 mr-2" />
-                                        推荐理由
-                                    </h4>
-                                    <p className="text-sm text-yellow-900/80 leading-relaxed">
-                                        {rec.reason}
-                                    </p>
-                                </div>
-
-                                <div className="grid md:grid-cols-2 gap-6 text-sm">
-                                    <div>
-                                        <span className="block font-bold text-gray-700 mb-2">功效主治</span>
-                                        <p className="text-gray-600 mb-2">
-                                            <span className="font-medium">功效：</span>{rec.details.functions}
-                                        </p>
-                                        <div className="flex flex-wrap gap-1">
-                                            {rec.details.indications.map((ind, i) => (
-                                                <span key={i} className="px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-xs">
-                                                    {ind}
+                            rec.details && (
+                                <motion.div
+                                    key={rec.prescription || `${rec.prescriptionName}-${index}`}
+                                    initial={{ opacity: 0, y: 20 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    transition={{ delay: index * 0.1 }}
+                                    className="glass-card p-6 border-l-4 border-l-primary hover:shadow-xl transition-shadow"
+                                >
+                                    <div className="flex justify-between items-start mb-4">
+                                        <div>
+                                            <div className="flex items-center gap-3 mb-1">
+                                                <h3 className="text-2xl font-bold text-gray-800">
+                                                    {rec.prescriptionName}
+                                                </h3>
+                                                <span className="px-2 py-1 bg-green-100 text-primary text-xs rounded-full font-medium">
+                                                    匹配度 {rec.score}%
                                                 </span>
-                                            ))}
+                                            </div>
+                                            <p className="text-sm text-gray-500">
+                                                {rec.details.category} · {rec.details.source}
+                                            </p>
+                                        </div>
+                                        <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center text-primary font-bold text-lg">
+                                            {rec.rank}
                                         </div>
                                     </div>
 
-                                    <div>
-                                        <span className="block font-bold text-gray-700 mb-2">方剂组成</span>
-                                        <div className="flex flex-wrap gap-2">
-                                            {rec.details.composition.map((herb, i) => (
-                                                <div key={i} className="flex items-center bg-white border border-gray-100 rounded px-2 py-1 shadow-sm">
-                                                    <span className="text-primary font-medium mr-1">{herb.herbName}</span>
-                                                    <span className="text-gray-400 text-xs">{herb.dosage}</span>
-                                                </div>
-                                            ))}
+                                    <div className="mb-6 bg-yellow-50/50 p-4 rounded-lg border border-yellow-100">
+                                        <h4 className="text-sm font-bold text-yellow-800 mb-1 flex items-center">
+                                            <CheckCircle2 className="w-4 h-4 mr-2" />
+                                            推荐理由
+                                        </h4>
+                                        <p className="text-sm text-yellow-900/80 leading-relaxed">
+                                            {rec.reason}
+                                        </p>
+                                    </div>
+
+                                    <div className="grid md:grid-cols-2 gap-6 text-sm">
+                                        <div>
+                                            <span className="block font-bold text-gray-700 mb-2">功效主治</span>
+                                            <p className="text-gray-600 mb-2">
+                                                <span className="font-medium">功效：</span>{rec.details.functions}
+                                            </p>
+                                            <div className="flex flex-wrap gap-1">
+                                                {rec.details.indications.map((ind, i) => (
+                                                    <span key={i} className="px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-xs">
+                                                        {ind}
+                                                    </span>
+                                                ))}
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <span className="block font-bold text-gray-700 mb-2">方剂组成</span>
+                                            <div className="flex flex-wrap gap-2">
+                                                {rec.details.composition.map((herb, i) => (
+                                                    <div key={i} className="flex items-center bg-white border border-gray-100 rounded px-2 py-1 shadow-sm">
+                                                        <span className="text-primary font-medium mr-1">{herb.herbName}</span>
+                                                        <span className="text-gray-400 text-xs">{herb.dosage}</span>
+                                                    </div>
+                                                ))}
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
 
-                                <div className="mt-6 pt-4 border-t border-gray-100 flex justify-end">
-                                    <button
-                                        onClick={() => setSelectedPrescription({ ...rec.details, name: rec.prescriptionName })}
-                                        className="text-primary hover:text-primary-light text-sm font-medium flex items-center transition-colors"
-                                    >
-                                        查看方剂详情 <ChevronRight className="w-4 h-4 ml-1" />
-                                    </button>
-                                </div>
-                            </motion.div>
+                                    <div className="mt-6 pt-4 border-t border-gray-100 flex justify-end">
+                                        <button
+                                            onClick={() => setSelectedPrescription({ ...rec.details, name: rec.prescriptionName })}
+                                            className="text-primary hover:text-primary-light text-sm font-medium flex items-center transition-colors"
+                                        >
+                                            查看方剂详情 <ChevronRight className="w-4 h-4 ml-1" />
+                                        </button>
+                                    </div>
+                                </motion.div>
+                            )
                         ))}
+
                     </AnimatePresence>
 
                     {result && result.recommendations.length === 0 && (

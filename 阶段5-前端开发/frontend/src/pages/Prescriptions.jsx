@@ -65,7 +65,22 @@ const Prescriptions = () => {
                         <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-6 h-6" />
                     </div>
 
+                    {/* 数量统计 */}
+                    <div className="mb-8 flex justify-center items-center gap-4 text-sm">
+                        <div className="bg-white/80 backdrop-blur px-4 py-2 rounded-full shadow-sm border border-primary/10">
+                            <span className="text-gray-500">全部方剂：</span>
+                            <span className="font-bold text-primary">{prescriptions.length}</span>
+                        </div>
+                        {searchTerm && (
+                            <div className="bg-primary/10 px-4 py-2 rounded-full border border-primary/20">
+                                <span className="text-primary/70">搜索结果：</span>
+                                <span className="font-bold text-primary">{filteredPrescriptions.length}</span>
+                            </div>
+                        )}
+                    </div>
+
                     {/* 分类标签 */}
+
                     {/* 分类标签 */}
                     <div className="flex flex-wrap justify-center gap-3 max-w-4xl mx-auto px-4">
                         {categories.map(cat => (
@@ -140,9 +155,9 @@ const Prescriptions = () => {
             {/* 详情弹窗 */}
             <AnimatePresence>
                 {selectedPrescription && (
-                    <PrescriptionModal 
-                        prescription={selectedPrescription} 
-                        onClose={() => setSelectedPrescription(null)} 
+                    <PrescriptionModal
+                        prescription={selectedPrescription}
+                        onClose={() => setSelectedPrescription(null)}
                     />
                 )}
             </AnimatePresence>
