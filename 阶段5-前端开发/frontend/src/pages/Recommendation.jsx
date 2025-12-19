@@ -1,10 +1,13 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, Loader2, AlertCircle, CheckCircle2, ChevronRight } from 'lucide-react';
 import ConstitutionQuestionnaire from '../components/ConstitutionQuestionnaire';
+import PrescriptionModal from '../components/PrescriptionModal';
 
 const Recommendation = () => {
+    const navigate = useNavigate();
     const [formData, setFormData] = useState({
         constitution: '',
         symptoms: ''
@@ -13,6 +16,7 @@ const Recommendation = () => {
     const [result, setResult] = useState(null);
     const [error, setError] = useState(null);
     const [showQuestionnaire, setShowQuestionnaire] = useState(false);
+    const [selectedPrescription, setSelectedPrescription] = useState(null);
 
     // 处理问卷自动填充体质
     const handleConstitutionDetected = (constitution) => {
@@ -238,7 +242,10 @@ const Recommendation = () => {
                                 </div>
 
                                 <div className="mt-6 pt-4 border-t border-gray-100 flex justify-end">
-                                    <button className="text-primary hover:text-primary-light text-sm font-medium flex items-center transition-colors">
+                                    <button
+                                        onClick={() => setSelectedPrescription({ ...rec.details, name: rec.prescriptionName })}
+                                        className="text-primary hover:text-primary-light text-sm font-medium flex items-center transition-colors"
+                                    >
                                         查看方剂详情 <ChevronRight className="w-4 h-4 ml-1" />
                                     </button>
                                 </div>
@@ -255,6 +262,15 @@ const Recommendation = () => {
                     )}
                 </div>
             </div>
+
+            <AnimatePresence>
+                {selectedPrescription && (
+                    <PrescriptionModal
+                        prescription={selectedPrescription}
+                        onClose={() => setSelectedPrescription(null)}
+                    />
+                )}
+            </AnimatePresence>
         </div>
     );
 };
