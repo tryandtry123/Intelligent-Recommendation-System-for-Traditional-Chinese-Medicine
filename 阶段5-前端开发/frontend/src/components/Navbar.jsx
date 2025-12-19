@@ -20,37 +20,50 @@ const Navbar = () => {
     return (
         <nav className="fixed top-0 left-0 right-0 z-50 glass-card border-t-0 border-x-0 rounded-none px-6 py-4">
             <div className="container flex items-center justify-between">
-                <Link to="/" className="flex items-center gap-2 group">
-                    <div className="p-2 bg-primary/10 rounded-full group-hover:bg-primary/20 transition-colors">
-                        <Sprout className="w-6 h-6 text-primary" />
+                <Link to="/" className="flex items-center gap-3 group">
+                    <div className="relative p-2 rounded-xl bg-gradient-to-br from-primary/10 to-secondary/20 group-hover:from-primary/20 group-hover:to-secondary/30 transition-all duration-300 group-hover:scale-110 group-hover:rotate-3">
+                        <Sprout className="w-6 h-6 text-primary group-hover:text-primary-dark transition-colors" />
+                        <div className="absolute inset-0 rounded-xl bg-primary/5 blur-sm group-hover:blur-md transition-all opacity-0 group-hover:opacity-100" />
                     </div>
-                    <span className="text-xl font-bold text-primary tracking-tight">
-                        中医智推 <span className="text-sm font-normal text-gray-500">TCM AI</span>
-                    </span>
+                    <div className="flex flex-col">
+                        <span className="text-2xl font-bold gradient-text tracking-wide font-serif group-hover:opacity-80 transition-opacity">
+                            中医智推
+                        </span>
+                        <span className="text-[10px] font-medium text-primary/60 tracking-[0.2em] uppercase -mt-1 group-hover:tracking-[0.3em] transition-all duration-300">
+                            TCM AI System
+                        </span>
+                    </div>
                 </Link>
 
-                <div className="hidden md:flex items-center gap-8">
-                    <Link to="/" className={`flex items-center gap-1 transition-colors ${isActive('/')}`}>
-                        首页
-                    </Link>
-                    <Link to="/recommend" className={`flex items-center gap-1 transition-colors ${isActive('/recommend')}`}>
-                        <Search className="w-4 h-4" />
-                        智能辨证
-                    </Link>
-                    <Link to="/herbs" className={`flex items-center gap-1 transition-colors ${isActive('/herbs')}`}>
-                        <BookOpen className="w-4 h-4" />
-                        本草百科
-                    </Link>
-                    <Link to="/prescriptions" className={`flex items-center gap-1 transition-colors ${isActive('/prescriptions')}`}>
-                        <BookOpen className="w-4 h-4" />
-                        方剂大全
-                    </Link>
-                    {isAuthenticated && (
-                        <Link to="/history" className={`flex items-center gap-1 transition-colors ${isActive('/history')}`}>
-                            <HistoryIcon className="w-4 h-4" />
-                            辨证历史
+                <div className="hidden md:flex items-center gap-2">
+                    {[
+                        { path: '/', label: '首页', icon: null },
+                        { path: '/recommend', label: '智能辨证', icon: Search },
+                        { path: '/herbs', label: '本草百科', icon: BookOpen },
+                        { path: '/prescriptions', label: '方剂大全', icon: BookOpen },
+                        ...(isAuthenticated ? [{ path: '/history', label: '辨证历史', icon: HistoryIcon }] : [])
+                    ].map((item) => (
+                        <Link
+                            key={item.path}
+                            to={item.path}
+                            className={`relative px-4 py-2 rounded-full flex items-center gap-2 transition-all duration-300 group overflow-hidden
+                                ${location.pathname === item.path
+                                    ? 'text-primary font-bold bg-primary/10 shadow-sm ring-1 ring-primary/20'
+                                    : 'text-gray-600 hover:text-primary hover:bg-gray-50'
+                                }`}
+                        >
+                            {location.pathname === item.path && (
+                                <div className="absolute inset-0 bg-gradient-to-r from-primary/5 to-transparent opacity-50" />
+                            )}
+                            {item.icon && (
+                                <item.icon className={`w-4 h-4 transition-transform duration-300 ${location.pathname === item.path ? 'scale-110' : 'group-hover:scale-110 group-hover:rotate-6'}`} />
+                            )}
+                            <span className="relative z-10">{item.label}</span>
+                            {location.pathname === item.path && (
+                                <div className="absolute bottom-1.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-primary" />
+                            )}
                         </Link>
-                    )}
+                    ))}
                 </div>
 
                 <div className="flex items-center gap-4">
