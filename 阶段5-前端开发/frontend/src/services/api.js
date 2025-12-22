@@ -61,7 +61,10 @@ export const authAPI = {
     register: (username, email, password) => api.post('/auth/register', { username, email, password }),
 
     // 获取当前用户信息
-    getMe: () => api.get('/auth/me')
+    getMe: () => api.get('/auth/me'),
+
+    // 更新用户个人资料
+    updateProfile: (data) => api.put('/auth/profile', data)
 };
 
 export default api;

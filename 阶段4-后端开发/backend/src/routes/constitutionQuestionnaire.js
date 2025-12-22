@@ -1,14 +1,15 @@
 const express = require('express');
 const router = express.Router();
 const constitutionService = require('../services/constitutionService');
+const { optionalProtect } = require('../middleware/auth');
 
 /**
  * GET /api/constitution-questionnaire
  * 获取体质自测问卷
  */
-router.get('/', (req, res) => {
+router.get('/', async (req, res) => {
     try {
-        const questionnaire = constitutionService.getQuestionnaire();
+        const questionnaire = await constitutionService.getQuestionnaire();
 
         res.json({
             success: true,
@@ -31,9 +32,10 @@ router.get('/', (req, res) => {
  * 评估问卷答案，返回体质类型
  * 请求体格式：{ answers: [{questionId: 1, answer: 3}, ...] }
  */
-router.post('/evaluate', (req, res) => {
+router.post('/evaluate', optionalProtect, async (req, res) => {
     try {
         const { answers } = req.body;
+        const userId = req.user ? req.user.id : null;
 
         if (!answers || !Array.isArray(answers)) {
             return res.status(400).json({
@@ -42,9 +44,9 @@ router.post('/evaluate', (req, res) => {
             });
         }
 
-        console.log('收到体质问卷评估请求，答案数量:', answers.length);
+        console.log('收到体质问卷评估请求，答案数量:', answers.length, '用户ID:', userId);
 
-        const result = constitutionService.evaluateQuestionnaire(answers);
+        const result = await constitutionService.evaluateQuestionnaire(answers, userId);
 
         console.log('体质评估结果:', result.primaryConstitution, '置信度:', result.confidence);
 

@@ -62,13 +62,25 @@ export const AuthProvider = ({ children }) => {
         setUser(null);
     };
 
+    // 更新个人资料
+    const updateProfile = async (profileData) => {
+        const response = await authAPI.updateProfile(profileData);
+        const { user: userData } = response.data;
+
+        localStorage.setItem('user', JSON.stringify(userData));
+        setUser(userData);
+
+        return response.data;
+    };
+
     const value = {
         user,
         loading,
         isAuthenticated: !!user,
         login,
         register,
-        logout
+        logout,
+        updateProfile
     };
 
     return (

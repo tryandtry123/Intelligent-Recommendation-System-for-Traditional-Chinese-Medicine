@@ -129,3 +129,62 @@ exports.getMe = async (req, res) => {
         });
     }
 };
+
+/**
+ * 更新用户个人资料
+ * @route PUT /api/auth/profile
+ */
+exports.updateProfile = async (req, res) => {
+    try {
+        const { username, profile } = req.body;
+        const userId = req.user.id;
+
+        // 检查用户名是否被其他用户占用
+        if (username) {
+            const existingUser = await User.findOne({ username, _id: { $ne: userId } });
+            if (existingUser) {
+                return res.status(400).json({
+                    success: false,
+                    message: '用户名已被占用'
+                });
+            }
+        }
+
+        // 构建更新数据
+        const updateData = {};
+        if (username) updateData.username = username;
+        if (profile) {
+            updateData.profile = {
+                gender: profile.gender,
+                age: profile.age,
+                avatar: profile.avatar || '/avatars/default.jpg'
+            };
+        }
+
+        const user = await User.findByIdAndUpdate(
+            userId,
+            { $set: updateData },
+            { new: true, runValidators: true }
+        );
+
+        res.json({
+            success: true,
+            message: '个人资料更新成功',
+            user: {
+                id: user._id,
+                username: user.username,
+                email: user.email,
+                constitution: user.constitution,
+                role: user.role,
+                profile: user.profile
+            }
+        });
+    } catch (error) {
+        console.error('更新个人资料失败:', error);
+        res.status(500).json({
+            success: false,
+            message: '更新个人资料失败',
+            error: error.message
+        });
+    }
+};

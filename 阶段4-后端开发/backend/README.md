@@ -12,13 +12,35 @@ backend/
 │   │   ├── Herb.js            # 中药材模型
 │   │   ├── Prescription.js    # 方剂模型
 │   │   └── Recommendation.js  # 推荐记录模型
-│   ├── controllers/           # 控制器（待创建）
-│   ├── routes/                # 路由（待创建）
-│   ├── middleware/            # 中间件（待创建）
-│   ├── utils/                 # 工具函数（待创建）
-│   ├── data/                  # 初始数据（待创建）
+│   ├── controllers/           # 控制器
+│   │   ├── authController.js           # 认证逻辑
+│   │   ├── herbController.js           # 药材逻辑
+│   │   ├── prescriptionController.js   # 方剂逻辑
+│   │   └── recommendationController.js # 推荐逻辑
+│   ├── routes/                # 路由
+│   │   ├── auth.js                     # 认证路由
+│   │   ├── herbs.js                    # 药材路由
+│   │   ├── prescriptions.js            # 方剂路由
+│   │   ├── recommendations.js          # 推荐路由
+│   │   └── constitutionQuestionnaire.js # 体质问卷路由
+│   ├── middleware/            # 中间件
+│   │   └── auth.js            # JWT 认证中间件
+│   ├── services/              # 服务层
+│   │   └── constitutionService.js # 体质评估服务
+│   ├── knowledge-graph/       # 知识图谱与推荐引擎
+│   │   ├── kgData.js          # KG 构建逻辑
+│   │   ├── transE.js          # TransE 算法实现
+│   │   ├── trainEmbedding.js  # 嵌入训练脚本
+│   │   ├── recommendService.js # 嵌入推荐服务
+│   │   └── symptomNormalizer.js # 症状归一化工具
+│   ├── data/                  # 静态数据
+│   │   ├── herbs.json         # 药材数据
+│   │   └── prescriptions.json # 方剂数据
+│   ├── seed.js                # 数据库种子脚本
 │   └── server.js              # 服务器入口
+├── .env                       # 环境变量（本地）
 ├── .env.example               # 环境变量示例
+├── promoteAdmin.js            # 管理员权限提升脚本
 └── package.json
 ```
 
@@ -33,58 +55,57 @@ cp .env.example .env
 ```
 
 **重要配置项：**
-- `MONGODB_URI`: MongoDB连接地址（需要先安装MongoDB）
+- `MONGODB_URI`: MongoDB连接地址
 - `JWT_SECRET`: JWT密钥（建议更改为复杂字符串）
 
-### 2. 确保MongoDB已安装并运行
+### 2. 确保MongoDB已运行
 
-**Windows用户：**
-```bash
-# 启动MongoDB服务
-net start MongoDB
-```
+确保本地或远程 MongoDB 服务已启动。
 
-**或使用MongoDB Compass可视化工具**
-
-### 3. 安装依赖（已完成）
+### 3. 安装依赖
 
 ```bash
 npm install
 ```
 
-### 4. 启动开发服务器
+### 4. 初始化数据与训练模型
+
+如果是首次运行，需要导入初始数据并训练知识图谱模型：
+
+```bash
+# 导入种子数据到 MongoDB
+node src/seed.js
+
+# 训练知识图谱嵌入向量（生成 embeddings.json）
+node src/knowledge-graph/trainEmbedding.js
+```
+
+### 5. 启动开发服务器
 
 ```bash
 npm run dev
 ```
 
-服务器将在 `http://localhost:5000` 启动
-
-### 5. 测试API
-
-访问以下端点测试：
-- `GET http://localhost:5000/` - 基本信息
-- `GET http://localhost:5000/api/health` - 健康检查
+服务器将在 `http://localhost:5000` 启动。
 
 ## 📋 已完成功能
 
-✅ 基础项目结构  
-✅ Express服务器配置  
-✅ MongoDB连接配置  
-✅ 4个核心数据模型（User, Herb, Prescription, Recommendation）  
-✅ CORS跨域支持  
-✅ 环境变量管理
+✅ **基础架构**：Express + MongoDB + JWT 认证系统  
+✅ **核心模型**：用户、药材、方剂、推荐记录  
+✅ **知识图谱**：基于 TransE 算法的知识嵌入推荐引擎  
+✅ **体质评估**：完整的体质自测问卷系统及算法  
+✅ **数据管理**：支持药材和方剂的 CRUD 操作及图片上传  
+✅ **智能推荐**：结合体质与症状的向量空间相似度推荐  
 
 ## 🔜 下一步工作
 
-1. 创建数据导入脚本（将markdown数据转为JSON并导入数据库）
-2. 实现用户认证相关API（注册、登录）
-3. 实现中药材和方剂的CRUD接口
-4. 实现推荐算法引擎
-5. 添加JWT认证中间件
+1. 优化推荐算法的超参数以提升准确度
+2. 增加更多中医典籍数据
+3. 实现更完善的后台管理界面
+4. 容器化部署 (Docker)
 
 ## 📝 注意事项
 
-- 确保MongoDB服务正在运行
-- 首次运行需要先导入种子数据
-- `.env` 文件不会被git追踪（已在.gitignore中配置）
+- 运行推荐功能前必须确保 `src/knowledge-graph/embeddings.json` 已生成。
+- 生产环境请务必修改 `JWT_SECRET`。
+- 图片上传默认保存在 `uploads/` 目录。

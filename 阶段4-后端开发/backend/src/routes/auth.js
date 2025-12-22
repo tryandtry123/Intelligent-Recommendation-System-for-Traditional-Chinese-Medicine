@@ -24,4 +24,11 @@ router.post('/login', authController.login);
  */
 router.get('/me', protect, authController.getMe);
 
+/**
+ * @route   PUT /api/auth/profile
+ * @desc    更新用户个人资料
+ * @access  Private
+ */
+router.put('/profile', protect, authController.updateProfile);
+
 module.exports = router;

@@ -207,18 +207,18 @@ const Herbs = () => {
                                             用法用量
                                         </h3>
                                         <p className="text-gray-600">
-                                            {selectedHerb.usage}
+                                            {selectedHerb.dosage}
                                         </p>
                                     </div>
 
-                                    {selectedHerb.cautions && (
+                                    {selectedHerb.contraindications && (
                                         <div className="bg-red-50 p-4 rounded-lg border border-red-100">
                                             <h4 className="text-red-800 font-bold mb-1 flex items-center text-sm">
                                                 <Filter className="w-4 h-4 mr-2" />
                                                 使用禁忌
                                             </h4>
                                             <p className="text-red-700 text-sm">
-                                                {selectedHerb.cautions}
+                                                {selectedHerb.contraindications}
                                             </p>
                                         </div>
                                     )}

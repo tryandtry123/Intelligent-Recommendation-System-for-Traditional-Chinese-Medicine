@@ -73,10 +73,13 @@ const Navbar = () => {
                 <div className="flex items-center gap-4">
                     {isAuthenticated ? (
                         <div className="flex items-center gap-3">
-                            <div className="flex items-center gap-2 px-3 py-2 bg-primary/10 rounded-full">
+                            <Link
+                                to="/profile"
+                                className="flex items-center gap-2 px-3 py-2 bg-primary/10 rounded-full hover:bg-primary/20 transition-colors"
+                            >
                                 <User className="w-4 h-4 text-primary" />
                                 <span className="text-sm font-medium text-primary">{user?.username}</span>
-                            </div>
+                            </Link>
                             <button
                                 onClick={handleLogout}
                                 className="flex items-center gap-1 px-3 py-2 text-sm text-gray-600 hover:text-red-500 transition-colors"
