@@ -12,10 +12,15 @@ const ConstitutionQuestionnaire = ({ onConstitutionDetected }) => {
     const [evaluating, setEvaluating] = useState(false);
     const [result, setResult] = useState(null);
     const [error, setError] = useState(null);
+    const jumpTimerRef = React.useRef(null);
 
     // 加载问卷
     useEffect(() => {
         loadQuestionnaire();
+        // 组件卸载时清除定时器
+        return () => {
+            if (jumpTimerRef.current) clearTimeout(jumpTimerRef.current);
+        };
     }, []);
 
     const loadQuestionnaire = async () => {
@@ -41,6 +46,19 @@ const ConstitutionQuestionnaire = ({ onConstitutionDetected }) => {
             ...answers,
             [questionId]: value
         });
+
+        // 清除之前的跳转定时器，防止快速点击导致的卡顿或多次跳转
+        if (jumpTimerRef.current) {
+            clearTimeout(jumpTimerRef.current);
+        }
+
+        // 自动跳转到下一题（延迟 150ms 让用户看到选中效果）
+        if (currentQuestion < questions.length - 1) {
+            jumpTimerRef.current = setTimeout(() => {
+                setCurrentQuestion(prev => prev + 1);
+                jumpTimerRef.current = null;
+            }, 150);
+        }
     };
 
     const handleNext = () => {
