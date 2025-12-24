@@ -1,7 +1,7 @@
 import axios from 'axios';
 
-// 生产环境 API 地址
-const PRODUCTION_API_URL = 'https://intelligent-recommendation-system-for-traditiona-production.up.railway.app/api';
+// 生产环境 API 地址 (腾讯云 CloudBase)
+const PRODUCTION_API_URL = 'https://tcm-backend-211019-7-1393194029.sh.run.tcloudbase.com/api';
 
 // 获取 API URL
 // 获取 API URL
