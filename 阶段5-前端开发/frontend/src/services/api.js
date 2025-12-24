@@ -4,14 +4,19 @@ import axios from 'axios';
 const PRODUCTION_API_URL = 'https://intelligent-recommendation-system-for-traditiona-production.up.railway.app/api';
 
 // 获取 API URL
+// 获取 API URL
 const getApiUrl = () => {
+    // 优先使用环境变量 VITE_API_URL
     const envUrl = import.meta.env.VITE_API_URL;
-    // 如果环境变量存在且是绝对路径（以 http 开头），则使用环境变量
-    if (envUrl && envUrl.startsWith('http')) {
+    if (envUrl) {
         return envUrl;
     }
-    // 否则使用硬编码的生产环境 URL
-    return PRODUCTION_API_URL;
+    // 本地开发环境回退
+    if (import.meta.env.DEV) {
+        return 'http://localhost:5000/api';
+    }
+    // 生产环境默认（建议通过环境变量配置）
+    return '/api';
 };
 
 const API_URL = getApiUrl();

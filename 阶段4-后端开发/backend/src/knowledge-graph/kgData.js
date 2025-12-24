@@ -1,36 +1,95 @@
 /**
- * 知识图谱数据构建模块
- * 从现有数据中提取实体和关系，构建三元组
+ * =========================================================================
+ *                   知识图谱数据构建模块 (Knowledge Graph Data Builder)
+ * =========================================================================
+ * 
+ * 【模块功能】
+ * 本模块是知识图谱的"数据工厂"，负责从原始的中医药数据（herbs.json, prescriptions.json）中
+ * 提取实体（Entities）和关系（Relations），并构建三元组（Triplets）。
+ * 
+ * 【什么是知识图谱？】
+ * 知识图谱是一种用图结构来表示和存储知识的方法。
+ * - 节点（Node）：代表实体，如"人参"、"四君子汤"、"气虚质"
+ * - 边（Edge）：代表关系，如"包含"、"治疗"、"适合"
+ * - 三元组（Triplet）：知识的最小单元，格式为 (头实体, 关系, 尾实体)
+ *   例如：(四君子汤, 包含, 人参) 表示"四君子汤包含人参"
+ * 
+ * 【核心数据结构】
+ * 1. 实体类型（Entity Types）：
+ *    - herbs: 中药材（如人参、黄芪）
+ *    - prescriptions: 方剂（如四君子汤、六味地黄丸）
+ *    - symptoms: 症状（如气短乏力、腰膝酸软）
+ *    - constitutions: 体质类型（如气虚质、阳虚质）
+ *    - properties: 药性（如温、寒、平）
+ *    - meridians: 经络/归经（如肺、脾、心）
+ * 
+ * 2. 关系类型（Relation Types）：
+ *    - contains: 方剂包含药材
+ *    - treats: 方剂治疗症状
+ *    - suits: 方剂适合体质
+ *    - has_property: 药材具有某种药性
+ *    - enters: 药材归某经
+ *    - symptom_of: 症状属于某种体质
+ * 
+ * 【输出结果】
+ * 本模块输出的知识图谱数据将被传递给 TransE 算法进行向量化训练。
  */
 
 const fs = require('fs');
 const path = require('path');
 
-// 数据文件路径
+// =========================================================================
+//                              配置常量
+// =========================================================================
+
+// 数据文件路径（相对于当前模块）
 const HERBS_PATH = path.join(__dirname, '../data/herbs.json');
 const PRESCRIPTIONS_PATH = path.join(__dirname, '../data/prescriptions.json');
 
-// 预定义的体质类型
+/**
+ * 中医体质的九种分类（根据《中医体质分类与判定》标准）
+ * 每种体质具有不同的生理特征和易感疾病倾向
+ */
 const CONSTITUTIONS = [
-    '平和质', '气虚质', '阳虚质', '阴虚质', '痰湿质',
-    '湿热质', '血瘀质', '血虚质', '气郁质', '特禀质'
+    '平和质',  // 阴阳气血调和，是最理想的体质状态
+    '气虚质',  // 元气不足，容易疲乏、气短
+    '阳虚质',  // 阳气不足，畏寒怕冷
+    '阴虚质',  // 阴液亏少，口干、手足心热
+    '痰湿质',  // 痰湿凝聚，体形肥胖、腹部肥满
+    '湿热质',  // 湿热内蕴，面垢油光、易生痤疮
+    '血瘀质',  // 血行不畅，肤色晦暗、易有瘀斑
+    '血虚质',  // 血液亏虚，面色苍白、头晕眼花（注：部分标准归入气虚或阴虚）
+    '气郁质',  // 气机郁滞，情绪抑郁、多愁善感
+    '特禀质'   // 先天禀赋异常，易过敏
 ];
 
-// 关系类型定义
+/**
+ * 关系类型定义
+ * 这些关系定义了知识图谱中实体之间的语义连接
+ */
 const RELATIONS = {
-    CONTAINS: 'contains',           // 方剂包含药材
-    TREATS: 'treats',               // 方剂治疗症状
-    SUITS: 'suits',                 // 方剂适合体质
-    HAS_PROPERTY: 'has_property',   // 药材有药性
-    ENTERS: 'enters',               // 药材归经
-    SYMPTOM_OF: 'symptom_of'        // 症状属于体质
+    CONTAINS: 'contains',           // 方剂 --包含--> 药材（如：四君子汤包含人参）
+    TREATS: 'treats',               // 方剂 --治疗--> 症状（如：四君子汤治疗气短乏力）
+    SUITS: 'suits',                 // 方剂 --适合--> 体质（如：四君子汤适合气虚质）
+    HAS_PROPERTY: 'has_property',   // 药材 --具有--> 药性（如：人参具有温性）
+    ENTERS: 'enters',               // 药材 --归经--> 经络（如：人参归脾经）
+    SYMPTOM_OF: 'symptom_of'        // 症状 --属于--> 体质（如：气短乏力属于气虚质）
 };
 
+// =========================================================================
+//                              核心函数
+// =========================================================================
+
 /**
- * 加载JSON数据文件
+ * 加载原始数据文件
+ * 
+ * 从 JSON 文件中读取药材和方剂数据，这些数据是构建知识图谱的原材料。
+ * 
+ * @returns {Object} 包含 herbs（药材数组）和 prescriptions（方剂数组）的对象
  */
 function loadData() {
     try {
+        // 读取并解析 JSON 数据
         const herbs = JSON.parse(fs.readFileSync(HERBS_PATH, 'utf8'));
         const prescriptions = JSON.parse(fs.readFileSync(PRESCRIPTIONS_PATH, 'utf8'));
         return { herbs, prescriptions };
@@ -41,31 +100,52 @@ function loadData() {
 }
 
 /**
- * 构建知识图谱
- * @returns {Object} 包含实体、关系和三元组的知识图谱
+ * 构建知识图谱（核心函数）
+ * 
+ * 【处理流程】
+ * 1. 加载原始数据
+ * 2. 从药材数据中提取：药材-药性、药材-归经 关系
+ * 3. 从方剂数据中提取：方剂-药材、方剂-症状、方剂-体质 关系
+ * 4. 添加领域知识：症状-体质 关系（基于中医理论）
+ * 5. 构建实体索引和关系索引（将文本转换为数字ID，便于后续计算）
+ * 6. 生成索引化的三元组列表
+ * 
+ * @returns {Object} 知识图谱对象，包含：
+ *   - entities: 所有实体及其索引
+ *   - relations: 所有关系类型及其索引
+ *   - triplets: 所有三元组（包括原始格式和索引格式）
  */
 function buildKnowledgeGraph() {
     const { herbs, prescriptions } = loadData();
 
-    // 实体集合
+    // ===== 初始化实体集合 =====
+    // 使用 Set 来自动去重
     const entities = {
-        herbs: new Set(),           // 药材
-        prescriptions: new Set(),   // 方剂
-        symptoms: new Set(),        // 症状
-        constitutions: new Set(CONSTITUTIONS), // 体质
-        properties: new Set(),      // 药性
-        meridians: new Set()        // 经络
+        herbs: new Set(),                   // 药材集合
+        prescriptions: new Set(),           // 方剂集合
+        symptoms: new Set(),                // 症状集合
+        constitutions: new Set(CONSTITUTIONS), // 体质集合（预定义）
+        properties: new Set(),              // 药性集合（温、寒、平等）
+        meridians: new Set()                // 经络集合（肺、脾、心等）
     };
 
-    // 三元组列表
+    // ===== 初始化三元组列表 =====
     const triplets = [];
 
-    // ========== 处理药材数据 ==========
+    // =====================================================================
+    //                         第一步：处理药材数据
+    // =====================================================================
+    // 从每味药材中提取：
+    // - 药材名称 -> 添加到实体集合
+    // - (药材, has_property, 药性) -> 添加到三元组
+    // - (药材, enters, 经络) -> 添加到三元组
+
     for (const herb of herbs) {
         const herbName = herb.name;
         entities.herbs.add(herbName);
 
-        // 药材 - has_property -> 药性
+        // 提取 "药材-药性" 关系
+        // 例如：人参的 properties 为 "温"，则生成三元组 (人参, has_property, 温)
         if (herb.properties) {
             entities.properties.add(herb.properties);
             triplets.push({
@@ -75,7 +155,8 @@ function buildKnowledgeGraph() {
             });
         }
 
-        // 药材 - enters -> 经络
+        // 提取 "药材-归经" 关系
+        // 例如：人参的 meridians 为 ["脾", "肺", "心"]，则生成三个三元组
         if (herb.meridians && Array.isArray(herb.meridians)) {
             for (const meridian of herb.meridians) {
                 entities.meridians.add(meridian);
@@ -88,12 +169,20 @@ function buildKnowledgeGraph() {
         }
     }
 
-    // ========== 处理方剂数据 ==========
+    // =====================================================================
+    //                         第二步：处理方剂数据
+    // =====================================================================
+    // 从每个方剂中提取：
+    // - (方剂, contains, 药材) -> 组成关系
+    // - (方剂, treats, 症状) -> 主治关系
+    // - (方剂, suits, 体质) -> 适应体质关系
+
     for (const prescription of prescriptions) {
         const prescriptionName = prescription.name;
         entities.prescriptions.add(prescriptionName);
 
-        // 方剂 - contains -> 药材
+        // 提取 "方剂-药材" 关系（药物组成）
+        // 例如：四君子汤的 composition 包含人参、白术等
         if (prescription.composition && Array.isArray(prescription.composition)) {
             for (const comp of prescription.composition) {
                 const herbName = comp.herbName;
@@ -106,7 +195,8 @@ function buildKnowledgeGraph() {
             }
         }
 
-        // 方剂 - treats -> 症状
+        // 提取 "方剂-症状" 关系（主治功效）
+        // 例如：四君子汤的 indications 包含 "脾胃气虚"、"食少便溏" 等
         if (prescription.indications && Array.isArray(prescription.indications)) {
             for (const symptom of prescription.indications) {
                 entities.symptoms.add(symptom);
@@ -118,7 +208,8 @@ function buildKnowledgeGraph() {
             }
         }
 
-        // 方剂 - suits -> 体质
+        // 提取 "方剂-体质" 关系（适用体质）
+        // 例如：四君子汤的 targetConstitution 为 ["气虚质"]
         if (prescription.targetConstitution && Array.isArray(prescription.targetConstitution)) {
             for (const constitution of prescription.targetConstitution) {
                 entities.constitutions.add(constitution);
@@ -131,8 +222,15 @@ function buildKnowledgeGraph() {
         }
     }
 
-    // ========== 构建症状-体质关联 ==========
-    // 基于领域知识建立症状与体质的关联
+    // =====================================================================
+    //                 第三步：添加领域知识（症状-体质关联）
+    // =====================================================================
+    // 这部分基于中医理论，手动建立典型症状与体质类型的关联。
+    // 这些知识无法从数据文件中自动提取，需要领域专家知识。
+    // 
+    // 作用：当用户输入某个症状时，系统可以通过这些关联推断可能的体质类型，
+    //      从而提供更精准的方剂推荐。
+
     const symptomConstitutionMap = {
         '气虚质': ['气短乏力', '食少便溏', '语声低微', '少气懒言', '神疲', '面色萎黄', '自汗', '倦怠乏力'],
         '阳虚质': ['畏寒肢冷', '腰膝酸软', '小便清长', '夜尿频多', '腰痛脚软', '身半以下常冷'],
@@ -144,6 +242,7 @@ function buildKnowledgeGraph() {
         '特禀质': ['过敏性鼻炎', '慢性荨麻疹', '反复感冒', '风疹', '湿疹', '皮肤瘙痒', '荨麻疹']
     };
 
+    // 遍历症状-体质映射，生成三元组
     for (const [constitution, symptoms] of Object.entries(symptomConstitutionMap)) {
         for (const symptom of symptoms) {
             entities.symptoms.add(symptom);
@@ -155,7 +254,14 @@ function buildKnowledgeGraph() {
         }
     }
 
-    // ========== 构建实体索引 ==========
+    // =====================================================================
+    //                    第四步：构建实体和关系的索引
+    // =====================================================================
+    // 为什么需要索引？
+    // - 机器学习算法无法直接处理文本，需要将实体名称转换为数字ID
+    // - 数字索引可以直接用于向量查找，效率更高
+
+    // 合并所有类型的实体为一个列表
     const allEntities = [
         ...entities.herbs,
         ...entities.prescriptions,
@@ -165,38 +271,49 @@ function buildKnowledgeGraph() {
         ...entities.meridians
     ];
 
-    // 去重
+    // 去重（虽然 Set 已经去重，但合并后可能有交叉）
     const uniqueEntities = [...new Set(allEntities)];
 
-    // 实体到索引的映射
+    // 创建 "实体名称 -> 数字索引" 的映射表
+    // 例如：{ "人参": 0, "黄芪": 1, "四君子汤": 87, ... }
     const entityToIndex = {};
     uniqueEntities.forEach((entity, index) => {
         entityToIndex[entity] = index;
     });
 
-    // 关系到索引的映射
+    // 创建 "关系类型 -> 数字索引" 的映射表
+    // 例如：{ "contains": 0, "treats": 1, "suits": 2, ... }
     const relationToIndex = {};
     Object.values(RELATIONS).forEach((relation, index) => {
         relationToIndex[relation] = index;
     });
 
-    // 将三元组转换为索引形式
+    // =====================================================================
+    //                    第五步：将三元组转换为索引形式
+    // =====================================================================
+    // 原始三元组：{ head: "四君子汤", relation: "contains", tail: "人参" }
+    // 索引三元组：{ head: 87, relation: 0, tail: 0 }
+    // 索引形式是 TransE 算法的输入格式
+
     const indexedTriplets = triplets.map(t => ({
         head: entityToIndex[t.head],
         relation: relationToIndex[t.relation],
         tail: entityToIndex[t.tail],
-        // 保留原始名称用于调试
+        // 保留原始名称，便于调试和可视化
         headName: t.head,
         relationName: t.relation,
         tailName: t.tail
     }));
 
+    // =====================================================================
+    //                          返回知识图谱对象
+    // =====================================================================
     return {
         entities: {
-            list: uniqueEntities,
-            toIndex: entityToIndex,
-            count: uniqueEntities.length,
-            byType: {
+            list: uniqueEntities,           // 所有实体的有序列表
+            toIndex: entityToIndex,         // 实体名称 -> 索引 映射
+            count: uniqueEntities.length,   // 实体总数
+            byType: {                       // 按类型分组的实体
                 herbs: [...entities.herbs],
                 prescriptions: [...entities.prescriptions],
                 symptoms: [...entities.symptoms],
@@ -206,20 +323,23 @@ function buildKnowledgeGraph() {
             }
         },
         relations: {
-            list: Object.values(RELATIONS),
-            toIndex: relationToIndex,
+            list: Object.values(RELATIONS), // 所有关系类型
+            toIndex: relationToIndex,       // 关系类型 -> 索引 映射
             count: Object.keys(RELATIONS).length
         },
         triplets: {
-            raw: triplets,
-            indexed: indexedTriplets,
+            raw: triplets,                  // 原始三元组（文本格式）
+            indexed: indexedTriplets,       // 索引化三元组（数字格式）
             count: triplets.length
         }
     };
 }
 
 /**
- * 保存知识图谱数据到文件
+ * 将知识图谱数据保存到 JSON 文件
+ * 
+ * @param {Object} kg - 知识图谱对象
+ * @param {string} outputPath - 输出文件路径
  */
 function saveKnowledgeGraph(kg, outputPath) {
     const dataToSave = {
@@ -240,7 +360,10 @@ function saveKnowledgeGraph(kg, outputPath) {
 }
 
 /**
- * 打印知识图谱统计信息
+ * 打印知识图谱的统计信息
+ * 用于验证数据构建是否正确
+ * 
+ * @param {Object} kg - 知识图谱对象
  */
 function printStats(kg) {
     console.log('\n========== 知识图谱统计 ==========');
@@ -256,6 +379,7 @@ function printStats(kg) {
     console.log('==================================\n');
 }
 
+// 导出模块接口
 module.exports = {
     buildKnowledgeGraph,
     saveKnowledgeGraph,
