@@ -12,6 +12,7 @@ import Register from './pages/Register';
 import History from './pages/History';
 import Profile from './pages/Profile';
 import AdminPrescriptions from './pages/AdminPrescriptions';
+import AlgorithmDemo from './pages/AlgorithmDemo';
 import './index.css';
 
 const App = () => {
@@ -22,6 +23,7 @@ const App = () => {
                     <Routes>
                         <Route path="/" element={<Home />} />
                         <Route path="/recommend" element={<Recommendation />} />
+                        <Route path="/algorithm" element={<AlgorithmDemo />} />
                         <Route path="/herbs" element={<Herbs />} />
                         <Route path="/prescriptions" element={<Prescriptions />} />
                         <Route path="/login" element={<Login />} />

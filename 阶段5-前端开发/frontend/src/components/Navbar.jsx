@@ -42,6 +42,7 @@ const Navbar = () => {
                     {[
                         { path: '/', label: '首页', icon: null },
                         { path: '/recommend', label: '智能辨证', icon: Search },
+                        { path: '/algorithm', label: '算法演示', icon: Sprout },
                         { path: '/herbs', label: '本草百科', icon: BookOpen },
                         { path: '/prescriptions', label: '方剂大全', icon: BookOpen },
                         ...(isAuthenticated ? [{ path: '/history', label: '辨证历史', icon: HistoryIcon }] : []),

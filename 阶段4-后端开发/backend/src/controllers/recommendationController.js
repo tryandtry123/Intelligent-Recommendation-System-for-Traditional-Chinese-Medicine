@@ -8,7 +8,7 @@ const {
 const { parseSymptomInput } = require('../knowledge-graph/symptomNormalizer');
 
 /**
- * 生成推荐（升级版：支持知识图谱嵌入）
+ * 生成推荐
  * @route POST /api/recommend
  */
 exports.generateRecommendation = async (req, res) => {
