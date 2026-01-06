@@ -2,9 +2,11 @@ require('dotenv').config();
 const mongoose = require('mongoose');
 const Herb = require('./models/Herb');
 const Prescription = require('./models/Prescription');
+const Question = require('./models/Question');
 
 const herbsData = require('./data/herbs.json');
 const prescriptionsData = require('./data/prescriptions.json');
+const questionsData = require('./data/questions.json');
 
 const connectDB = async () => {
     try {
@@ -24,6 +26,7 @@ const importData = async () => {
         console.log('Clearing existing data...');
         await Herb.deleteMany();
         await Prescription.deleteMany();
+        await Question.deleteMany();
         console.log('Existing data cleared');
 
         // Import herbs
@@ -61,9 +64,15 @@ const importData = async () => {
         const importedPrescriptions = await Prescription.insertMany(prescriptionsWithRefs);
         console.log(`✓ ${importedPrescriptions.length} prescriptions imported successfully`);
 
+        // Import questions
+        console.log('Importing questions...');
+        const importedQuestions = await Question.insertMany(questionsData);
+        console.log(`✓ ${importedQuestions.length} questions imported successfully`);
+
         console.log('\n✅ Data import completed successfully!');
         console.log(`Total herbs: ${importedHerbs.length}`);
         console.log(`Total prescriptions: ${importedPrescriptions.length}`);
+        console.log(`Total questions: ${importedQuestions.length}`);
 
         process.exit(0);
     } catch (error) {

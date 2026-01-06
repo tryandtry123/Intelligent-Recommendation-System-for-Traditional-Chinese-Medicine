@@ -1,0 +1,758 @@
+[
+    {
+        "id": 1,
+        "question": "您容易疲乏吗？",
+        "constitutionType": "气虚质",
+        "weight": 1.2,
+        "options": [
+            {
+                "value": 1,
+                "label": "没有"
+            },
+            {
+                "value": 2,
+                "label": "很少"
+            },
+            {
+                "value": 3,
+                "label": "有时"
+            },
+            {
+                "value": 4,
+                "label": "经常"
+            },
+            {
+                "value": 5,
+                "label": "总是"
+            }
+        ]
+    },
+    {
+        "id": 2,
+        "question": "您容易气短，呼吸短促吗？",
+        "constitutionType": "气虚质",
+        "weight": 1.0,
+        "options": [
+            {
+                "value": 1,
+                "label": "没有"
+            },
+            {
+                "value": 2,
+                "label": "很少"
+            },
+            {
+                "value": 3,
+                "label": "有时"
+            },
+            {
+                "value": 4,
+                "label": "经常"
+            },
+            {
+                "value": 5,
+                "label": "总是"
+            }
+        ]
+    },
+    {
+        "id": 3,
+        "question": "您容易感冒吗？",
+        "constitutionType": "气虚质",
+        "weight": 1.0,
+        "options": [
+            {
+                "value": 1,
+                "label": "没有"
+            },
+            {
+                "value": 2,
+                "label": "很少"
+            },
+            {
+                "value": 3,
+                "label": "有时"
+            },
+            {
+                "value": 4,
+                "label": "经常"
+            },
+            {
+                "value": 5,
+                "label": "总是"
+            }
+        ]
+    },
+    {
+        "id": 4,
+        "question": "您手脚发凉吗？",
+        "constitutionType": "阳虚质",
+        "weight": 1.2,
+        "options": [
+            {
+                "value": 1,
+                "label": "没有"
+            },
+            {
+                "value": 2,
+                "label": "很少"
+            },
+            {
+                "value": 3,
+                "label": "有时"
+            },
+            {
+                "value": 4,
+                "label": "经常"
+            },
+            {
+                "value": 5,
+                "label": "总是"
+            }
+        ]
+    },
+    {
+        "id": 5,
+        "question": "您胃部、背部或腰膝部怕冷吗？",
+        "constitutionType": "阳虚质",
+        "weight": 1.0,
+        "options": [
+            {
+                "value": 1,
+                "label": "没有"
+            },
+            {
+                "value": 2,
+                "label": "很少"
+            },
+            {
+                "value": 3,
+                "label": "有时"
+            },
+            {
+                "value": 4,
+                "label": "经常"
+            },
+            {
+                "value": 5,
+                "label": "总是"
+            }
+        ]
+    },
+    {
+        "id": 6,
+        "question": "您比一般人怕冷，穿的衣服比别人多吗？",
+        "constitutionType": "阳虚质",
+        "weight": 1.0,
+        "options": [
+            {
+                "value": 1,
+                "label": "没有"
+            },
+            {
+                "value": 2,
+                "label": "很少"
+            },
+            {
+                "value": 3,
+                "label": "有时"
+            },
+            {
+                "value": 4,
+                "label": "经常"
+            },
+            {
+                "value": 5,
+                "label": "总是"
+            }
+        ]
+    },
+    {
+        "id": 7,
+        "question": "您感到手脚心发热吗？",
+        "constitutionType": "阴虚质",
+        "weight": 1.2,
+        "options": [
+            {
+                "value": 1,
+                "label": "没有"
+            },
+            {
+                "value": 2,
+                "label": "很少"
+            },
+            {
+                "value": 3,
+                "label": "有时"
+            },
+            {
+                "value": 4,
+                "label": "经常"
+            },
+            {
+                "value": 5,
+                "label": "总是"
+            }
+        ]
+    },
+    {
+        "id": 8,
+        "question": "您感觉口干吗？",
+        "constitutionType": "阴虚质",
+        "weight": 1.0,
+        "options": [
+            {
+                "value": 1,
+                "label": "没有"
+            },
+            {
+                "value": 2,
+                "label": "很少"
+            },
+            {
+                "value": 3,
+                "label": "有时"
+            },
+            {
+                "value": 4,
+                "label": "经常"
+            },
+            {
+                "value": 5,
+                "label": "总是"
+            }
+        ]
+    },
+    {
+        "id": 9,
+        "question": "您睡眠时出汗（盗汗）吗？",
+        "constitutionType": "阴虚质",
+        "weight": 1.0,
+        "options": [
+            {
+                "value": 1,
+                "label": "没有"
+            },
+            {
+                "value": 2,
+                "label": "很少"
+            },
+            {
+                "value": 3,
+                "label": "有时"
+            },
+            {
+                "value": 4,
+                "label": "经常"
+            },
+            {
+                "value": 5,
+                "label": "总是"
+            }
+        ]
+    },
+    {
+        "id": 10,
+        "question": "您感到胸闷或腹部胀满吗？",
+        "constitutionType": "痰湿质",
+        "weight": 1.0,
+        "options": [
+            {
+                "value": 1,
+                "label": "没有"
+            },
+            {
+                "value": 2,
+                "label": "很少"
+            },
+            {
+                "value": 3,
+                "label": "有时"
+            },
+            {
+                "value": 4,
+                "label": "经常"
+            },
+            {
+                "value": 5,
+                "label": "总是"
+            }
+        ]
+    },
+    {
+        "id": 11,
+        "question": "您感觉身体沉重不轻松吗？",
+        "constitutionType": "痰湿质",
+        "weight": 1.2,
+        "options": [
+            {
+                "value": 1,
+                "label": "没有"
+            },
+            {
+                "value": 2,
+                "label": "很少"
+            },
+            {
+                "value": 3,
+                "label": "有时"
+            },
+            {
+                "value": 4,
+                "label": "经常"
+            },
+            {
+                "value": 5,
+                "label": "总是"
+            }
+        ]
+    },
+    {
+        "id": 12,
+        "question": "您腹部肥满松软吗？",
+        "constitutionType": "痰湿质",
+        "weight": 1.0,
+        "options": [
+            {
+                "value": 1,
+                "label": "没有"
+            },
+            {
+                "value": 2,
+                "label": "很少"
+            },
+            {
+                "value": 3,
+                "label": "有时"
+            },
+            {
+                "value": 4,
+                "label": "经常"
+            },
+            {
+                "value": 5,
+                "label": "总是"
+            }
+        ]
+    },
+    {
+        "id": 13,
+        "question": "您面部或鼻部有油腻感或油光发亮吗？",
+        "constitutionType": "湿热质",
+        "weight": 1.2,
+        "options": [
+            {
+                "value": 1,
+                "label": "没有"
+            },
+            {
+                "value": 2,
+                "label": "很少"
+            },
+            {
+                "value": 3,
+                "label": "有时"
+            },
+            {
+                "value": 4,
+                "label": "经常"
+            },
+            {
+                "value": 5,
+                "label": "总是"
+            }
+        ]
+    },
+    {
+        "id": 14,
+        "question": "您容易生痤疮或疮疖吗？",
+        "constitutionType": "湿热质",
+        "weight": 1.0,
+        "options": [
+            {
+                "value": 1,
+                "label": "没有"
+            },
+            {
+                "value": 2,
+                "label": "很少"
+            },
+            {
+                "value": 3,
+                "label": "有时"
+            },
+            {
+                "value": 4,
+                "label": "经常"
+            },
+            {
+                "value": 5,
+                "label": "总是"
+            }
+        ]
+    },
+    {
+        "id": 15,
+        "question": "您感到口苦或嘴里有异味吗？",
+        "constitutionType": "湿热质",
+        "weight": 1.0,
+        "options": [
+            {
+                "value": 1,
+                "label": "没有"
+            },
+            {
+                "value": 2,
+                "label": "很少"
+            },
+            {
+                "value": 3,
+                "label": "有时"
+            },
+            {
+                "value": 4,
+                "label": "经常"
+            },
+            {
+                "value": 5,
+                "label": "总是"
+            }
+        ]
+    },
+    {
+        "id": 16,
+        "question": "您皮肤在不知不觉中会出现青紫瘀斑吗？",
+        "constitutionType": "血瘀质",
+        "weight": 1.2,
+        "options": [
+            {
+                "value": 1,
+                "label": "没有"
+            },
+            {
+                "value": 2,
+                "label": "很少"
+            },
+            {
+                "value": 3,
+                "label": "有时"
+            },
+            {
+                "value": 4,
+                "label": "经常"
+            },
+            {
+                "value": 5,
+                "label": "总是"
+            }
+        ]
+    },
+    {
+        "id": 17,
+        "question": "您两颧部有细微红丝吗？",
+        "constitutionType": "血瘀质",
+        "weight": 1.0,
+        "options": [
+            {
+                "value": 1,
+                "label": "没有"
+            },
+            {
+                "value": 2,
+                "label": "很少"
+            },
+            {
+                "value": 3,
+                "label": "有时"
+            },
+            {
+                "value": 4,
+                "label": "经常"
+            },
+            {
+                "value": 5,
+                "label": "总是"
+            }
+        ]
+    },
+    {
+        "id": 18,
+        "question": "您身体有疼痛感（固定部位刺痛）吗？",
+        "constitutionType": "血瘀质",
+        "weight": 1.0,
+        "options": [
+            {
+                "value": 1,
+                "label": "没有"
+            },
+            {
+                "value": 2,
+                "label": "很少"
+            },
+            {
+                "value": 3,
+                "label": "有时"
+            },
+            {
+                "value": 4,
+                "label": "经常"
+            },
+            {
+                "value": 5,
+                "label": "总是"
+            }
+        ]
+    },
+    {
+        "id": 19,
+        "question": "您感到闷闷不乐、情绪低沉吗？",
+        "constitutionType": "气郁质",
+        "weight": 1.2,
+        "options": [
+            {
+                "value": 1,
+                "label": "没有"
+            },
+            {
+                "value": 2,
+                "label": "很少"
+            },
+            {
+                "value": 3,
+                "label": "有时"
+            },
+            {
+                "value": 4,
+                "label": "经常"
+            },
+            {
+                "value": 5,
+                "label": "总是"
+            }
+        ]
+    },
+    {
+        "id": 20,
+        "question": "您容易精神紧张、焦虑不安吗？",
+        "constitutionType": "气郁质",
+        "weight": 1.0,
+        "options": [
+            {
+                "value": 1,
+                "label": "没有"
+            },
+            {
+                "value": 2,
+                "label": "很少"
+            },
+            {
+                "value": 3,
+                "label": "有时"
+            },
+            {
+                "value": 4,
+                "label": "经常"
+            },
+            {
+                "value": 5,
+                "label": "总是"
+            }
+        ]
+    },
+    {
+        "id": 21,
+        "question": "您多愁善感、感情脆弱吗？",
+        "constitutionType": "气郁质",
+        "weight": 1.0,
+        "options": [
+            {
+                "value": 1,
+                "label": "没有"
+            },
+            {
+                "value": 2,
+                "label": "很少"
+            },
+            {
+                "value": 3,
+                "label": "有时"
+            },
+            {
+                "value": 4,
+                "label": "经常"
+            },
+            {
+                "value": 5,
+                "label": "总是"
+            }
+        ]
+    },
+    {
+        "id": 22,
+        "question": "您没有感冒时也会打喷嚏吗？",
+        "constitutionType": "特禀质",
+        "weight": 1.2,
+        "options": [
+            {
+                "value": 1,
+                "label": "没有"
+            },
+            {
+                "value": 2,
+                "label": "很少"
+            },
+            {
+                "value": 3,
+                "label": "有时"
+            },
+            {
+                "value": 4,
+                "label": "经常"
+            },
+            {
+                "value": 5,
+                "label": "总是"
+            }
+        ]
+    },
+    {
+        "id": 23,
+        "question": "您容易过敏（药物、食物、气味、花粉等）吗？",
+        "constitutionType": "特禀质",
+        "weight": 1.0,
+        "options": [
+            {
+                "value": 1,
+                "label": "没有"
+            },
+            {
+                "value": 2,
+                "label": "很少"
+            },
+            {
+                "value": 3,
+                "label": "有时"
+            },
+            {
+                "value": 4,
+                "label": "经常"
+            },
+            {
+                "value": 5,
+                "label": "总是"
+            }
+        ]
+    },
+    {
+        "id": 24,
+        "question": "您皮肤容易起荨麻疹或因过敏出现紫红色瘀点吗？",
+        "constitutionType": "特禀质",
+        "weight": 1.0,
+        "options": [
+            {
+                "value": 1,
+                "label": "没有"
+            },
+            {
+                "value": 2,
+                "label": "很少"
+            },
+            {
+                "value": 3,
+                "label": "有时"
+            },
+            {
+                "value": 4,
+                "label": "经常"
+            },
+            {
+                "value": 5,
+                "label": "总是"
+            }
+        ]
+    },
+    {
+        "id": 25,
+        "question": "您精力充沛吗？",
+        "constitutionType": "平和质",
+        "weight": 1.2,
+        "options": [
+            {
+                "value": 1,
+                "label": "没有"
+            },
+            {
+                "value": 2,
+                "label": "很少"
+            },
+            {
+                "value": 3,
+                "label": "有时"
+            },
+            {
+                "value": 4,
+                "label": "经常"
+            },
+            {
+                "value": 5,
+                "label": "总是"
+            }
+        ]
+    },
+    {
+        "id": 26,
+        "question": "您说话声音洪亮吗？",
+        "constitutionType": "平和质",
+        "weight": 1.0,
+        "options": [
+            {
+                "value": 1,
+                "label": "没有"
+            },
+            {
+                "value": 2,
+                "label": "很少"
+            },
+            {
+                "value": 3,
+                "label": "有时"
+            },
+            {
+                "value": 4,
+                "label": "经常"
+            },
+            {
+                "value": 5,
+                "label": "总是"
+            }
+        ]
+    },
+    {
+        "id": 27,
+        "question": "您能适应外界自然和社会环境的变化吗？",
+        "constitutionType": "平和质",
+        "weight": 1.0,
+        "options": [
+            {
+                "value": 1,
+                "label": "没有"
+            },
+            {
+                "value": 2,
+                "label": "很少"
+            },
+            {
+                "value": 3,
+                "label": "有时"
+            },
+            {
+                "value": 4,
+                "label": "经常"
+            },
+            {
+                "value": 5,
+                "label": "总是"
+            }
+        ]
+    }
+]

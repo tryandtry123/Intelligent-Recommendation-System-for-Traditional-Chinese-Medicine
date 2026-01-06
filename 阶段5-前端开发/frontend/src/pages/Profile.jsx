@@ -1,12 +1,27 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { motion } from 'framer-motion';
-import { User, Mail, Calendar, UserCircle, Save, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { User, Mail, Calendar, UserCircle, Save, AlertCircle, CheckCircle2, Heart, Sparkles } from 'lucide-react';
+import { Link } from 'react-router-dom';
+
+// 体质描述和颜色映射
+const constitutionInfo = {
+    '平和质': { color: 'green', emoji: '🌿', desc: '阴阳气血调和，体质平衡' },
+    '气虚质': { color: 'amber', emoji: '💨', desc: '气力不足，容易疲乏' },
+    '阳虚质': { color: 'blue', emoji: '❄️', desc: '阳气不足，畏寒怕冷' },
+    '阴虚质': { color: 'orange', emoji: '🔥', desc: '阴液亏少，口干手热' },
+    '痰湿质': { color: 'slate', emoji: '💧', desc: '痰湿凝聚，体形偏胖' },
+    '湿热质': { color: 'yellow', emoji: '🌡️', desc: '湿热内蕴，面油易痘' },
+    '血瘀质': { color: 'purple', emoji: '🩸', desc: '血行不畅，肤色晦暗' },
+    '气郁质': { color: 'indigo', emoji: '😔', desc: '气机郁滞，情绪低落' },
+    '特禀质': { color: 'pink', emoji: '🌸', desc: '先天禀赋异常，易过敏' }
+};
 
 const Profile = () => {
     const { user, updateProfile } = useAuth();
     const [formData, setFormData] = useState({
         username: '',
+        constitution: '',
         profile: {
             gender: '',
             age: '',
@@ -20,6 +35,7 @@ const Profile = () => {
         if (user) {
             setFormData({
                 username: user.username || '',
+                constitution: user.constitution || '',
                 profile: {
                     gender: user.profile?.gender || '',
                     age: user.profile?.age || '',
@@ -66,6 +82,16 @@ const Profile = () => {
         }
     };
 
+    // 获取用户体质信息
+    const selectedConstitution = formData.constitution;
+    const constitutionData = selectedConstitution ? constitutionInfo[selectedConstitution] : null;
+
+    // 体质选项列表
+    const constitutionOptions = [
+        '平和质', '气虚质', '阳虚质', '阴虚质', '痰湿质',
+        '湿热质', '血瘀质', '气郁质', '特禀质'
+    ];
+
     return (
         <div className="max-w-4xl mx-auto py-12 px-4">
             <motion.div
@@ -84,6 +110,56 @@ const Profile = () => {
                 </div>
 
                 <form onSubmit={handleSubmit} className="space-y-8">
+                    {/* 体质选择区域 */}
+                    <div className="mb-6">
+                        <div className="flex items-center gap-2 mb-4">
+                            <Heart className="w-5 h-5 text-primary" />
+                            <h2 className="text-lg font-bold text-gray-800">我的体质</h2>
+                        </div>
+
+                        <div className="grid md:grid-cols-2 gap-6">
+                            {/* 体质下拉选择 */}
+                            <div className="space-y-2">
+                                <label className="text-sm font-semibold text-gray-700">
+                                    体质类型
+                                </label>
+                                <select
+                                    name="constitution"
+                                    value={formData.constitution || ''}
+                                    onChange={handleChange}
+                                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all bg-white cursor-pointer"
+                                >
+                                    <option value="">请选择体质...</option>
+                                    {constitutionOptions.map(option => (
+                                        <option key={option} value={option}>
+                                            {constitutionInfo[option]?.emoji} {option}
+                                        </option>
+                                    ))}
+                                </select>
+                                <p className="text-xs text-gray-400">
+                                    可通过「智能辨证」测试获取，或手动选择
+                                </p>
+                            </div>
+
+                            {/* 体质描述展示 */}
+                            <div className="flex items-center">
+                                {constitutionData ? (
+                                    <div className="flex items-center gap-3 p-4 rounded-xl bg-primary/5 border border-primary/10 w-full">
+                                        <span className="text-3xl">{constitutionData.emoji}</span>
+                                        <div>
+                                            <h3 className="font-bold text-gray-800">{selectedConstitution}</h3>
+                                            <p className="text-sm text-gray-600">{constitutionData.desc}</p>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <div className="p-4 rounded-xl bg-gray-50 border border-gray-100 w-full text-center">
+                                        <p className="text-gray-400 text-sm">选择体质后显示描述</p>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+
                     {/* 基本信息 */}
                     <div className="grid md:grid-cols-2 gap-8">
                         <div className="space-y-2">

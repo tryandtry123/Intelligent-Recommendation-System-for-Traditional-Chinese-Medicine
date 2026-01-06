@@ -7,6 +7,7 @@ import Home from './pages/Home';
 import Recommendation from './pages/Recommendation';
 import Herbs from './pages/Herbs';
 import Prescriptions from './pages/Prescriptions';
+import Recipes from './pages/Recipes';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import History from './pages/History';
@@ -26,6 +27,7 @@ const App = () => {
                         <Route path="/algorithm" element={<AlgorithmDemo />} />
                         <Route path="/herbs" element={<Herbs />} />
                         <Route path="/prescriptions" element={<Prescriptions />} />
+                        <Route path="/recipes" element={<Recipes />} />
                         <Route path="/login" element={<Login />} />
                         <Route path="/register" element={<Register />} />
                         <Route path="/history" element={<History />} />

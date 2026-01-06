@@ -1,0 +1,1182 @@
+[
+    {
+        "name": "黄芪炖鸡汤",
+        "pinyin": "huangqidunjitang",
+        "category": "汤品",
+        "targetConstitution": [
+            "气虚质"
+        ],
+        "ingredients": [
+            {
+                "name": "黄芪",
+                "amount": "30g",
+                "type": "herb"
+            },
+            {
+                "name": "土鸡",
+                "amount": "半只",
+                "type": "food"
+            },
+            {
+                "name": "枸杞",
+                "amount": "15g",
+                "type": "herb"
+            },
+            {
+                "name": "红枣",
+                "amount": "5颗",
+                "type": "food"
+            },
+            {
+                "name": "生姜",
+                "amount": "3片",
+                "type": "food"
+            },
+            {
+                "name": "盐",
+                "amount": "适量",
+                "type": "seasoning"
+            }
+        ],
+        "steps": [
+            "土鸡洗净切块，冷水下锅焯水去血沫",
+            "黄芪、枸杞、红枣洗净备用",
+            "砂锅中加入适量清水，放入鸡块和黄芪",
+            "大火煮沸后转小火炖1.5小时",
+            "加入枸杞、红枣继续炖20分钟",
+            "出锅前加盐调味即可"
+        ],
+        "functions": "补气升阳，增强免疫力，改善疲劳乏力",
+        "tips": "感冒发热期间不宜食用；阴虚火旺者慎用",
+        "cookingTime": "120分钟",
+        "difficulty": "简单",
+        "imageUrl": "/images/recipes/huangqidunjitang.jpg"
+    },
+    {
+        "name": "党参红枣粥",
+        "pinyin": "dangshenghongzaozhou",
+        "category": "粥品",
+        "targetConstitution": [
+            "气虚质"
+        ],
+        "ingredients": [
+            {
+                "name": "党参",
+                "amount": "15g",
+                "type": "herb"
+            },
+            {
+                "name": "红枣",
+                "amount": "8颗",
+                "type": "food"
+            },
+            {
+                "name": "大米",
+                "amount": "100g",
+                "type": "food"
+            },
+            {
+                "name": "冰糖",
+                "amount": "适量",
+                "type": "seasoning"
+            }
+        ],
+        "steps": [
+            "党参洗净切片，红枣去核",
+            "大米淘洗干净，浸泡30分钟",
+            "锅中加水，放入党参先煮20分钟",
+            "加入大米和红枣，大火煮沸后转小火",
+            "熬至粥稠，加冰糖调味即可"
+        ],
+        "functions": "健脾益气，养血安神",
+        "tips": "糖尿病患者减少或不加冰糖",
+        "cookingTime": "60分钟",
+        "difficulty": "简单",
+        "imageUrl": "/images/recipes/dangshenhongzaozhou.jpg"
+    },
+    {
+        "name": "山药排骨汤",
+        "pinyin": "shanyaopaigutang",
+        "category": "汤品",
+        "targetConstitution": [
+            "气虚质",
+            "脾虚质"
+        ],
+        "ingredients": [
+            {
+                "name": "山药",
+                "amount": "300g",
+                "type": "herb"
+            },
+            {
+                "name": "排骨",
+                "amount": "500g",
+                "type": "food"
+            },
+            {
+                "name": "枸杞",
+                "amount": "10g",
+                "type": "herb"
+            },
+            {
+                "name": "生姜",
+                "amount": "3片",
+                "type": "food"
+            },
+            {
+                "name": "料酒",
+                "amount": "1勺",
+                "type": "seasoning"
+            },
+            {
+                "name": "盐",
+                "amount": "适量",
+                "type": "seasoning"
+            }
+        ],
+        "steps": [
+            "排骨洗净切段，冷水下锅焯水",
+            "山药去皮切滚刀块，泡入清水防止氧化",
+            "砂锅加水，放入排骨、姜片、料酒",
+            "大火煮沸后转小火炖1小时",
+            "加入山药继续炖30分钟",
+            "加入枸杞，调盐即可出锅"
+        ],
+        "functions": "补脾养胃，益肺固肾",
+        "tips": "山药去皮时戴手套防止过敏",
+        "cookingTime": "100分钟",
+        "difficulty": "简单",
+        "imageUrl": "/images/recipes/shanyaopaigutang.jpg"
+    },
+    {
+        "name": "当归生姜羊肉汤",
+        "pinyin": "dangguishengjiangyangrutang",
+        "category": "汤品",
+        "targetConstitution": [
+            "阳虚质",
+            "血虚质"
+        ],
+        "ingredients": [
+            {
+                "name": "当归",
+                "amount": "20g",
+                "type": "herb"
+            },
+            {
+                "name": "羊肉",
+                "amount": "500g",
+                "type": "food"
+            },
+            {
+                "name": "生姜",
+                "amount": "50g",
+                "type": "food"
+            },
+            {
+                "name": "料酒",
+                "amount": "2勺",
+                "type": "seasoning"
+            },
+            {
+                "name": "盐",
+                "amount": "适量",
+                "type": "seasoning"
+            }
+        ],
+        "steps": [
+            "羊肉洗净切块，冷水下锅焯水去膻味",
+            "当归洗净，生姜切厚片",
+            "砂锅加水，放入羊肉、当归、生姜、料酒",
+            "大火煮沸后转小火炖2小时",
+            "羊肉酥烂后加盐调味即可"
+        ],
+        "functions": "温中补虚，祛寒止痛，补血活血",
+        "tips": "阴虚火旺、湿热体质者不宜；夏季慎用",
+        "cookingTime": "150分钟",
+        "difficulty": "中等",
+        "imageUrl": "/images/recipes/dangguiyangrutang.jpg"
+    },
+    {
+        "name": "肉桂红糖姜茶",
+        "pinyin": "rouguihongtangjiangcha",
+        "category": "茶饮",
+        "targetConstitution": [
+            "阳虚质"
+        ],
+        "ingredients": [
+            {
+                "name": "肉桂",
+                "amount": "3g",
+                "type": "herb"
+            },
+            {
+                "name": "生姜",
+                "amount": "5片",
+                "type": "food"
+            },
+            {
+                "name": "红糖",
+                "amount": "20g",
+                "type": "seasoning"
+            },
+            {
+                "name": "红枣",
+                "amount": "3颗",
+                "type": "food"
+            }
+        ],
+        "steps": [
+            "生姜切片，红枣去核切开",
+            "锅中加500ml水，放入肉桂、姜片、红枣",
+            "大火煮沸后转小火煮15分钟",
+            "加入红糖搅拌均匀即可饮用"
+        ],
+        "functions": "温阳散寒，暖宫驱寒",
+        "tips": "特别适合女性经期饮用；上火时不宜",
+        "cookingTime": "20分钟",
+        "difficulty": "简单",
+        "imageUrl": "/images/recipes/rouguijiangcha.jpg"
+    },
+    {
+        "name": "韭菜炒虾仁",
+        "pinyin": "jiucaichaoxiaren",
+        "category": "菜肴",
+        "targetConstitution": [
+            "阳虚质"
+        ],
+        "ingredients": [
+            {
+                "name": "韭菜",
+                "amount": "200g",
+                "type": "food"
+            },
+            {
+                "name": "鲜虾仁",
+                "amount": "200g",
+                "type": "food"
+            },
+            {
+                "name": "生姜",
+                "amount": "少许",
+                "type": "food"
+            },
+            {
+                "name": "料酒",
+                "amount": "1勺",
+                "type": "seasoning"
+            },
+            {
+                "name": "盐",
+                "amount": "适量",
+                "type": "seasoning"
+            }
+        ],
+        "steps": [
+            "虾仁洗净，用料酒腌制10分钟",
+            "韭菜洗净切段，姜切末",
+            "热锅凉油，炒香姜末",
+            "放入虾仁快速翻炒至变色",
+            "加入韭菜大火快炒1分钟",
+            "加盐调味，出锅即可"
+        ],
+        "functions": "温肾壮阳，补肝益肾",
+        "tips": "韭菜不宜久炒，保持翠绿",
+        "cookingTime": "15分钟",
+        "difficulty": "简单",
+        "imageUrl": "/images/recipes/jiucaixiaren.jpg"
+    },
+    {
+        "name": "银耳百合羹",
+        "pinyin": "yinerbailigeng",
+        "category": "甜品",
+        "targetConstitution": [
+            "阴虚质"
+        ],
+        "ingredients": [
+            {
+                "name": "银耳",
+                "amount": "半朵",
+                "type": "food"
+            },
+            {
+                "name": "百合",
+                "amount": "30g",
+                "type": "herb"
+            },
+            {
+                "name": "莲子",
+                "amount": "20g",
+                "type": "food"
+            },
+            {
+                "name": "枸杞",
+                "amount": "10g",
+                "type": "herb"
+            },
+            {
+                "name": "冰糖",
+                "amount": "适量",
+                "type": "seasoning"
+            }
+        ],
+        "steps": [
+            "银耳提前泡发4小时，撕成小朵",
+            "莲子去芯，百合洗净",
+            "锅中加水，放入银耳大火煮沸",
+            "转小火炖煮1小时至银耳出胶",
+            "加入百合、莲子继续煮30分钟",
+            "加入枸杞、冰糖，煮5分钟即可"
+        ],
+        "functions": "滋阴润肺，养颜美容，清心安神",
+        "tips": "可冷藏后食用，口感更佳",
+        "cookingTime": "100分钟",
+        "difficulty": "简单",
+        "imageUrl": "/images/recipes/yinerbailigeng.jpg"
+    },
+    {
+        "name": "枸杞菊花茶",
+        "pinyin": "gouqijuhuacha",
+        "category": "茶饮",
+        "targetConstitution": [
+            "阴虚质"
+        ],
+        "ingredients": [
+            {
+                "name": "枸杞",
+                "amount": "15g",
+                "type": "herb"
+            },
+            {
+                "name": "菊花",
+                "amount": "6朵",
+                "type": "herb"
+            },
+            {
+                "name": "冰糖",
+                "amount": "适量",
+                "type": "seasoning"
+            }
+        ],
+        "steps": [
+            "枸杞、菊花洗净",
+            "放入茶杯中",
+            "倒入沸水冲泡5分钟",
+            "加入冰糖调味即可饮用"
+        ],
+        "functions": "滋补肝肾，清肝明目",
+        "tips": "适合长期用眼的上班族；脾虚便溏者少饮",
+        "cookingTime": "10分钟",
+        "difficulty": "简单",
+        "imageUrl": "/images/recipes/gouqijuhuacha.jpg"
+    },
+    {
+        "name": "麦冬石斛炖瘦肉",
+        "pinyin": "maidongshihudunrourou",
+        "category": "汤品",
+        "targetConstitution": [
+            "阴虚质"
+        ],
+        "ingredients": [
+            {
+                "name": "麦冬",
+                "amount": "15g",
+                "type": "herb"
+            },
+            {
+                "name": "石斛",
+                "amount": "10g",
+                "type": "herb"
+            },
+            {
+                "name": "瘦肉",
+                "amount": "250g",
+                "type": "food"
+            },
+            {
+                "name": "生姜",
+                "amount": "2片",
+                "type": "food"
+            },
+            {
+                "name": "盐",
+                "amount": "适量",
+                "type": "seasoning"
+            }
+        ],
+        "steps": [
+            "瘦肉洗净切块焯水",
+            "麦冬、石斛洗净",
+            "炖盅中放入所有材料",
+            "加入适量清水",
+            "隔水炖2小时",
+            "加盐调味即可"
+        ],
+        "functions": "滋阴清热，养胃生津",
+        "tips": "适合熬夜后调理；脾胃虚寒者慎用",
+        "cookingTime": "130分钟",
+        "difficulty": "中等",
+        "imageUrl": "/images/recipes/maidongshihutang.jpg"
+    },
+    {
+        "name": "薏米冬瓜汤",
+        "pinyin": "yimidongguatang",
+        "category": "汤品",
+        "targetConstitution": [
+            "痰湿质"
+        ],
+        "ingredients": [
+            {
+                "name": "薏米",
+                "amount": "50g",
+                "type": "herb"
+            },
+            {
+                "name": "冬瓜",
+                "amount": "300g",
+                "type": "food"
+            },
+            {
+                "name": "瘦肉",
+                "amount": "150g",
+                "type": "food"
+            },
+            {
+                "name": "生姜",
+                "amount": "2片",
+                "type": "food"
+            },
+            {
+                "name": "盐",
+                "amount": "适量",
+                "type": "seasoning"
+            }
+        ],
+        "steps": [
+            "薏米提前浸泡2小时",
+            "冬瓜去皮切块，瘦肉切片",
+            "锅中加水，放入薏米先煮30分钟",
+            "加入瘦肉、姜片继续煮20分钟",
+            "最后加入冬瓜煮15分钟至熟",
+            "加盐调味即可"
+        ],
+        "functions": "健脾祛湿，利水消肿",
+        "tips": "夏季常饮可消暑祛湿；孕妇慎用薏米",
+        "cookingTime": "70分钟",
+        "difficulty": "简单",
+        "imageUrl": "/images/recipes/yimidongguatang.jpg"
+    },
+    {
+        "name": "陈皮普洱茶",
+        "pinyin": "chenpipuercha",
+        "category": "茶饮",
+        "targetConstitution": [
+            "痰湿质"
+        ],
+        "ingredients": [
+            {
+                "name": "陈皮",
+                "amount": "6g",
+                "type": "herb"
+            },
+            {
+                "name": "普洱茶",
+                "amount": "5g",
+                "type": "food"
+            }
+        ],
+        "steps": [
+            "陈皮撕成小块",
+            "与普洱茶一起放入茶壶",
+            "第一泡洗茶倒掉",
+            "第二泡沸水冲泡3分钟即可饮用",
+            "可反复冲泡5-6次"
+        ],
+        "functions": "理气健脾，燥湿化痰，消脂解腻",
+        "tips": "饭后饮用效果更佳；空腹不宜饮用",
+        "cookingTime": "5分钟",
+        "difficulty": "简单",
+        "imageUrl": "/images/recipes/chenpipuercha.jpg"
+    },
+    {
+        "name": "荷叶粥",
+        "pinyin": "heyezhou",
+        "category": "粥品",
+        "targetConstitution": [
+            "痰湿质",
+            "湿热质"
+        ],
+        "ingredients": [
+            {
+                "name": "鲜荷叶",
+                "amount": "1张",
+                "type": "herb"
+            },
+            {
+                "name": "大米",
+                "amount": "100g",
+                "type": "food"
+            },
+            {
+                "name": "冰糖",
+                "amount": "少许",
+                "type": "seasoning"
+            }
+        ],
+        "steps": [
+            "荷叶洗净，放入锅中加水煮15分钟",
+            "取荷叶水备用，弃荷叶",
+            "大米淘洗干净",
+            "用荷叶水煮粥",
+            "熬至粥稠，加冰糖调味"
+        ],
+        "functions": "清暑祛湿，升发清阳，凉血止血",
+        "tips": "夏季消暑佳品；脾胃虚寒者少食",
+        "cookingTime": "50分钟",
+        "difficulty": "简单",
+        "imageUrl": "/images/recipes/heyezhou.jpg"
+    },
+    {
+        "name": "绿豆薏米汤",
+        "pinyin": "lvdouyimitang",
+        "category": "汤品",
+        "targetConstitution": [
+            "湿热质"
+        ],
+        "ingredients": [
+            {
+                "name": "绿豆",
+                "amount": "50g",
+                "type": "food"
+            },
+            {
+                "name": "薏米",
+                "amount": "50g",
+                "type": "herb"
+            },
+            {
+                "name": "冰糖",
+                "amount": "适量",
+                "type": "seasoning"
+            }
+        ],
+        "steps": [
+            "绿豆、薏米分别洗净浸泡2小时",
+            "锅中加足量清水",
+            "放入绿豆、薏米大火煮沸",
+            "转小火煮1小时至绿豆开花",
+            "加冰糖调味即可"
+        ],
+        "functions": "清热解毒，利湿消肿",
+        "tips": "可冷藏后饮用；脾胃虚寒者少食",
+        "cookingTime": "70分钟",
+        "difficulty": "简单",
+        "imageUrl": "/images/recipes/lvdouyimitang.jpg"
+    },
+    {
+        "name": "菊花决明子茶",
+        "pinyin": "juhuajuemingzicha",
+        "category": "茶饮",
+        "targetConstitution": [
+            "湿热质"
+        ],
+        "ingredients": [
+            {
+                "name": "菊花",
+                "amount": "6朵",
+                "type": "herb"
+            },
+            {
+                "name": "决明子",
+                "amount": "10g",
+                "type": "herb"
+            },
+            {
+                "name": "枸杞",
+                "amount": "5g",
+                "type": "herb"
+            }
+        ],
+        "steps": [
+            "决明子洗净，小火炒至微黄有香味",
+            "菊花、枸杞洗净",
+            "所有材料放入杯中",
+            "沸水冲泡10分钟即可饮用"
+        ],
+        "functions": "清肝明目，润肠通便，降压降脂",
+        "tips": "低血压者慎用；腹泻者不宜",
+        "cookingTime": "15分钟",
+        "difficulty": "简单",
+        "imageUrl": "/images/recipes/juhuajuemingzicha.jpg"
+    },
+    {
+        "name": "苦瓜炒蛋",
+        "pinyin": "kuguachaodan",
+        "category": "菜肴",
+        "targetConstitution": [
+            "湿热质"
+        ],
+        "ingredients": [
+            {
+                "name": "苦瓜",
+                "amount": "1根",
+                "type": "food"
+            },
+            {
+                "name": "鸡蛋",
+                "amount": "3个",
+                "type": "food"
+            },
+            {
+                "name": "蒜末",
+                "amount": "少许",
+                "type": "food"
+            },
+            {
+                "name": "盐",
+                "amount": "适量",
+                "type": "seasoning"
+            }
+        ],
+        "steps": [
+            "苦瓜对半切开去瓤，切薄片",
+            "用盐腌制10分钟，挤干水分减少苦味",
+            "鸡蛋打散备用",
+            "热锅倒油，炒散鸡蛋盛出",
+            "另起油锅炒香蒜末，放入苦瓜翻炒",
+            "苦瓜变软后加入鸡蛋，调盐出锅"
+        ],
+        "functions": "清热解毒，明目降糖",
+        "tips": "脾胃虚寒者少食",
+        "cookingTime": "20分钟",
+        "difficulty": "简单",
+        "imageUrl": "/images/recipes/kuguachaodan.jpg"
+    },
+    {
+        "name": "山楂红糖水",
+        "pinyin": "shanzhahongtangshui",
+        "category": "茶饮",
+        "targetConstitution": [
+            "血瘀质"
+        ],
+        "ingredients": [
+            {
+                "name": "山楂",
+                "amount": "30g",
+                "type": "herb"
+            },
+            {
+                "name": "红糖",
+                "amount": "20g",
+                "type": "seasoning"
+            },
+            {
+                "name": "生姜",
+                "amount": "3片",
+                "type": "food"
+            }
+        ],
+        "steps": [
+            "山楂洗净去核",
+            "锅中加500ml水，放入山楂、姜片",
+            "大火煮沸后转小火煮20分钟",
+            "加入红糖搅拌均匀",
+            "趁热饮用"
+        ],
+        "functions": "活血化瘀，消食健胃",
+        "tips": "适合经期血块多的女性；胃酸过多者慎用",
+        "cookingTime": "25分钟",
+        "difficulty": "简单",
+        "imageUrl": "/images/recipes/shanzhahongtangshui.jpg"
+    },
+    {
+        "name": "桃仁粥",
+        "pinyin": "taorenzhou",
+        "category": "粥品",
+        "targetConstitution": [
+            "血瘀质"
+        ],
+        "ingredients": [
+            {
+                "name": "桃仁",
+                "amount": "15g",
+                "type": "herb"
+            },
+            {
+                "name": "大米",
+                "amount": "100g",
+                "type": "food"
+            },
+            {
+                "name": "红糖",
+                "amount": "适量",
+                "type": "seasoning"
+            }
+        ],
+        "steps": [
+            "桃仁去皮尖，捣碎",
+            "大米淘洗干净",
+            "锅中加水，放入桃仁先煮15分钟",
+            "加入大米煮粥",
+            "粥熟后加红糖调味"
+        ],
+        "functions": "活血祛瘀，润肠通便",
+        "tips": "孕妇禁用；月经量多者慎用",
+        "cookingTime": "50分钟",
+        "difficulty": "中等",
+        "imageUrl": "/images/recipes/taorenzhou.jpg"
+    },
+    {
+        "name": "玫瑰花茶",
+        "pinyin": "meiguihuacha",
+        "category": "茶饮",
+        "targetConstitution": [
+            "血瘀质",
+            "气郁质"
+        ],
+        "ingredients": [
+            {
+                "name": "玫瑰花",
+                "amount": "6朵",
+                "type": "herb"
+            },
+            {
+                "name": "蜂蜜",
+                "amount": "适量",
+                "type": "seasoning"
+            }
+        ],
+        "steps": [
+            "玫瑰花用清水冲洗",
+            "放入茶杯中",
+            "倒入80度热水冲泡5分钟",
+            "待温度适宜后加蜂蜜调味"
+        ],
+        "functions": "疏肝理气，活血化瘀，美容养颜",
+        "tips": "经期可饮用；孕妇慎用",
+        "cookingTime": "10分钟",
+        "difficulty": "简单",
+        "imageUrl": "/images/recipes/meiguihuacha.jpg"
+    },
+    {
+        "name": "玫瑰枸杞茶",
+        "pinyin": "meiguigouqicha",
+        "category": "茶饮",
+        "targetConstitution": [
+            "气郁质"
+        ],
+        "ingredients": [
+            {
+                "name": "玫瑰花",
+                "amount": "5朵",
+                "type": "herb"
+            },
+            {
+                "name": "枸杞",
+                "amount": "10g",
+                "type": "herb"
+            },
+            {
+                "name": "红枣",
+                "amount": "2颗",
+                "type": "food"
+            }
+        ],
+        "steps": [
+            "所有材料洗净",
+            "红枣去核切开",
+            "放入茶杯中",
+            "沸水冲泡10分钟即可饮用"
+        ],
+        "functions": "疏肝解郁，滋补肝肾，养血安神",
+        "tips": "适合情绪不畅、失眠的人群",
+        "cookingTime": "15分钟",
+        "difficulty": "简单",
+        "imageUrl": "/images/recipes/meiguigouqicha.jpg"
+    },
+    {
+        "name": "佛手柑陈皮茶",
+        "pinyin": "foshougannchenpicha",
+        "category": "茶饮",
+        "targetConstitution": [
+            "气郁质"
+        ],
+        "ingredients": [
+            {
+                "name": "佛手",
+                "amount": "10g",
+                "type": "herb"
+            },
+            {
+                "name": "陈皮",
+                "amount": "6g",
+                "type": "herb"
+            },
+            {
+                "name": "冰糖",
+                "amount": "少许",
+                "type": "seasoning"
+            }
+        ],
+        "steps": [
+            "佛手、陈皮洗净",
+            "放入茶壶中",
+            "沸水冲泡10分钟",
+            "加冰糖调味即可"
+        ],
+        "functions": "疏肝理气，和胃化痰",
+        "tips": "适合胸闷、食欲不振的人群",
+        "cookingTime": "15分钟",
+        "difficulty": "简单",
+        "imageUrl": "/images/recipes/foshouchenpicah.jpg"
+    },
+    {
+        "name": "薄荷绿茶",
+        "pinyin": "bohelvacha",
+        "category": "茶饮",
+        "targetConstitution": [
+            "气郁质"
+        ],
+        "ingredients": [
+            {
+                "name": "薄荷叶",
+                "amount": "5g",
+                "type": "herb"
+            },
+            {
+                "name": "绿茶",
+                "amount": "3g",
+                "type": "food"
+            },
+            {
+                "name": "蜂蜜",
+                "amount": "适量",
+                "type": "seasoning"
+            }
+        ],
+        "steps": [
+            "薄荷叶洗净",
+            "与绿茶一起放入杯中",
+            "80度热水冲泡3分钟",
+            "加蜂蜜调味饮用"
+        ],
+        "functions": "疏风散热，清利头目，疏肝理气",
+        "tips": "提神醒脑，适合下午饮用",
+        "cookingTime": "5分钟",
+        "difficulty": "简单",
+        "imageUrl": "/images/recipes/bohelvacha.jpg"
+    },
+    {
+        "name": "灵芝黄芪茶",
+        "pinyin": "lingzhihuangqicha",
+        "category": "茶饮",
+        "targetConstitution": [
+            "特禀质"
+        ],
+        "ingredients": [
+            {
+                "name": "灵芝片",
+                "amount": "5g",
+                "type": "herb"
+            },
+            {
+                "name": "黄芪",
+                "amount": "15g",
+                "type": "herb"
+            },
+            {
+                "name": "红枣",
+                "amount": "3颗",
+                "type": "food"
+            }
+        ],
+        "steps": [
+            "灵芝片、黄芪洗净",
+            "红枣去核",
+            "锅中加水，放入所有材料",
+            "大火煮沸后转小火煮30分钟",
+            "滤渣饮用"
+        ],
+        "functions": "增强免疫力，益气固表",
+        "tips": "适合易感冒、过敏体质的人群",
+        "cookingTime": "40分钟",
+        "difficulty": "简单",
+        "imageUrl": "/images/recipes/lingzhihuangqicha.jpg"
+    },
+    {
+        "name": "防风粥",
+        "pinyin": "fangfengzhou",
+        "category": "粥品",
+        "targetConstitution": [
+            "特禀质"
+        ],
+        "ingredients": [
+            {
+                "name": "防风",
+                "amount": "10g",
+                "type": "herb"
+            },
+            {
+                "name": "大米",
+                "amount": "100g",
+                "type": "food"
+            },
+            {
+                "name": "葱白",
+                "amount": "2段",
+                "type": "food"
+            }
+        ],
+        "steps": [
+            "防风洗净，煎水取汁",
+            "大米淘洗干净",
+            "用防风水煮粥",
+            "粥熟时加入葱白",
+            "煮沸即可食用"
+        ],
+        "functions": "祛风解表，增强抵抗力",
+        "tips": "易感冒者可常食；阴虚火旺者慎用",
+        "cookingTime": "50分钟",
+        "difficulty": "简单",
+        "imageUrl": "/images/recipes/fangfengzhou.jpg"
+    },
+    {
+        "name": "蜂蜜柠檬水",
+        "pinyin": "fengminingmengshui",
+        "category": "茶饮",
+        "targetConstitution": [
+            "特禀质",
+            "平和质"
+        ],
+        "ingredients": [
+            {
+                "name": "柠檬",
+                "amount": "2片",
+                "type": "food"
+            },
+            {
+                "name": "蜂蜜",
+                "amount": "15g",
+                "type": "food"
+            }
+        ],
+        "steps": [
+            "柠檬洗净切片",
+            "放入杯中",
+            "倒入温开水（不超过60度）",
+            "加入蜂蜜搅拌均匀",
+            "即可饮用"
+        ],
+        "functions": "美白淡斑，增强免疫力，润肠通便",
+        "tips": "水温不宜过高，以免破坏蜂蜜营养",
+        "cookingTime": "5分钟",
+        "difficulty": "简单",
+        "imageUrl": "/images/recipes/fengminingmengshui.jpg"
+    },
+    {
+        "name": "四神汤",
+        "pinyin": "sishentang",
+        "category": "汤品",
+        "targetConstitution": [
+            "平和质",
+            "气虚质"
+        ],
+        "ingredients": [
+            {
+                "name": "山药",
+                "amount": "20g",
+                "type": "herb"
+            },
+            {
+                "name": "茯苓",
+                "amount": "20g",
+                "type": "herb"
+            },
+            {
+                "name": "莲子",
+                "amount": "20g",
+                "type": "food"
+            },
+            {
+                "name": "芡实",
+                "amount": "20g",
+                "type": "herb"
+            },
+            {
+                "name": "排骨",
+                "amount": "300g",
+                "type": "food"
+            },
+            {
+                "name": "盐",
+                "amount": "适量",
+                "type": "seasoning"
+            }
+        ],
+        "steps": [
+            "四神材料洗净浸泡30分钟",
+            "排骨洗净焯水",
+            "锅中加水，放入所有材料",
+            "大火煮沸后转小火炖1.5小时",
+            "加盐调味即可"
+        ],
+        "functions": "健脾养胃，补肾固精，祛湿利水",
+        "tips": "四季皆宜，老少咸宜的养生汤",
+        "cookingTime": "100分钟",
+        "difficulty": "简单",
+        "imageUrl": "/images/recipes/sishentang.jpg"
+    },
+    {
+        "name": "八宝粥",
+        "pinyin": "babaozhou",
+        "category": "粥品",
+        "targetConstitution": [
+            "平和质"
+        ],
+        "ingredients": [
+            {
+                "name": "大米",
+                "amount": "50g",
+                "type": "food"
+            },
+            {
+                "name": "糯米",
+                "amount": "30g",
+                "type": "food"
+            },
+            {
+                "name": "红豆",
+                "amount": "20g",
+                "type": "food"
+            },
+            {
+                "name": "绿豆",
+                "amount": "20g",
+                "type": "food"
+            },
+            {
+                "name": "莲子",
+                "amount": "15g",
+                "type": "food"
+            },
+            {
+                "name": "红枣",
+                "amount": "5颗",
+                "type": "food"
+            },
+            {
+                "name": "桂圆",
+                "amount": "10g",
+                "type": "food"
+            },
+            {
+                "name": "冰糖",
+                "amount": "适量",
+                "type": "seasoning"
+            }
+        ],
+        "steps": [
+            "红豆、绿豆提前浸泡4小时",
+            "所有材料洗净",
+            "电饭煲中加入所有食材和适量水",
+            "选择煮粥功能",
+            "煮好后加冰糖调味"
+        ],
+        "functions": "健脾养胃，补气养血",
+        "tips": "可根据个人喜好调整食材",
+        "cookingTime": "90分钟",
+        "difficulty": "简单",
+        "imageUrl": "/images/recipes/babaozhou.jpg"
+    },
+    {
+        "name": "枸杞红枣茶",
+        "pinyin": "gouqihongzaocha",
+        "category": "茶饮",
+        "targetConstitution": [
+            "平和质",
+            "血虚质"
+        ],
+        "ingredients": [
+            {
+                "name": "枸杞",
+                "amount": "15g",
+                "type": "herb"
+            },
+            {
+                "name": "红枣",
+                "amount": "5颗",
+                "type": "food"
+            },
+            {
+                "name": "冰糖",
+                "amount": "少许",
+                "type": "seasoning"
+            }
+        ],
+        "steps": [
+            "枸杞、红枣洗净",
+            "红枣去核切开",
+            "放入茶杯中",
+            "沸水冲泡10分钟",
+            "加冰糖调味即可"
+        ],
+        "functions": "滋补肝肾，养血安神，补中益气",
+        "tips": "日常养生茶饮，四季皆宜",
+        "cookingTime": "15分钟",
+        "difficulty": "简单",
+        "imageUrl": "/images/recipes/gouqihongzaocha.jpg"
+    },
+    {
+        "name": "人参乌鸡汤",
+        "pinyin": "renshenwujitang",
+        "category": "汤品",
+        "targetConstitution": [
+            "气虚质",
+            "血虚质"
+        ],
+        "ingredients": [
+            {
+                "name": "人参",
+                "amount": "10g",
+                "type": "herb"
+            },
+            {
+                "name": "乌鸡",
+                "amount": "半只",
+                "type": "food"
+            },
+            {
+                "name": "红枣",
+                "amount": "6颗",
+                "type": "food"
+            },
+            {
+                "name": "枸杞",
+                "amount": "15g",
+                "type": "herb"
+            },
+            {
+                "name": "生姜",
+                "amount": "3片",
+                "type": "food"
+            },
+            {
+                "name": "盐",
+                "amount": "适量",
+                "type": "seasoning"
+            }
+        ],
+        "steps": [
+            "乌鸡洗净切块焯水",
+            "人参切片，红枣去核",
+            "所有材料放入炖盅",
+            "加入适量清水",
+            "隔水炖3小时",
+            "加盐调味即可"
+        ],
+        "functions": "大补元气，补血养颜，增强体质",
+        "tips": "适合产后、术后调理；感冒发热者忌用",
+        "cookingTime": "180分钟",
+        "difficulty": "中等",
+        "imageUrl": "/images/recipes/renshenwujitang.jpg"
+    }
+]

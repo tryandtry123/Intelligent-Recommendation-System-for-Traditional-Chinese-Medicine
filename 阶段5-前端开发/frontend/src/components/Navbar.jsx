@@ -45,6 +45,7 @@ const Navbar = () => {
                         { path: '/algorithm', label: '算法演示', icon: Sprout },
                         { path: '/herbs', label: '本草百科', icon: BookOpen },
                         { path: '/prescriptions', label: '方剂大全', icon: BookOpen },
+                        { path: '/recipes', label: '药膳食疗', icon: BookOpen },
                         ...(isAuthenticated ? [{ path: '/history', label: '辨证历史', icon: HistoryIcon }] : []),
                         ...(user?.role === 'admin' ? [{ path: '/admin/prescriptions', label: '管理后台', icon: Settings }] : [])
                     ].map((item) => (

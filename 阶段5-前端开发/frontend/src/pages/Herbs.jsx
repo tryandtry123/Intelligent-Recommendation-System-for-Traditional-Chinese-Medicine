@@ -37,8 +37,12 @@ const Herbs = () => {
 
     // 图片加载处理
     const getHerbImage = (herb) => {
+        // 优先使用数据库中的 imageUrl 字段
+        if (herb.imageUrl) {
+            return herb.imageUrl;
+        }
+        // 回退：使用拼音构造路径
         if (!herb.pinyin) return '';
-        // 数据库里的pinyin已经没有空格了，直接使用
         return `/images/herbs/${herb.pinyin}.jpg`;
     };
 
@@ -59,7 +63,7 @@ const Herbs = () => {
             <div className="bg-primary/5 py-12 mb-8">
                 <div className="container text-center">
                     <h1 className="text-4xl font-bold mb-6 text-primary">本草百科</h1>
-                    <div className="max-w-xl mx-auto relative">
+                    <div className="max-w-xl mx-auto relative mb-8">
                         <input
                             type="text"
                             placeholder="搜索中药材（名称或拼音）..."
@@ -68,6 +72,20 @@ const Herbs = () => {
                             className="w-full pl-12 pr-4 py-4 rounded-full border-none shadow-lg focus:ring-2 focus:ring-primary/50 outline-none text-lg"
                         />
                         <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-6 h-6" />
+                    </div>
+
+                    {/* 数量统计 */}
+                    <div className="flex justify-center items-center gap-4 text-sm">
+                        <div className="bg-white/80 backdrop-blur px-4 py-2 rounded-full shadow-sm border border-primary/10">
+                            <span className="text-gray-500">全部药材：</span>
+                            <span className="font-bold text-primary">{herbs.length}</span>
+                        </div>
+                        {searchTerm && (
+                            <div className="bg-primary/10 px-4 py-2 rounded-full border border-primary/20">
+                                <span className="text-primary/70">搜索结果：</span>
+                                <span className="font-bold text-primary">{filteredHerbs.length}</span>
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>

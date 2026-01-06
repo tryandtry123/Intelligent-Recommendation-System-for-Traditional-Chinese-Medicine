@@ -40,6 +40,7 @@ exports.register = async (req, res) => {
                 id: user._id,
                 username: user.username,
                 email: user.email,
+                constitution: user.constitution,
                 role: user.role
             }
         });
@@ -153,6 +154,9 @@ exports.updateProfile = async (req, res) => {
         // 构建更新数据
         const updateData = {};
         if (username) updateData.username = username;
+        if (req.body.constitution !== undefined) {
+            updateData.constitution = req.body.constitution;
+        }
         if (profile) {
             updateData.profile = {
                 gender: profile.gender,

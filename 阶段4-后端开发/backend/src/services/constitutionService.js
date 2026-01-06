@@ -49,6 +49,8 @@ class ConstitutionService {
 
     /**
      * 评估问卷答案，计算体质类型并持久化
+     * 采用标准转换分公式：转换分 = [(原始分 - 条目数) / (条目数 × 4)] × 100
+     * 
      * @param {Array} answers - 答案数组
      * @param {String} userId - 可选的用户ID，用于持久化结果
      * @returns {Promise<Object>} 评估结果
@@ -61,47 +63,70 @@ class ConstitutionService {
             throw new Error(`请完成所有问题 (提交: ${answers?.length || 0}, 需求: ${questions.length})`);
         }
 
-        // 初始化各体质得分
-        const scores = {};
+        // 按体质类型分组统计
+        const constitutionStats = {};
         this.constitutionOrder.forEach(c => {
-            scores[c] = 0;
+            constitutionStats[c] = { rawScore: 0, questionCount: 0, totalWeight: 0 };
         });
 
-        // 计算加权得分
+        // 计算各体质原始加权得分
         answers.forEach(answer => {
             const question = questions.find(q => q.id === answer.questionId);
             if (!question) {
                 throw new Error(`无效的问题ID: ${answer.questionId}`);
             }
 
-            // 验证答案值
-            if (answer.answer < 1 || answer.answer > 4) {
-                throw new Error(`问题 ${answer.questionId} 的答案必须在 1-4 之间`);
+            // 验证答案值（5级量表：1-5）
+            if (answer.answer < 1 || answer.answer > 5) {
+                throw new Error(`问题 ${answer.questionId} 的答案必须在 1-5 之间`);
             }
 
             const constitutionType = question.constitutionType;
             const weight = question.weight || 1.0;
 
-            // 加权计算：答案值 × 权重
-            scores[constitutionType] += answer.answer * weight;
+            constitutionStats[constitutionType].rawScore += answer.answer * weight;
+            constitutionStats[constitutionType].questionCount += 1;
+            constitutionStats[constitutionType].totalWeight += weight;
         });
 
-        // 对于平和质，采用特殊计算方式
-        const otherConstitutionScores = Object.entries(scores)
+        // 计算标准转换分（0-100分制）
+        // 公式：转换分 = [(原始分 - 条目数) / (条目数 × 4)] × 100
+        const scores = {};
+        this.constitutionOrder.forEach(c => {
+            const stats = constitutionStats[c];
+            if (stats.questionCount > 0) {
+                // 使用加权计算：考虑权重的转换分
+                const minPossible = stats.totalWeight * 1;  // 最低可能分（全选1）
+                const maxPossible = stats.totalWeight * 5;  // 最高可能分（全选5）
+                const range = maxPossible - minPossible;
+
+                // 标准化到0-100
+                scores[c] = Math.round(((stats.rawScore - minPossible) / range) * 100);
+            } else {
+                scores[c] = 0;
+            }
+        });
+
+        // 平和质特殊处理：正向计分（分数越高越好）
+        // 其他偏颇体质：反向关系（偏颇体质分越低，平和质倾向越高）
+        const otherScores = Object.entries(scores)
             .filter(([key]) => key !== '平和质')
             .map(([, value]) => value);
 
-        const avgOtherScore = otherConstitutionScores.reduce((a, b) => a + b, 0) / otherConstitutionScores.length;
-        const maxOtherScore = Math.max(...otherConstitutionScores);
+        const avgOtherScore = otherScores.reduce((a, b) => a + b, 0) / otherScores.length;
+        const maxOtherScore = Math.max(...otherScores);
 
-        // 判定逻辑：其他偏颇体质得分较低时，平和质加权
-        if (avgOtherScore < 6 && maxOtherScore < 8) {
-            scores['平和质'] *= 2.0;
+        // 综合判定平和质：自身得分高 + 其他体质得分低
+        if (scores['平和质'] >= 60 && avgOtherScore < 30 && maxOtherScore < 40) {
+            scores['平和质'] = Math.min(100, scores['平和质'] + 20);
+        } else if (avgOtherScore > 50 || maxOtherScore > 60) {
+            // 如果有明显偏颇体质，降低平和质分数
+            scores['平和质'] = Math.max(0, scores['平和质'] - 30);
         }
 
         // 找出得分最高的体质
         let primaryConstitution = '';
-        let maxScore = 0;
+        let maxScore = -1;
 
         Object.entries(scores).forEach(([constitution, score]) => {
             if (score > maxScore) {
@@ -110,14 +135,21 @@ class ConstitutionService {
             }
         });
 
-        // 计算置信度
-        const sortedValues = Object.values(scores).sort((a, b) => b - a);
-        const confidence = Math.min(
-            100,
-            Math.round((sortedValues[0] - sortedValues[1]) / (sortedValues[0] || 1) * 100)
-        );
+        // 计算置信度：基于最高分与次高分的差距
+        const sortedScores = Object.values(scores).sort((a, b) => b - a);
+        const scoreDiff = sortedScores[0] - sortedScores[1];
 
-        // 结果持久化：如果提供了 userId，则更新用户模型
+        // 置信度计算：差距越大越确信
+        let confidence;
+        if (scoreDiff >= 30) {
+            confidence = Math.min(95, 70 + scoreDiff);
+        } else if (scoreDiff >= 15) {
+            confidence = 40 + scoreDiff * 2;
+        } else {
+            confidence = Math.max(10, scoreDiff * 3);
+        }
+
+        // 结果持久化
         if (userId) {
             try {
                 await User.findByIdAndUpdate(userId, {
@@ -126,22 +158,20 @@ class ConstitutionService {
                 console.log(`用户 ${userId} 的体质已更新为: ${primaryConstitution}`);
             } catch (err) {
                 console.error('更新用户体质失败:', err);
-                // 持久化失败不影响结果返回
             }
         }
 
         return {
             primaryConstitution,
-            confidence,
+            confidence: Math.round(confidence),
             scores: Object.entries(scores)
                 .map(([constitution, score]) => ({
                     constitution,
                     score: Math.round(score)
                 }))
                 .sort((a, b) => b.score - a.score),
-            // 为前端 ECharts 雷达图提供固定顺序的数据
             radarData: this.constitutionOrder.map(c => Math.round(scores[c])),
-            radarIndicator: this.constitutionOrder.map(c => ({ name: c, max: 40 })), // 假设最高分约40
+            radarIndicator: this.constitutionOrder.map(c => ({ name: c, max: 100 })),
             description: this.getConstitutionDescription(primaryConstitution)
         };
     }
