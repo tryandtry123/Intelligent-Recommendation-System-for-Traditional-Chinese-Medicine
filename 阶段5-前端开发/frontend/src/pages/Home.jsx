@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Activity, Database, ShieldCheck, BookOpen, Leaf, Heart, Sparkles, Calendar, Clock } from 'lucide-react';
+import { ArrowRight, Activity, Database, ShieldCheck, BookOpen, Leaf, Heart, Sparkles, Calendar, Clock, ChevronDown } from 'lucide-react';
 import { motion } from 'framer-motion';
 import SeasonalAnimation from '../components/SeasonalAnimation';
+import SolarTermPicker, { solarTermsData } from '../components/SolarTermPicker';
 
 const Home = () => {
     const features = [
@@ -49,6 +50,87 @@ const Home = () => {
 
     const [seasonalData, setSeasonalData] = useState(null);
     const [currentTime, setCurrentTime] = useState(new Date());
+    const [isPickerOpen, setIsPickerOpen] = useState(false);
+    const [previewTerm, setPreviewTerm] = useState(null); // 用于预览不同节气
+
+    // 当前显示的节气（预览模式或实际节气）
+    const displayTerm = previewTerm || seasonalData?.solarTerm;
+    const isPreviewMode = previewTerm !== null;
+
+    // 处理节气选择
+    const handleSelectTerm = (term) => {
+        if (term === null) {
+            setPreviewTerm(null); // 恢复今日节气
+        } else {
+            // 创建一个与API返回格式兼容的对象
+            setPreviewTerm({
+                name: term.name,
+                advice: getTermAdvice(term.name),
+                foods: getTermFoods(term.name),
+            });
+        }
+    };
+
+    // 根据节气名获取养生建议（从后端数据或本地缓存）
+    const getTermAdvice = (termName) => {
+        const adviceMap = {
+            "小寒": "小寒时节，进入三九天，要注意防寒保暖。饮食宜温热。",
+            "大寒": "大寒是一年中最冷时期，养生重在温补。宜早睡晚起。",
+            "立春": "立春时节，阳气生发，宜舒展筋骨，多去户外散步。",
+            "雨水": "雨水节气，湿气渐重，要注意健脾利湿。避免过早减少衣物。",
+            "惊蛰": "惊蛰时节，万物复苏，肝气正旺，宜顺肝之性。",
+            "春分": "春分平分昼夜，养生要在平字上下功夫，保持寒热均衡。",
+            "清明": "清明时节，肝气最旺，要注意降压，舒缓情绪。",
+            "谷雨": "谷雨是春季最后一个节气，湿气增加，要注意祛湿健脾。",
+            "立夏": "立夏标志着夏季开始，养生重在养心。宜晚睡早起。",
+            "小满": "小满时节，农作物颗粒饱满，养生宜清热利湿。",
+            "芒种": "芒种时节，饮食宜清淡，多吃瓜果蔬菜，注意防暑。",
+            "夏至": "夏至日长之至，养生注意防暑热，多吃苦瓜、西瓜等。",
+            "小暑": "小暑天气炎热，要注意防暑降温，饮食清淡。",
+            "大暑": "大暑是一年中最热时期，养生重在清热解暑。",
+            "立秋": "立秋标志秋季开始，养生重在润肺。早卧早起。",
+            "处暑": "处暑暑气渐消，养生宜润燥养阴，多食酸味。",
+            "白露": "白露秋意渐浓，要预防秋燥，注意添加衣物。",
+            "秋分": "秋分昼夜平分，养生重在阴阳平衡，防止凉燥。",
+            "寒露": "寒露气温下降，养生重在保暖，预防感冒。",
+            "霜降": "霜降是秋季最后一个节气，养生重在补肺养胃。",
+            "立冬": "立冬标志冬季开始，养生重在养肾藏精。",
+            "小雪": "小雪时节，天气寒冷，养生宜温补肾阳。",
+            "大雪": "大雪时节，万物潜藏，养生重在闭藏。",
+            "冬至": "冬至一阳生，是进补的最佳时机。宜温补阳气。",
+        };
+        return adviceMap[termName] || "顺应天时，调养身心。";
+    };
+
+    const getTermFoods = (termName) => {
+        const foodsMap = {
+            "小寒": ["腊八粥", "糯米饭", "板栗"],
+            "大寒": ["羊肉", "萝卜", "姜茶"],
+            "立春": ["韭菜", "香菜", "萝卜"],
+            "雨水": ["山药", "薏米", "红枣"],
+            "惊蛰": ["梨", "菠菜", "芹菜"],
+            "春分": ["香椿", "豆芽", "蜂蜜"],
+            "清明": ["荠菜", "螺蛳", "菊花茶"],
+            "谷雨": ["香椿", "菠萝", "赤小豆"],
+            "立夏": ["苦瓜", "草莓", "绿豆"],
+            "小满": ["冬瓜", "黄瓜", "苦菜"],
+            "芒种": ["西瓜", "杨梅", "酸梅汤"],
+            "夏至": ["绿豆汤", "西瓜", "荷叶茶"],
+            "小暑": ["藕", "绿豆", "冬瓜"],
+            "大暑": ["西瓜", "绿豆", "苦瓜"],
+            "立秋": ["莲子", "百合", "银耳"],
+            "处暑": ["银耳", "百合", "雪梨"],
+            "白露": ["山药", "白萝卜", "梨"],
+            "秋分": ["芝麻", "核桃", "蜂蜜"],
+            "寒露": ["芝麻", "糯米", "粳米"],
+            "霜降": ["柿子", "栗子", "鸭肉"],
+            "立冬": ["羊肉", "牛肉", "核桃"],
+            "小雪": ["黑芝麻", "黑豆", "羊肉"],
+            "大雪": ["羊肉", "萝卜", "山药"],
+            "冬至": ["饺子", "羊肉", "枸杞"],
+        };
+        return foodsMap[termName] || ["时令蔬菜", "新鲜水果", "温热食物"];
+    };
 
     useEffect(() => {
         const fetchSeasonalData = async () => {
@@ -76,16 +158,17 @@ const Home = () => {
                 <div className="hero-bg"></div>
                 <div className="hero-overlay"></div>
 
+
                 {/* Seasonal Animation Background */}
-                {seasonalData?.solarTerm && (
-                    <div className="absolute inset-0 z-0">
-                        <SeasonalAnimation solarTermName={seasonalData.solarTerm.name} particleCount={20} />
+                {displayTerm && (
+                    <div className="absolute inset-0 z-0" key={`animation-${displayTerm.name}`}>
+                        <SeasonalAnimation solarTermName={displayTerm.name} particleCount={25} />
                     </div>
                 )}
 
                 <div className="hero-content container relative z-10">
                     {/* Floating Seasonal Card - Top Right */}
-                    {seasonalData?.solarTerm && (
+                    {displayTerm && (
                         <motion.div
                             initial={{ opacity: 0, y: -20 }}
                             animate={{ opacity: 1, y: 0 }}
@@ -94,6 +177,13 @@ const Home = () => {
                             style={{ maxWidth: '90vw' }}
                         >
                             <div className="glass-card-float p-4 rounded-2xl border border-white/30">
+                                {/* Preview Mode Badge */}
+                                {isPreviewMode && (
+                                    <div className="mb-2 px-2 py-1 bg-amber-500/30 rounded-lg text-center">
+                                        <span className="text-xs text-amber-200 font-medium">🔍 预览模式</span>
+                                    </div>
+                                )}
+
                                 {/* Clock */}
                                 <div className="mb-2 pb-2 border-b border-white/15">
                                     <div className="flex items-center gap-2 mb-1">
@@ -107,29 +197,51 @@ const Home = () => {
                                     </div>
                                 </div>
 
-                                {/* Solar Term */}
-                                <div className="flex items-center gap-2 mb-2">
+                                {/* Solar Term - Clickable */}
+                                <button
+                                    onClick={() => setIsPickerOpen(true)}
+                                    className="w-full flex items-center gap-2 mb-2 p-2 -mx-2 rounded-lg hover:bg-white/10 transition-colors cursor-pointer group"
+                                >
                                     <Calendar className="w-4 h-4 text-white/70" />
-                                    <div className="text-xs text-white/50">今日节气</div>
-                                    <div className="text-xl font-bold text-white">{seasonalData.solarTerm.name}</div>
-                                </div>
+                                    <div className="text-xs text-white/50">{isPreviewMode ? '预览节气' : '今日节气'}</div>
+                                    <div className="text-xl font-bold text-white">{displayTerm.name}</div>
+                                    <ChevronDown className="w-4 h-4 text-white/50 ml-auto group-hover:text-white/80 transition-colors" />
+                                </button>
 
                                 {/* Advice */}
                                 <div className="mb-2 p-2 bg-white/10 rounded-lg">
-                                    <p className="text-xs text-white/90 leading-relaxed">{seasonalData.solarTerm.advice}</p>
+                                    <p className="text-xs text-white/90 leading-relaxed">{displayTerm.advice}</p>
                                 </div>
 
                                 {/* Foods */}
                                 <div className="flex flex-wrap gap-1">
-                                    {seasonalData.solarTerm.foods.slice(0, 3).map((food, index) => (
+                                    {displayTerm.foods.slice(0, 3).map((food, index) => (
                                         <span key={index} className="px-2 py-0.5 bg-white/15 text-white/90 rounded text-xs">
                                             {food}
                                         </span>
                                     ))}
                                 </div>
+
+                                {/* Reset Button when in preview mode */}
+                                {isPreviewMode && (
+                                    <button
+                                        onClick={() => setPreviewTerm(null)}
+                                        className="w-full mt-3 py-1.5 bg-green-500/30 hover:bg-green-500/50 rounded-lg text-xs text-green-200 font-medium transition-colors"
+                                    >
+                                        🔄 恢复今日节气
+                                    </button>
+                                )}
                             </div>
                         </motion.div>
                     )}
+
+                    {/* Solar Term Picker Modal */}
+                    <SolarTermPicker
+                        isOpen={isPickerOpen}
+                        onClose={() => setIsPickerOpen(false)}
+                        currentTerm={displayTerm?.name}
+                        onSelectTerm={handleSelectTerm}
+                    />
 
                     {/* Centered Main Content */}
                     <div className="flex items-center justify-center min-h-[75vh]">

@@ -114,7 +114,9 @@ const Herbs = () => {
                                         className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
                                         onError={(e) => {
                                             e.target.onerror = null;
-                                            e.target.src = `https://via.placeholder.com/100x100/e5e7eb/2C5F2D?text=${herb.name}`;
+                                            // 使用更美观的占位图方案：显示草药名称首字
+                                            e.target.style.display = 'none';
+                                            e.target.parentNode.innerHTML = `<div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-green-100 to-emerald-200"><span class="text-2xl font-bold text-green-700">${herb.name.charAt(0)}</span></div>`;
                                         }}
                                     />
                                 </div>
@@ -168,14 +170,15 @@ const Herbs = () => {
                             </button>
 
                             {/* 顶部大图 */}
-                            <div className="w-full h-64 bg-gray-50 relative">
+                            <div className="w-full h-64 bg-gradient-to-br from-green-50 to-emerald-100 relative" id="herb-detail-img-container">
                                 <img
                                     src={getHerbImage(selectedHerb)}
                                     alt={selectedHerb.name}
                                     className="w-full h-full object-contain"
                                     onError={(e) => {
                                         e.target.onerror = null;
-                                        e.target.src = `https://via.placeholder.com/800x400/e5e7eb/2C5F2D?text=${selectedHerb.name}`;
+                                        e.target.style.display = 'none';
+                                        e.target.parentNode.innerHTML = `<div class="w-full h-full flex items-center justify-center"><span class="text-8xl font-bold text-green-600/30">${selectedHerb.name}</span></div>`;
                                     }}
                                 />
                             </div>

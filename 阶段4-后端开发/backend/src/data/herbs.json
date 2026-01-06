@@ -909,5 +909,810 @@
         "contraindications": "阴虚血燥者慎用",
         "imageUrl": "/images/herbs/duhuo.png",
         "description": ""
+    },
+    {
+        "name": "羌活",
+        "pinyin": "qianghuo",
+        "alias": [],
+        "properties": "温",
+        "taste": "辛、苦",
+        "meridians": [
+            "膀胱",
+            "肾"
+        ],
+        "functions": "解表散寒，祛风胜湿，止痛",
+        "indications": "风寒感冒，头痛项强，风湿痹痛，肩背酸痛",
+        "dosage": "3-10g",
+        "contraindications": "血虚痹痛、阴虚头痛者慎用",
+        "imageUrl": "/images/herbs/qianghuo.png",
+        "description": ""
+    },
+    {
+        "name": "细辛",
+        "pinyin": "xixin",
+        "alias": [],
+        "properties": "温",
+        "taste": "辛",
+        "meridians": [
+            "肺",
+            "肾",
+            "心"
+        ],
+        "functions": "解表散寒，祛风止痛，通窍，温肺化饮",
+        "indications": "风寒感冒，头痛，牙痛，鼻塞流涕，风湿痹痛，痰饮咳喘",
+        "dosage": "1-3g",
+        "contraindications": "气虚多汗、阴虚阳亢头痛、阴虚肺热咳嗽忌服",
+        "imageUrl": "/images/herbs/xixin.png",
+        "description": ""
+    },
+    {
+        "name": "白芷",
+        "pinyin": "baizhi",
+        "alias": [],
+        "properties": "温",
+        "taste": "辛",
+        "meridians": [
+            "肺",
+            "胃",
+            "大肠"
+        ],
+        "functions": "解表散寒，祛风止痛，宣通鼻窍，燥湿止带，消肿排脓",
+        "indications": "感冒头痛，眉棱骨痛，牙痛，鼻渊，寒湿腹痛，带下，疮疡肿痛",
+        "dosage": "3-10g",
+        "contraindications": "阴虚血热者忌服",
+        "imageUrl": "/images/herbs/baizhi.png",
+        "description": ""
+    },
+    {
+        "name": "藿香",
+        "pinyin": "huoxiang",
+        "alias": [],
+        "properties": "微温",
+        "taste": "辛",
+        "meridians": [
+            "脾",
+            "胃",
+            "肺"
+        ],
+        "functions": "芳香化浊，和中止呕，发表解暑",
+        "indications": "湿浊中阻，脘痞呕吐，暑湿表证，湿温初起，发热倦怠，胸闷不舒，寒湿闭暑，腹痛吐泻，鼻渊头痛",
+        "dosage": "3-10g",
+        "contraindications": "阴虚火旺、胃热作呕者忌用",
+        "imageUrl": "/images/herbs/huoxiang.png",
+        "description": ""
+    },
+    {
+        "name": "佩兰",
+        "pinyin": "peilan",
+        "alias": [],
+        "properties": "平",
+        "taste": "辛",
+        "meridians": [
+            "脾",
+            "胃",
+            "肺"
+        ],
+        "functions": "芳香化湿，醒脾开胃，发表解暑",
+        "indications": "湿浊中阻，脘痞呕恶，口中甜腻，口臭，多涎，暑湿表证，头胀胸闷",
+        "dosage": "3-10g",
+        "contraindications": "阴虚、气虚者慎用",
+        "imageUrl": "/images/herbs/peilan.png",
+        "description": ""
+    },
+    {
+        "name": "紫苏",
+        "pinyin": "zisu",
+        "alias": [
+            "苏叶"
+        ],
+        "properties": "温",
+        "taste": "辛",
+        "meridians": [
+            "肺",
+            "脾"
+        ],
+        "functions": "解表散寒，行气和胃",
+        "indications": "风寒感冒，咳嗽呕恶，妊娠呕吐，鱼蟹中毒",
+        "dosage": "5-10g",
+        "contraindications": "气虚、阴虚及温病者忌用",
+        "imageUrl": "/images/herbs/zisu.png",
+        "description": ""
+    },
+    {
+        "name": "龙胆草",
+        "pinyin": "longdancao",
+        "alias": [
+            "龙胆"
+        ],
+        "properties": "寒",
+        "taste": "苦",
+        "meridians": [
+            "肝",
+            "胆"
+        ],
+        "functions": "清热燥湿，泻肝定惊",
+        "indications": "湿热黄疸，阴肿阴痒，带下，湿疹瘙痒，肝火目赤，耳鸣耳聋，胁痛口苦，强中，惊风抽搐",
+        "dosage": "3-6g",
+        "contraindications": "脾胃虚寒者不宜用；阴虚津伤者慎用",
+        "imageUrl": "/images/herbs/longdancao.png",
+        "description": ""
+    },
+    {
+        "name": "苦参",
+        "pinyin": "kushen",
+        "alias": [],
+        "properties": "寒",
+        "taste": "苦",
+        "meridians": [
+            "心",
+            "肝",
+            "胃",
+            "大肠",
+            "膀胱"
+        ],
+        "functions": "清热燥湿，杀虫，利尿",
+        "indications": "热痢，便血，黄疸尿闭，赤白带下，阴肿阴痒，湿疹，湿疮，皮肤瘙痒，疥癣麻风",
+        "dosage": "5-10g",
+        "contraindications": "脾胃虚寒者忌服；不宜与藜芦同用",
+        "imageUrl": "/images/herbs/kushen.png",
+        "description": ""
+    },
+    {
+        "name": "秦皮",
+        "pinyin": "qinpi",
+        "alias": [],
+        "properties": "寒",
+        "taste": "苦、涩",
+        "meridians": [
+            "肝",
+            "胆",
+            "大肠"
+        ],
+        "functions": "清热燥湿，清肝明目，收涩止痢",
+        "indications": "热毒泻痢，目赤肿痛，目生翳膜，带下阴痒",
+        "dosage": "6-12g",
+        "contraindications": "脾胃虚寒者忌服",
+        "imageUrl": "/images/herbs/qinpi.png",
+        "description": ""
+    },
+    {
+        "name": "白鲜皮",
+        "pinyin": "baixianpi",
+        "alias": [],
+        "properties": "寒",
+        "taste": "苦",
+        "meridians": [
+            "脾",
+            "胃",
+            "膀胱"
+        ],
+        "functions": "清热燥湿，祛风解毒",
+        "indications": "湿热疮毒，黄水淋漓，湿疹，风疹，疥癣疮癞，风湿热痹，黄疸尿赤",
+        "dosage": "5-10g",
+        "contraindications": "虚寒证忌服",
+        "imageUrl": "/images/herbs/baixianpi.png",
+        "description": ""
+    },
+    {
+        "name": "石膏",
+        "pinyin": "shigao",
+        "alias": [],
+        "properties": "大寒",
+        "taste": "甘、辛",
+        "meridians": [
+            "肺",
+            "胃"
+        ],
+        "functions": "生用：清热泻火，除烦止渴；煅用：敛疮生肌，收湿，止血",
+        "indications": "外感热病，高热烦渴，肺热喘咳，胃火牙痛；煅用治疮疡不敛，湿疹瘙痒，水火烫伤，外伤出血",
+        "dosage": "15-60g",
+        "contraindications": "脾胃虚寒及血虚、阴虚发热者忌服",
+        "imageUrl": "/images/herbs/shigao.png",
+        "description": ""
+    },
+    {
+        "name": "知母",
+        "pinyin": "zhimu",
+        "alias": [],
+        "properties": "寒",
+        "taste": "苦、甘",
+        "meridians": [
+            "肺",
+            "胃",
+            "肾"
+        ],
+        "functions": "清热泻火，滋阴润燥",
+        "indications": "外感热病，高热烦渴，肺热燥咳，骨蒸潮热，内热消渴，肠燥便秘",
+        "dosage": "6-12g",
+        "contraindications": "脾虚便溏者不宜用",
+        "imageUrl": "/images/herbs/zhimu.png",
+        "description": ""
+    },
+    {
+        "name": "天花粉",
+        "pinyin": "tianhuafen",
+        "alias": [],
+        "properties": "微寒",
+        "taste": "甘、微苦",
+        "meridians": [
+            "肺",
+            "胃"
+        ],
+        "functions": "清热泻火，生津止渴，消肿排脓",
+        "indications": "热病烦渴，肺热燥咳，内热消渴，疮疡肿毒",
+        "dosage": "10-15g",
+        "contraindications": "脾胃虚寒、大便溏泄者慎用；不宜与乌头类药材同用；孕妇忌用",
+        "imageUrl": "/images/herbs/tianhuafen.png",
+        "description": ""
+    },
+    {
+        "name": "芦根",
+        "pinyin": "lugen",
+        "alias": [],
+        "properties": "寒",
+        "taste": "甘",
+        "meridians": [
+            "肺",
+            "胃"
+        ],
+        "functions": "清热泻火，生津止渴，除烦，止呕，利尿",
+        "indications": "热病烦渴，胃热呕吐，肺热咳嗽，肺痈吐脓，热淋涩痛",
+        "dosage": "15-30g",
+        "contraindications": "脾胃虚寒者忌服",
+        "imageUrl": "/images/herbs/lugen.png",
+        "description": ""
+    },
+    {
+        "name": "淡竹叶",
+        "pinyin": "danzhuye",
+        "alias": [],
+        "properties": "寒",
+        "taste": "甘、淡",
+        "meridians": [
+            "心",
+            "胃",
+            "小肠"
+        ],
+        "functions": "清热泻火，除烦止渴，利尿通淋",
+        "indications": "热病烦渴，小儿惊痫，咳逆吐衄，面赤，小便短赤涩痛，口糜舌疮",
+        "dosage": "6-10g",
+        "contraindications": "脾胃虚寒者忌服；无实火者慎用",
+        "imageUrl": "/images/herbs/danzhuye.png",
+        "description": ""
+    },
+    {
+        "name": "夏枯草",
+        "pinyin": "xiakucao",
+        "alias": [],
+        "properties": "寒",
+        "taste": "辛、苦",
+        "meridians": [
+            "肝",
+            "胆"
+        ],
+        "functions": "清热泻火，明目，散结消肿",
+        "indications": "目赤肿痛，目珠夜痛，头痛眩晕，瘰疬，瘿瘤，乳痈肿痛，甲状腺肿大，淋巴结结核，乳腺增生，高血压",
+        "dosage": "9-15g",
+        "contraindications": "脾胃虚弱者慎用",
+        "imageUrl": "/images/herbs/xiakucao.png",
+        "description": ""
+    },
+    {
+        "name": "决明子",
+        "pinyin": "juemingzi",
+        "alias": [],
+        "properties": "微寒",
+        "taste": "苦、甘、咸",
+        "meridians": [
+            "肝",
+            "肾",
+            "大肠"
+        ],
+        "functions": "清热明目，润肠通便",
+        "indications": "目赤涩痛，羞明多泪，头痛眩晕，目暗不明，大便秘结",
+        "dosage": "9-15g",
+        "contraindications": "脾虚便溏者不宜使用",
+        "imageUrl": "/images/herbs/juemingzi.png",
+        "description": ""
+    },
+    {
+        "name": "青葙子",
+        "pinyin": "qingxiangzi",
+        "alias": [],
+        "properties": "微寒",
+        "taste": "苦",
+        "meridians": [
+            "肝"
+        ],
+        "functions": "清肝，明目，退翳",
+        "indications": "肝热目赤，眼生翳膜，视物昏花，肝火眩晕",
+        "dosage": "9-15g",
+        "contraindications": "肝虚目疾及瞳孔散大者禁服",
+        "imageUrl": "/images/herbs/qingxiangzi.png",
+        "description": ""
+    },
+    {
+        "name": "密蒙花",
+        "pinyin": "mimenghua",
+        "alias": [],
+        "properties": "微寒",
+        "taste": "甘",
+        "meridians": [
+            "肝"
+        ],
+        "functions": "清热养肝，明目退翳",
+        "indications": "目赤肿痛，多泪羞明，眼生翳膜，肝虚目暗，视物昏花",
+        "dosage": "3-9g",
+        "contraindications": "目疾属阳虚者慎服",
+        "imageUrl": "/images/herbs/mimenghua.png",
+        "description": ""
+    },
+    {
+        "name": "谷精草",
+        "pinyin": "gujingcao",
+        "alias": [],
+        "properties": "平",
+        "taste": "辛、甘",
+        "meridians": [
+            "肝",
+            "胃"
+        ],
+        "functions": "疏散风热，明目退翳",
+        "indications": "风热目赤，肿痛羞明，眼生翳膜，风热头痛",
+        "dosage": "5-10g",
+        "contraindications": "阴虚血亏眼疾不宜用",
+        "imageUrl": "/images/herbs/gujingcao.png",
+        "description": ""
+    },
+    {
+        "name": "蒲公英",
+        "pinyin": "pugongying",
+        "alias": [],
+        "properties": "寒",
+        "taste": "苦、甘",
+        "meridians": [
+            "肝",
+            "胃"
+        ],
+        "functions": "清热解毒，消肿散结，利尿通淋",
+        "indications": "疔疮肿毒，乳痈，瘰疬，目赤，咽痛，肺痈，肠痈，湿热黄疸，热淋涩痛",
+        "dosage": "9-15g",
+        "contraindications": "阳虚外寒、脾胃虚弱者忌用",
+        "imageUrl": "/images/herbs/pugongying.png",
+        "description": ""
+    },
+    {
+        "name": "紫花地丁",
+        "pinyin": "zihuadiding",
+        "alias": [],
+        "properties": "寒",
+        "taste": "苦、辛",
+        "meridians": [
+            "心",
+            "肝"
+        ],
+        "functions": "清热解毒，凉血消肿",
+        "indications": "疔疮肿毒，痈疽发背，丹毒，毒蛇咬伤",
+        "dosage": "15-30g",
+        "contraindications": "体质虚寒者忌服",
+        "imageUrl": "/images/herbs/zihuadiding.png",
+        "description": ""
+    },
+    {
+        "name": "野菊花",
+        "pinyin": "yejuhua",
+        "alias": [],
+        "properties": "微寒",
+        "taste": "苦、辛",
+        "meridians": [
+            "肝",
+            "心"
+        ],
+        "functions": "清热解毒，泻火平肝",
+        "indications": "疔疮痈肿，目赤肿痛，头痛眩晕",
+        "dosage": "9-15g",
+        "contraindications": "脾胃虚寒者、孕妇慎用",
+        "imageUrl": "/images/herbs/yejuhua.png",
+        "description": ""
+    },
+    {
+        "name": "穿心莲",
+        "pinyin": "chuanxinlian",
+        "alias": [],
+        "properties": "寒",
+        "taste": "苦",
+        "meridians": [
+            "心",
+            "肺",
+            "大肠",
+            "膀胱"
+        ],
+        "functions": "清热解毒，凉血，消肿，燥湿",
+        "indications": "感冒发热，咽喉肿痛，口舌生疮，顿咳劳嗽，泄泻痢疾，热淋涩痛，痈肿疮疡，毒蛇咬伤",
+        "dosage": "6-9g",
+        "contraindications": "脾胃虚寒者慎用",
+        "imageUrl": "/images/herbs/chuanxinlian.png",
+        "description": ""
+    },
+    {
+        "name": "大青叶",
+        "pinyin": "daqingye",
+        "alias": [],
+        "properties": "寒",
+        "taste": "苦",
+        "meridians": [
+            "心",
+            "胃"
+        ],
+        "functions": "清热解毒，凉血消斑",
+        "indications": "热病神昏，斑疹，吐血，衄血，丹毒，口疮，喉痹",
+        "dosage": "9-15g",
+        "contraindications": "脾胃虚寒者忌服",
+        "imageUrl": "/images/herbs/daqingye.png",
+        "description": ""
+    },
+    {
+        "name": "青黛",
+        "pinyin": "qingdai",
+        "alias": [],
+        "properties": "寒",
+        "taste": "咸",
+        "meridians": [
+            "肝",
+            "肺"
+        ],
+        "functions": "清热解毒，凉血消斑，泻火定惊",
+        "indications": "温毒发斑，血热吐衄，胸痛咳血，口疮，痄腮，喉痹，小儿惊痫",
+        "dosage": "1.5-3g",
+        "contraindications": "胃寒者慎用",
+        "imageUrl": "/images/herbs/qingdai.png",
+        "description": ""
+    },
+    {
+        "name": "贯众",
+        "pinyin": "guanzhong",
+        "alias": [],
+        "properties": "微寒",
+        "taste": "苦",
+        "meridians": [
+            "肝",
+            "胃"
+        ],
+        "functions": "清热解毒，凉血止血，杀虫",
+        "indications": "紫癜，吐血，衄血，便血，崩漏，虫积腹痛，风热感冒，流感预防",
+        "dosage": "5-10g",
+        "contraindications": "阴虚内热及脾胃虚寒者不宜用",
+        "imageUrl": "/images/herbs/guanzhong.png",
+        "description": ""
+    },
+    {
+        "name": "鱼腥草",
+        "pinyin": "yuxingcao",
+        "alias": [
+            "折耳根"
+        ],
+        "properties": "微寒",
+        "taste": "辛",
+        "meridians": [
+            "肺"
+        ],
+        "functions": "清热解毒，消痈排脓，利尿通淋",
+        "indications": "肺痈吐脓，痰热喘咳，热痢，热淋，痈肿疮毒",
+        "dosage": "15-25g",
+        "contraindications": "虚寒证及阴证疮疡忌服",
+        "imageUrl": "/images/herbs/yuxingcao.png",
+        "description": ""
+    },
+    {
+        "name": "败酱草",
+        "pinyin": "baijiangcao",
+        "alias": [],
+        "properties": "微寒",
+        "taste": "辛、苦",
+        "meridians": [
+            "胃",
+            "大肠",
+            "肝"
+        ],
+        "functions": "清热解毒，消痈排脓，祛瘀止痛",
+        "indications": "肠痈，肺痈，痈肿疮毒，产后瘀阻腹痛",
+        "dosage": "6-15g",
+        "contraindications": "脾胃虚弱、食少泄泻者忌服",
+        "imageUrl": "/images/herbs/baijiangcao.png",
+        "description": ""
+    },
+    {
+        "name": "射干",
+        "pinyin": "shegan",
+        "alias": [],
+        "properties": "寒",
+        "taste": "苦",
+        "meridians": [
+            "肺"
+        ],
+        "functions": "清热解毒，消痰，利咽",
+        "indications": "热毒痰火郁结，咽喉肿痛，痰涎壅盛，咳嗽气喘",
+        "dosage": "3-10g",
+        "contraindications": "脾虚便溏及孕妇不宜用",
+        "imageUrl": "/images/herbs/shegan.png",
+        "description": ""
+    },
+    {
+        "name": "山豆根",
+        "pinyin": "shandougen",
+        "alias": [],
+        "properties": "寒",
+        "taste": "苦",
+        "meridians": [
+            "肺",
+            "胃"
+        ],
+        "functions": "清热解毒，消肿利咽",
+        "indications": "火毒蕴结，咽喉肿痛，齿龈肿痛",
+        "dosage": "3-6g",
+        "contraindications": "脾胃虚寒泄泻者忌用；用量过大易引起呕吐腹泻",
+        "imageUrl": "/images/herbs/shandougen.png",
+        "description": ""
+    },
+    {
+        "name": "马勃",
+        "pinyin": "mabo",
+        "alias": [],
+        "properties": "平",
+        "taste": "辛",
+        "meridians": [
+            "肺"
+        ],
+        "functions": "清热解毒，利咽，止血",
+        "indications": "风热郁肺咽痛，咳嗽失音，吐血衄血，外伤出血",
+        "dosage": "1.5-6g",
+        "contraindications": "风寒劳嗽失音者禁用",
+        "imageUrl": "/images/herbs/mabo.png",
+        "description": ""
+    },
+    {
+        "name": "白头翁",
+        "pinyin": "baitouweng",
+        "alias": [],
+        "properties": "寒",
+        "taste": "苦",
+        "meridians": [
+            "胃",
+            "大肠"
+        ],
+        "functions": "清热解毒，凉血止痢",
+        "indications": "热毒血痢，阴痒带下",
+        "dosage": "9-15g",
+        "contraindications": "虚寒泻痢忌服",
+        "imageUrl": "/images/herbs/baitouweng.png",
+        "description": ""
+    },
+    {
+        "name": "马齿苋",
+        "pinyin": "machixian",
+        "alias": [],
+        "properties": "寒",
+        "taste": "酸",
+        "meridians": [
+            "肝",
+            "大肠"
+        ],
+        "functions": "清热解毒，凉血止血，止痢",
+        "indications": "热毒血痢，热毒疮疡，崩漏，便血",
+        "dosage": "9-15g",
+        "contraindications": "脾胃虚弱、大便泄泻及孕妇忌服",
+        "imageUrl": "/images/herbs/machixian.png",
+        "description": ""
+    },
+    {
+        "name": "鸦胆子",
+        "pinyin": "yadanzi",
+        "alias": [],
+        "properties": "寒",
+        "taste": "苦",
+        "meridians": [
+            "大肠",
+            "肝"
+        ],
+        "functions": "清热解毒，止痢，截疟，腐蚀赘疣",
+        "indications": "热毒血痢，冷积久痢，休息痢，疟疾，赘疣，鸡眼",
+        "dosage": "0.5-2g",
+        "contraindications": "脾胃虚弱者及孕妇忌服",
+        "imageUrl": "/images/herbs/yadanzi.png",
+        "description": ""
+    },
+    {
+        "name": "地锦草",
+        "pinyin": "dijincao",
+        "alias": [],
+        "properties": "平",
+        "taste": "辛、苦",
+        "meridians": [
+            "肝",
+            "大肠"
+        ],
+        "functions": "清热解毒，凉血止血，利湿退黄",
+        "indications": "痢疾，泄泻，咯血，尿血，便血，崩漏，疮疖痈肿，湿热黄疸",
+        "dosage": "9-20g",
+        "contraindications": "血虚无瘀及脾胃虚弱者慎用",
+        "imageUrl": "/images/herbs/dijincao.png",
+        "description": ""
+    },
+    {
+        "name": "北沙参",
+        "pinyin": "beishashen",
+        "alias": [],
+        "properties": "微寒",
+        "taste": "甘、微苦",
+        "meridians": [
+            "肺",
+            "胃"
+        ],
+        "functions": "养阴清肺，益胃生津",
+        "indications": "肺热燥咳，劳嗽痰血，胃阴不足，热病津伤，咽干口渴",
+        "dosage": "5-12g",
+        "contraindications": "风寒咳嗽忌服；不宜与藜芦同用",
+        "imageUrl": "/images/herbs/beishashen.png",
+        "description": ""
+    },
+    {
+        "name": "南沙参",
+        "pinyin": "nanshashen",
+        "alias": [],
+        "properties": "微寒",
+        "taste": "甘",
+        "meridians": [
+            "肺",
+            "胃"
+        ],
+        "functions": "养阴清肺，益胃生津，化痰，益气",
+        "indications": "肺热燥咳，阴虚劳嗽，干咳痰粘，胃阴不足，食少呕吐，气阴不足，烦热口干",
+        "dosage": "9-15g",
+        "contraindications": "风寒咳嗽忌服；不宜与藜芦同用",
+        "imageUrl": "/images/herbs/nanshashen.png",
+        "description": ""
+    },
+    {
+        "name": "百合",
+        "pinyin": "baihe",
+        "alias": [],
+        "properties": "微寒",
+        "taste": "甘",
+        "meridians": [
+            "心",
+            "肺"
+        ],
+        "functions": "养阴润肺，清心安神",
+        "indications": "阴虚燥咳，劳嗽咳血，虚烦惊悸，失眠多梦，精神恍惚",
+        "dosage": "6-12g",
+        "contraindications": "风寒痰嗽，中寒便溏者忌服",
+        "imageUrl": "/images/herbs/baihe.png",
+        "description": ""
+    },
+    {
+        "name": "麦冬",
+        "pinyin": "maidong",
+        "alias": [],
+        "properties": "微寒",
+        "taste": "甘、微苦",
+        "meridians": [
+            "心",
+            "肺",
+            "胃"
+        ],
+        "functions": "养阴生津，润肺清心",
+        "indications": "肺燥干咳，阴虚痨嗽，喉痹咽痛，津伤口渴，内热消渴，心烦失眠，肠燥便秘",
+        "dosage": "6-12g",
+        "contraindications": "脾胃虚寒泄泻、胃有痰饮湿浊及外感风寒咳嗽者忌服",
+        "imageUrl": "/images/herbs/maidong.png",
+        "description": ""
+    },
+    {
+        "name": "天冬",
+        "pinyin": "tiandong",
+        "alias": [],
+        "properties": "寒",
+        "taste": "甘、苦",
+        "meridians": [
+            "肺",
+            "肾"
+        ],
+        "functions": "养阴润燥，清肺生津",
+        "indications": "肺燥干咳，顿咳痰黏，腰膝酸痛，骨蒸潮热，内热消渴，热病津伤，咽干口渴，肠燥便秘",
+        "dosage": "6-12g",
+        "contraindications": "虚寒泄泻及外感风寒致嗽者忌服",
+        "imageUrl": "/images/herbs/tiandong.png",
+        "description": ""
+    },
+    {
+        "name": "石斛",
+        "pinyin": "shihu",
+        "alias": [
+            "铁皮石斛"
+        ],
+        "properties": "微寒",
+        "taste": "甘",
+        "meridians": [
+            "胃",
+            "肾"
+        ],
+        "functions": "益胃生津，滋阴清热",
+        "indications": "热病津伤，口干烦渴，胃阴不足，食少干呕，病后虚热不退，阴虚火旺，骨蒸劳热，目暗不明，筋骨痿软",
+        "dosage": "6-12g",
+        "contraindications": "热病早期阴未伤者，湿温病未化燥者，脾胃虚寒者均忌服",
+        "imageUrl": "/images/herbs/shihu.png",
+        "description": ""
+    },
+    {
+        "name": "玉竹",
+        "pinyin": "yuzhu",
+        "alias": [],
+        "properties": "微寒",
+        "taste": "甘",
+        "meridians": [
+            "肺",
+            "胃"
+        ],
+        "functions": "养阴润燥，生津止渴",
+        "indications": "肺胃阴伤，燥热咳嗽，咽干口渴，内热消渴",
+        "dosage": "6-12g",
+        "contraindications": "脾虚便溏者慎服；痰湿气滞者忌服",
+        "imageUrl": "/images/herbs/yuzhu.png",
+        "description": ""
+    },
+    {
+        "name": "黄精",
+        "pinyin": "huangjing",
+        "alias": [],
+        "properties": "平",
+        "taste": "甘",
+        "meridians": [
+            "脾",
+            "肺",
+            "肾"
+        ],
+        "functions": "补气养阴，健脾，润肺，益肾",
+        "indications": "脾胃气虚，体倦乏力，胃阴不足，口干食少，肺虚燥咳，劳嗽咳血，精血不足，腰膝酸软，须发早白，内热消渴",
+        "dosage": "9-15g",
+        "contraindications": "中寒泄泻，痰湿痞满气滞者忌服",
+        "imageUrl": "/images/herbs/huangjing.png",
+        "description": ""
+    },
+    {
+        "name": "龟甲",
+        "pinyin": "guijia",
+        "alias": [
+            "龟板"
+        ],
+        "properties": "寒",
+        "taste": "甘、咸",
+        "meridians": [
+            "肝",
+            "肾",
+            "心"
+        ],
+        "functions": "滋阴潜阳，益肾强骨，养血补心，固经止崩",
+        "indications": "阴虚阳亢，眩晕耳鸣，阴虚火旺，骨蒸潮热，盗汗遗精，肾虚骨痿，囟门不合，阴血亏虚，惊悸失眠，月经过多，崩漏不止",
+        "dosage": "9-24g",
+        "contraindications": "脾胃虚寒、内有寒湿及孕妇忌服",
+        "imageUrl": "/images/herbs/guijia.png",
+        "description": ""
+    },
+    {
+        "name": "鳖甲",
+        "pinyin": "biejia",
+        "alias": [],
+        "properties": "寒",
+        "taste": "咸",
+        "meridians": [
+            "肝",
+            "肾"
+        ],
+        "functions": "滋阴潜阳，退热除蒸，软坚散结",
+        "indications": "阴虚发热，骨蒸劳热，阴虚阳亢，头晕目眩，虚风内动，经闭，癥瘕，久疟疟母",
+        "dosage": "9-24g",
+        "contraindications": "脾胃阳虚、食少便溏及孕妇忌服",
+        "imageUrl": "/images/herbs/biejia.png",
+        "description": ""
     }
 ]
