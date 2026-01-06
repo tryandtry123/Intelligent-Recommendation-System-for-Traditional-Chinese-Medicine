@@ -45,6 +45,7 @@ app.use('/api/herbs', require('./routes/herbs')); // 中药数据
 app.use('/api/prescriptions', require('./routes/prescriptions')); // 方剂数据
 app.use('/api/constitution-questionnaire', require('./routes/constitutionQuestionnaire')); // 体质辨识问卷
 app.use('/api/recipes', require('./routes/recipes')); // 药膳食疗
+app.use('/api/seasonal', require('./routes/seasonalRoutes')); // 四季养生
 
 // 配置服务器监听端口
 const PORT = process.env.PORT || 5000;

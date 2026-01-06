@@ -14,6 +14,7 @@ import History from './pages/History';
 import Profile from './pages/Profile';
 import AdminPrescriptions from './pages/AdminPrescriptions';
 import AlgorithmDemo from './pages/AlgorithmDemo';
+
 import './index.css';
 
 const App = () => {
@@ -33,6 +34,7 @@ const App = () => {
                         <Route path="/history" element={<History />} />
                         <Route path="/profile" element={<Profile />} />
                         <Route path="/admin/prescriptions" element={<AdminPrescriptions />} />
+
                     </Routes>
                 </Layout>
             </BrowserRouter>

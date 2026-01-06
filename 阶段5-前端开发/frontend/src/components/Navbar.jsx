@@ -2,7 +2,7 @@ import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
     Sprout, Search, BookOpen, User, LogOut, History as HistoryIcon,
-    Settings
+    Settings, Calendar
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 
