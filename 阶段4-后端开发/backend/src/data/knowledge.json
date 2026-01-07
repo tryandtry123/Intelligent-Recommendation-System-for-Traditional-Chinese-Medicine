@@ -5,7 +5,7 @@
         "category": "基础理论",
         "summary": "阴阳五行是中医学的基础理论，阴阳代表对立统一的两个方面，五行(金木水火土)则用于解释人体脏腑之间的相互关系。",
         "content": "<h2>阴阳学说</h2><p>阴阳是中国古代哲学的核心概念，代表事物对立统一的两个方面。</p><h3>阴阳的特性</h3><ul><li><strong>阳</strong>：代表温热、明亮、上升、兴奋、动态</li><li><strong>阴</strong>：代表寒凉、黑暗、下降、抑制、静态</li></ul><h2>五行学说</h2><p>五行指金、木、水、火、土五种基本物质的运动变化。</p><h3>五行与脏腑对应</h3><ul><li>木-肝胆：生发、条达</li><li>火-心小肠：炎上、温热</li><li>土-脾胃：运化、承载</li><li>金-肺大肠：收敛、肃降</li><li>水-肾膀胱：滋润、向下</li></ul><h3>相生相克</h3><p>相生：木生火，火生土，土生金，金生水，水生木</p><p>相克：木克土，土克水，水克火，火克金，金克木</p>",
-        "imageUrl": "/images/knowledge/yinyang-wuxing.jpg",
+        "imageUrl": "/images/knowledge/yinyang-wuxing.png",
         "tags": [
             "阴阳",
             "五行",
@@ -22,7 +22,7 @@
         "category": "诊断方法",
         "summary": "舌诊是中医四诊之一，通过观察舌体的颜色、形态和舌苔的厚薄、颜色来判断身体的健康状况。",
         "content": "<h2>舌诊概述</h2><p>舌诊是中医望诊的重要组成部分。</p><h2>正常舌象</h2><ul><li><strong>舌色</strong>：淡红润泽</li><li><strong>舌形</strong>：大小适中</li><li><strong>舌苔</strong>：薄白均匀</li></ul><h2>常见异常舌象</h2><h3>舌色异常</h3><ul><li>淡白舌：气血不足</li><li>红舌：热证</li><li>紫舌：血瘀</li></ul><h3>舌苔异常</h3><ul><li>白厚苔：寒湿</li><li>黄苔：热证</li><li>黄腻苔：湿热</li></ul>",
-        "imageUrl": "/images/knowledge/shetai.jpg",
+        "imageUrl": "/images/knowledge/shetai.png",
         "tags": [
             "舌诊",
             "望诊",
@@ -38,7 +38,7 @@
         "category": "诊断方法",
         "summary": "脉诊是通过触摸脉搏来诊断疾病的方法，是中医四诊中切诊的主要内容。",
         "content": "<h2>脉诊概述</h2><p>通过触摸腕部桡动脉的搏动，了解人体的健康状况。</p><h2>切脉部位</h2><ul><li><strong>寸</strong>：靠近手掌，候上焦</li><li><strong>关</strong>：中间部位，候中焦</li><li><strong>尺</strong>：靠近手肘，候下焦</li></ul><h2>常见脉象</h2><ul><li>浮脉：主表证</li><li>沉脉：主里证</li><li>数脉：主热证</li><li>迟脉：主寒证</li></ul>",
-        "imageUrl": "/images/knowledge/maizhen.jpg",
+        "imageUrl": "/images/knowledge/maizhen.png",
         "tags": [
             "脉诊",
             "切诊",
@@ -54,7 +54,7 @@
         "category": "体质养生",
         "summary": "根据王琦院士的研究，中国人的体质可分为九种类型，不同体质需要不同的养生方法。",
         "content": "<h2>九种体质类型</h2><ul><li><strong>平和质</strong>：面色红润，精力充沛</li><li><strong>气虚质</strong>：容易疲劳，气短懒言</li><li><strong>阳虚质</strong>：畏寒怕冷，手脚冰凉</li><li><strong>阴虚质</strong>：手足心热，口燥咽干</li><li><strong>痰湿质</strong>：体形肥胖，腹部松软</li><li><strong>湿热质</strong>：面垢油光，口苦口干</li><li><strong>血瘀质</strong>：面色晦暗，易有瘀斑</li><li><strong>气郁质</strong>：情绪低落，多愁善感</li><li><strong>特禀质</strong>：过敏体质</li></ul>",
-        "imageUrl": "/images/knowledge/jiuzhong-tizhi.jpg",
+        "imageUrl": "/images/knowledge/tizhi.png",
         "tags": [
             "体质",
             "九种体质",
@@ -70,7 +70,7 @@
         "category": "经络穴位",
         "summary": "介绍日常保健中最常用的穴位，如足三里、合谷、涌泉等。",
         "content": "<h2>常用穴位</h2><h3>足三里</h3><p>位置：小腿外侧，膝盖下四横指处<br>功效：健脾和胃，扶正培元</p><h3>合谷穴</h3><p>位置：手背第一二掌骨之间<br>功效：疏风散表，镇静止痛</p><h3>涌泉穴</h3><p>位置：足底前部凹陷处<br>功效：滋阴益肾，引火下行</p><h3>内关穴</h3><p>位置：前臂内侧，腕横纹上三横指<br>功效：宁心安神，理气止痛</p>",
-        "imageUrl": "/images/knowledge/xuewei.jpg",
+        "imageUrl": "/images/knowledge/xuewei.png",
         "tags": [
             "穴位",
             "经络",
@@ -87,7 +87,7 @@
         "category": "养生保健",
         "summary": "中医强调顺应四时养生，春养肝、夏养心、秋养肺、冬养肾。",
         "content": "<h2>四季养生</h2><h3>春季养肝</h3><p>饮食清淡，多食蔬菜，保持心情舒畅</p><h3>夏季养心</h3><p>午睡养心，多食苦味清心，戒躁戒怒</p><h3>秋季养肺</h3><p>早睡早起，饮食滋润，避免悲伤</p><h3>冬季养肾</h3><p>早睡晚起，避寒保暖，适当进补</p>",
-        "imageUrl": "/images/knowledge/siji-yangsheng.jpg",
+        "imageUrl": "/images/knowledge/siji-yangsheng.png",
         "tags": [
             "四季养生",
             "养生",
@@ -96,5 +96,221 @@
         "difficulty": "入门",
         "readTime": 12,
         "sortOrder": 75
+    },
+    {
+        "title": "针灸基础知识",
+        "pinyin": "zhenjiu jichu zhishi",
+        "category": "基础理论",
+        "summary": "针灸是中医的重要组成部分，通过针刺和艾灸刺激穴位，调理气血，达到治病防病的目的。",
+        "content": "<h2>针灸概述</h2><p>针灸包括针和灸两部分。针法是指用金属针刺入穴位，灸法是指用艾绒熏灼穴位。</p><h3>针灸的作用</h3><ul><li>疏通经络：消除经络阻塞</li><li>调和阴阳：使身体恢复平衡</li><li>扶正祛邪：增强抵抗力</li></ul>",
+        "imageUrl": "/images/knowledge/zhenjiu.png",
+        "tags": [
+            "针灸",
+            "经络",
+            "基础知识"
+        ],
+        "difficulty": "进阶",
+        "readTime": 12,
+        "sortOrder": 70
+    },
+    {
+        "title": "中药用药安全",
+        "pinyin": "zhongyao yongyao anquan",
+        "category": "养生保健",
+        "summary": "中药并非完全无毒副作用，了解用药禁忌和正确服用方法，是保障健康的关键。",
+        "content": "<h2>用药原则</h2><p>中药的使用必须遵循辨证论治，不可盲目跟风。</p><h3>常见禁忌</h3><ul><li><strong>十八反</strong>：某些药物合用会产生毒性</li><li><strong>十九畏</strong>：某些药物合用会降低药效</li><li><strong>妊娠禁忌</strong>：孕妇慎用或禁用的药物</li></ul>",
+        "imageUrl": "/images/knowledge/yongyao-anquan.png",
+        "tags": [
+            "中药",
+            "安全",
+            "禁忌"
+        ],
+        "difficulty": "入门",
+        "readTime": 10,
+        "sortOrder": 65
+    },
+    {
+        "title": "小儿推拿入门",
+        "pinyin": "xiaoer tuina rumen",
+        "category": "经络穴位",
+        "summary": "小儿推拿是一种绿色疗法，通过按摩小儿特定穴位，调理脾胃，增强体质。",
+        "content": "<h2>小儿推拿特点</h2><p>小儿脏腑娇嫩，推拿手法应轻快柔和。</p><h3>常用手法</h3><ul><li>推法：用指腹在皮肤上做直线运动</li><li>揉法：用指腹做环形旋转运动</li><li>按法：用手指垂直向下按压</li></ul>",
+        "imageUrl": "/images/knowledge/xiaoer-tuina.png",
+        "tags": [
+            "小儿推拿",
+            "推拿",
+            "育儿"
+        ],
+        "difficulty": "入门",
+        "readTime": 15,
+        "sortOrder": 60
+    },
+    {
+        "title": "中医与睡眠",
+        "pinyin": "zhongyi yu shuimian",
+        "category": "体质养生",
+        "summary": "中医认为睡眠与阴阳平衡密切相关，胃不和则卧不安，调理脏腑是改善睡眠的根本。",
+        "content": "<h2>失眠的中医分类</h2><ul><li><strong>心脾两虚</strong>：多梦易醒，神疲食少</li><li><strong>阴虚火旺</strong>：心烦失眠，手足心热</li><li><strong>肝郁化火</strong>：急躁易怒，入睡困难</li></ul><h3>助眠建议</h3><p>睡前热水泡脚，按摩涌泉穴，保持心情平和。</p>",
+        "imageUrl": "/images/knowledge/shuimian.png",
+        "tags": [
+            "睡眠",
+            "失眠",
+            "调理"
+        ],
+        "difficulty": "入门",
+        "readTime": 8,
+        "sortOrder": 55
+    },
+    {
+        "title": "冬病夏治原理",
+        "pinyin": "dongbing xiazhi yuanli",
+        "category": "养生保健",
+        "summary": "介绍三伏贴等冬病夏治方法，利用夏季阳气最旺的时机，调理寒性疾病。",
+        "content": "<h2>什么是冬病夏治</h2><p>冬病夏治是指对于一些在冬季容易发生或加重的疾病，在夏季进行针对性治疗。</p><h3>适用人群</h3><p>患有慢性支气管炎、哮喘、过敏性鼻炎等虚寒性疾病的人群。</p>",
+        "imageUrl": "/images/knowledge/dongbing-xiazhi.png",
+        "tags": [
+            "冬病夏治",
+            "三伏贴",
+            "养生"
+        ],
+        "difficulty": "入门",
+        "readTime": 10,
+        "sortOrder": 50
+    },
+    {
+        "title": "穴位按摩禁忌",
+        "pinyin": "xuewei anmo jinji",
+        "category": "经络穴位",
+        "summary": "按摩虽好，但并非人人适用，了解按摩的禁忌症和注意事项，避免误操作。",
+        "content": "<h2>按摩禁忌症</h2><ul><li>皮肤破损或感染部位</li><li>严重心脏病、高血压患者</li><li>骨折初期</li><li>过饥、过饱、酒后</li></ul><h3>特殊人群注意事项</h3><p>孕妇腹部及腰骶部穴位严禁按摩。</p>",
+        "imageUrl": "/images/knowledge/anmo-jinji.png",
+        "tags": [
+            "按摩",
+            "禁忌",
+            "安全"
+        ],
+        "difficulty": "入门",
+        "readTime": 12,
+        "sortOrder": 45
+    },
+    {
+        "title": "中医食疗养生基础",
+        "category": "养生保健",
+        "summary": "药食同源是中医的重要特色，通过日常饮食调理身体，达到防病治病的目的。",
+        "content": "<h3>药食同源的理念</h3><p>中医认为，许多食物既是美味佳肴，又是治病良药。食疗通过食物的‘四气五味’来调节人体的阴阳平衡。</p><h3>常见食疗食材</h3><ul><li><b>山药：</b>健脾益肾，补肺生津。</li><li><b>枸杞：</b>滋补肝肾，益精明目。</li><li><b>红枣：</b>补中益气，养血安神。</li></ul><h3>食疗原则</h3><p>因人而异，因时而异。寒性体质宜温补，热性体质宜清淡。</p>",
+        "imageUrl": "/images/knowledge/shiliaoyang-sheng.png",
+        "readTime": 6,
+        "difficulty": "入门",
+        "tags": [
+            "食疗",
+            "养生",
+            "药食同源"
+        ],
+        "viewCount": 0
+    },
+    {
+        "title": "中医情志调理与心理健康",
+        "category": "基础理论",
+        "summary": "中医认为‘七情’（喜、怒、忧、思、悲、恐、惊）与脏腑健康息息相关。",
+        "content": "<h3>七情与五脏</h3><p>怒伤肝，喜伤心，思伤脾，忧伤肺，恐伤肾。情绪的剧烈波动会直接影响脏腑气机。</p><h3>调神的方法</h3><ul><li><b>静心：</b>通过冥想、书法等方式平复心境。</li><li><b>移情：</b>通过改变环境或兴趣爱好转移注意力。</li><li><b>宣泄：</b>合理表达情绪，避免郁积。</li></ul><p>保持平和的心态是长寿的关键。</p>",
+        "imageUrl": "/images/knowledge/qingzhi-tiao-li.png",
+        "readTime": 7,
+        "difficulty": "进阶",
+        "tags": [
+            "心理健康",
+            "情志",
+            "调神"
+        ],
+        "viewCount": 0
+    },
+    {
+        "title": "经络疏通的日常方法",
+        "category": "经络穴位",
+        "summary": "‘通则不痛，痛则不通’，保持经络通畅是维持健康的基石。",
+        "content": "<h3>经络的作用</h3><p>经络是人体运行气血、联络脏腑的通道。经络不通会导致气滞血瘀，产生疼痛或疾病。</p><h3>日常疏通技巧</h3><ul><li><b>拍打法：</b>顺着经络走向轻轻拍打，促进血液循环。</li><li><b>伸展运动：</b>拉伸经络，缓解肌肉紧张。</li><li><b>梳头：</b>头部是诸阳之会，经常梳头可疏通头部经络。</li></ul><p>坚持每日疏通，身体更轻盈。</p>",
+        "imageUrl": "/images/knowledge/jingluo-shudong.png",
+        "readTime": 5,
+        "difficulty": "入门",
+        "tags": [
+            "经络",
+            "疏通",
+            "气血"
+        ],
+        "viewCount": 0
+    },
+    {
+        "title": "八段锦：古老的健身气功",
+        "category": "养生保健",
+        "summary": "八段锦动作简单易学，功效显著，是中医推荐的传统健身功法。",
+        "content": "<h3>八段锦简介</h3><p>八段锦由八组动作组成，每一式都有特定的调理作用。它通过形体运动、呼吸调整和心理调节相结合，达到强身健体的目的。</p><h3>核心动作解析</h3><ul><li><b>双手托天理三焦：</b>调理上、中、下三焦气机。</li><li><b>左右开弓似射雕：</b>疏肝理气，增强肺功能。</li><li><b>调理脾胃须单举：</b>增强脾胃运化功能。</li></ul><p>适合各年龄段人群练习。</p>",
+        "imageUrl": "/images/knowledge/baduanjin.png",
+        "readTime": 8,
+        "difficulty": "入门",
+        "tags": [
+            "气功",
+            "八段锦",
+            "运动养生"
+        ],
+        "viewCount": 0
+    },
+    {
+        "title": "艾灸疗法的原理与应用",
+        "category": "养生保健",
+        "summary": "艾灸利用艾草燃烧的热力刺激穴位，具有温通经络、驱散寒邪的作用。",
+        "content": "<h3>艾灸的作用</h3><p>艾草为‘纯阳之草’，艾灸能补益阳气，特别适合虚寒体质的人群。</p><h3>常用艾灸方法</h3><ul><li><b>温和灸：</b>将艾条点燃后悬于穴位上方熏烤。</li><li><b>隔姜灸：</b>在穴位上放一片生姜，再放上艾炷。</li></ul><h3>注意事项</h3><p>艾灸后注意保暖，避免受凉；空腹或过饱时不宜艾灸。</p>",
+        "imageUrl": "/images/knowledge/aijiu-liaofa.png",
+        "readTime": 7,
+        "difficulty": "进阶",
+        "tags": [
+            "艾灸",
+            "外治法",
+            "温补"
+        ],
+        "viewCount": 0
+    },
+    {
+        "title": "中医茶疗：喝出健康来",
+        "category": "养生保健",
+        "summary": "茶疗是将茶叶与中药材结合，通过饮茶的方式达到调理身体的效果。",
+        "content": "<h3>茶疗的优势</h3><p>茶疗简便易行，口感良好，适合长期坚持。不同的配方针对不同的健康问题。</p><h3>经典茶饮方</h3><ul><li><b>菊花枸杞茶：</b>清肝明目，适合长期用眼者。</li><li><b>玫瑰花茶：</b>疏肝解郁，调经止痛。</li><li><b>陈皮普洱茶：</b>理气健脾，消食化积。</li></ul><p>选茶需根据个人体质，不宜盲目跟风。</p>",
+        "imageUrl": "/images/knowledge/chaliao-yangsheng.png",
+        "readTime": 5,
+        "difficulty": "入门",
+        "tags": [
+            "茶疗",
+            "中药茶",
+            "日常调理"
+        ],
+        "viewCount": 0
+    },
+    {
+        "title": "中医与深度睡眠",
+        "category": "养生保健",
+        "summary": "‘胃不和则卧不安’，中医从脏腑调理入手，解决失眠困扰。",
+        "content": "<h3>失眠的中医分类</h3><p>中医认为失眠多与心、肝、脾、肾有关。如心脾两虚、肝火扰心等。</p><h3>助眠小妙招</h3><ul><li><b>睡前泡脚：</b>引火下行，促进血液循环。</li><li><b>按揉神门穴：</b>安神定志，助眠。</li><li><b>饮食调理：</b>晚餐不宜过饱，可饮用百合莲子羹。</li></ul><p>养成良好的作息习惯是睡眠质量的保证。</p>",
+        "imageUrl": "/images/knowledge/shui-mian-tiao-li.png",
+        "readTime": 6,
+        "difficulty": "进阶",
+        "tags": [
+            "睡眠",
+            "失眠",
+            "调理"
+        ],
+        "viewCount": 0
+    },
+    {
+        "title": "中医眼部养生与视力保护",
+        "category": "养生保健",
+        "summary": "‘肝开窍于目’，保护视力不仅要局部护理，更要调理内脏。",
+        "content": "<h3>中医看视力问题</h3><p>长期用眼过度会耗伤肝血，导致眼睛干涩、视力下降。</p><h3>护眼方法</h3><ul><li><b>眼部穴位按摩：</b>按揉睛明、攒竹、太阳穴。</li><li><b>远眺：</b>缓解眼部肌肉疲劳。</li><li><b>饮食补肝：</b>多吃蓝莓、胡萝卜、猪肝等食物。</li></ul><p>保护眼睛，从现在做起。</p>",
+        "imageUrl": "/images/knowledge/yan-bu-yang-sheng.png",
+        "readTime": 5,
+        "difficulty": "入门",
+        "tags": [
+            "护眼",
+            "视力",
+            "肝脏"
+        ],
+        "viewCount": 0
     }
 ]
