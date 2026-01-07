@@ -22,7 +22,12 @@ const knowledgeSchema = new mongoose.Schema({
     category: {
         type: String,
         required: [true, '分类是必填项'],
-        enum: ['基础理论', '诊断方法', '体质养生', '经络穴位', '养生保健', '其他']
+        enum: ['基础理论', '诊断方法', '体质养生', '经络穴位', '养生保健', '时令药膳', '其他']
+    },
+    // 关联的节气（用于时令药膳类文章）
+    seasonalTerm: {
+        type: String,
+        trim: true
     },
     // 摘要
     summary: {

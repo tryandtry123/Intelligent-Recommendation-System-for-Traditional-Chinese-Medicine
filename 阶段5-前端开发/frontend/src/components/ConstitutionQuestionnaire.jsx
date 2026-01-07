@@ -173,7 +173,7 @@ const ConstitutionQuestionnaire = ({ onConstitutionDetected }) => {
                             判断依据
                         </h4>
                         <p className="text-sm text-yellow-900 leading-relaxed">
-                            根据您的25道问卷回答，系统通过加权评分算法分析，您在<strong>{result.primaryConstitution}</strong>相关症状上的得分最高，
+                            根据您的{questions.length}道问卷回答，系统通过加权评分算法分析，您在<strong>{result.primaryConstitution}</strong>相关症状上的得分最高，
                             表现出明显的该体质特征。置信度为<strong>{result.confidence}%</strong>，
                             {result.confidence >= 50 ? '判断结果较为可靠' : '建议结合专业医师诊断'}。
                         </p>

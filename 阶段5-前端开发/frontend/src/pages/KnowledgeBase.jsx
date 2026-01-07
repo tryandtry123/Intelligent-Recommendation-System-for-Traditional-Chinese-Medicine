@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import api from '../services/api';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -8,6 +9,9 @@ import {
 } from 'lucide-react';
 
 const KnowledgeBase = () => {
+    const [searchParams, setSearchParams] = useSearchParams();
+    const seasonalParam = searchParams.get('seasonal');
+
     const [articles, setArticles] = useState([]);
     const [popularArticles, setPopularArticles] = useState([]);
     const [categories, setCategories] = useState([]);
@@ -17,6 +21,7 @@ const KnowledgeBase = () => {
     const [searchQuery, setSearchQuery] = useState('');
     const [readingProgress, setReadingProgress] = useState(0);
     const [showLearningPath, setShowLearningPath] = useState(false);
+    const [seasonalFilter, setSeasonalFilter] = useState(seasonalParam || null);
 
     // 学习路线数据
     const learningPath = [
@@ -25,31 +30,35 @@ const KnowledgeBase = () => {
             title: '筑基入门',
             description: '了解中医的核心哲学思想，建立整体观念。',
             icon: '🏮',
-            topics: ['什么是阴阳五行', '针灸基础知识'],
+            topics: ['什么是阴阳五行', '针灸基础知识', '中医情志调理与心理健康'],
             color: 'from-blue-500 to-cyan-400'
         },
         {
-            stage: '第二阶段：诊断进阶',
+            stage: '第二阶段：诊断与经络',
             title: '察言观色',
-            description: '学习中医四诊方法，掌握初步的自我观察技能。',
+            description: '学习中医四诊方法与经络基础，掌握自我观察技能。',
             icon: '🔍',
-            topics: ['如何看舌苔', '脉诊入门'],
+            topics: ['如何看舌苔', '脉诊入门', '经络疏通的日常方法', '常用保健穴位'],
             color: 'from-emerald-500 to-teal-400'
         },
         {
-            stage: '第三阶段：体质调理',
+            stage: '第三阶段：体质与调理',
             title: '因人而异',
-            description: '识别个人体质，制定个性化的养生方案。',
+            description: '识别个人体质，针对性调理睡眠与慢性病。',
             icon: '🧘',
-            topics: ['九种体质简介', '中医与睡眠'],
+            topics: ['九种体质简介', '中医与深度睡眠', '冬病夏治原理'],
             color: 'from-amber-500 to-orange-400'
         },
         {
-            stage: '第四阶段：实践应用',
+            stage: '第四阶段：生活实践',
             title: '知行合一',
-            description: '将中医智慧融入日常生活，预防疾病，增强体质。',
+            description: '将食疗、功法、艾灸等中医智慧融入日常生活。',
             icon: '🌿',
-            topics: ['常用保健穴位', '四季养生要点', '中药用药安全'],
+            topics: [
+                '中医食疗养生基础', '八段锦：古老的健身气功',
+                '艾灸疗法的原理与应用', '中医茶疗：喝出健康来',
+                '中医眼部养生与视力保护', '中药用药安全', '四季养生要点'
+            ],
             color: 'from-rose-500 to-pink-400'
         }
     ];
@@ -61,6 +70,7 @@ const KnowledgeBase = () => {
         '体质养生': '🧘',
         '经络穴位': '📍',
         '养生保健': '🌿',
+        '时令药膳': '🍲',
         '其他': '📚'
     };
 
@@ -81,18 +91,41 @@ const KnowledgeBase = () => {
         fetchData();
     }, []);
 
+    // 处理URL参数变化
+    useEffect(() => {
+        if (seasonalParam) {
+            setSeasonalFilter(seasonalParam);
+            setSelectedCategory('时令药膳');
+        }
+    }, [seasonalParam]);
+
+    // 清除季节筛选
+    const clearSeasonalFilter = () => {
+        setSeasonalFilter(null);
+        setSelectedCategory('all');
+        setSearchParams({});
+    };
+
     // 获取文章列表
     useEffect(() => {
         const fetchArticles = async () => {
             setLoading(true);
             try {
-                const params = {};
+                const params = { limit: 50 };
                 if (selectedCategory !== 'all') params.category = selectedCategory;
                 if (searchQuery) params.search = searchQuery;
 
                 const res = await api.get('/knowledge', { params });
                 if (res.data.success) {
-                    setArticles(res.data.data);
+                    let filteredArticles = res.data.data;
+                    // 如果有节气筛选，进一步过滤
+                    if (seasonalFilter) {
+                        filteredArticles = filteredArticles.filter(article =>
+                            article.seasonalTerm === seasonalFilter ||
+                            article.title?.includes(seasonalFilter)
+                        );
+                    }
+                    setArticles(filteredArticles);
                 }
             } catch (error) {
                 console.error('获取文章失败:', error);
@@ -101,7 +134,7 @@ const KnowledgeBase = () => {
             }
         };
         fetchArticles();
-    }, [selectedCategory, searchQuery]);
+    }, [selectedCategory, searchQuery, seasonalFilter]);
 
     // 处理滚动进度
     const handleScroll = (e) => {
@@ -186,6 +219,29 @@ const KnowledgeBase = () => {
             <div className="container grid grid-cols-1 lg:grid-cols-4 gap-8">
                 {/* 左侧主要内容区 */}
                 <div className="lg:col-span-3 space-y-8">
+                    {/* 节气筛选提示 */}
+                    {seasonalFilter && (
+                        <motion.div
+                            initial={{ opacity: 0, y: -10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            className="mb-4 p-4 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between"
+                        >
+                            <div className="flex items-center gap-3">
+                                <span className="text-2xl">🍃</span>
+                                <div>
+                                    <span className="text-emerald-800 font-medium">正在查看：</span>
+                                    <span className="text-emerald-600 font-bold ml-1">{seasonalFilter}节气药膳</span>
+                                </div>
+                            </div>
+                            <button
+                                onClick={clearSeasonalFilter}
+                                className="px-3 py-1 text-emerald-600 hover:text-emerald-800 hover:bg-emerald-100 rounded-lg text-sm transition-colors"
+                            >
+                                × 清除筛选
+                            </button>
+                        </motion.div>
+                    )}
+
                     {/* 搜索和过滤 */}
                     <div className="glass-card p-6 space-y-6">
                         <div className="relative">

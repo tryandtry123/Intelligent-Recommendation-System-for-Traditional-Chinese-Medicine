@@ -1,96 +1,310 @@
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Calendar, Utensils, Heart, Wind, ChevronLeft, ChevronRight, Sparkles, BookOpen } from 'lucide-react';
+import api from '../services/api';
+import SeasonalAnimation from '../components/SeasonalAnimation';
+import RecipeModal from '../components/RecipeModal';
 
 const SeasonalHealth = () => {
-    const [seasonalData, setSeasonalData] = useState(null);
+    const [currentTerm, setCurrentTerm] = useState(null);
+    const [allTerms, setAllTerms] = useState([]);
+    const [selectedTerm, setSelectedTerm] = useState(null);
+    const [recipes, setRecipes] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [selectedRecipe, setSelectedRecipe] = useState(null);
 
     useEffect(() => {
-        const fetchSeasonalData = async () => {
+        const fetchData = async () => {
             try {
-                const response = await fetch(`${import.meta.env.VITE_API_URL}/seasonal/current`);
-                if (!response.ok) {
-                    throw new Error('Failed to fetch seasonal data');
+                setLoading(true);
+                // 获取当前节气
+                const currentRes = await api.get('/seasonal/current');
+                if (currentRes.data) {
+                    setCurrentTerm(currentRes.data.solarTerm);
+                    setSelectedTerm(currentRes.data.solarTerm);
                 }
-                const data = await response.json();
-                setSeasonalData(data);
+
+                // 获取所有节气
+                const allRes = await api.get('/seasonal/all');
+                if (allRes.data) {
+                    setAllTerms(allRes.data);
+                }
+
+                // 获取药膳（用于后续匹配）
+                const recipesRes = await api.get('/recipes');
+                if (recipesRes.data.success) {
+                    setRecipes(recipesRes.data.data);
+                }
             } catch (err) {
-                console.error(err);
-                setError('无法获取节气信息');
+                console.error('获取节气数据失败:', err);
+                setError('无法获取节气信息，请稍后再试');
             } finally {
                 setLoading(false);
             }
         };
 
-        fetchSeasonalData();
+        fetchData();
     }, []);
+
+    // 根据选中的节气筛选推荐药膳
+    const recommendedRecipes = recipes.filter(recipe => {
+        if (!selectedTerm) return false;
+        return selectedTerm.foods.some(food =>
+            recipe.name.includes(food) ||
+            recipe.ingredients.some(ing => ing.name.includes(food))
+        );
+    }).slice(0, 3);
 
     if (loading) {
         return (
             <div className="flex justify-center items-center min-h-screen bg-stone-50">
-                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-stone-600"></div>
+                <div className="relative">
+                    <div className="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-emerald-600"></div>
+                    <Sparkles className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-emerald-500 w-6 h-6" />
+                </div>
             </div>
         );
     }
 
     if (error) {
         return (
-            <div className="flex justify-center items-center min-h-screen bg-stone-50 text-red-600">
-                {error}
+            <div className="flex flex-col justify-center items-center min-h-screen bg-stone-50 text-red-600 p-4 text-center">
+                <div className="text-6xl mb-4">⚠️</div>
+                <h2 className="text-2xl font-bold mb-2">{error}</h2>
+                <button
+                    onClick={() => window.location.reload()}
+                    className="mt-4 px-6 py-2 bg-emerald-600 text-white rounded-full hover:bg-emerald-700 transition-colors"
+                >
+                    重试
+                </button>
             </div>
         );
     }
 
-    const { date, solarTerm } = seasonalData;
-
     return (
-        <div className="min-h-screen bg-stone-50 py-12 px-4 sm:px-6 lg:px-8 font-serif">
-            <div className="max-w-3xl mx-auto">
+        <div className="min-h-screen bg-[#fcfaf2] pb-20 font-serif">
+            {/* Hero Section */}
+            <section className="relative h-[60vh] flex items-center justify-center overflow-hidden">
+                <div className="absolute inset-0 z-0">
+                    <SeasonalAnimation solarTermName={selectedTerm?.name || '立春'} particleCount={40} />
+                    <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-[#fcfaf2]"></div>
+                </div>
+
+                <div className="container relative z-10 text-center">
+                    <motion.div
+                        initial={{ opacity: 0, y: 30 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        key={selectedTerm?.name}
+                        transition={{ duration: 0.8 }}
+                    >
+                        <span className="inline-block px-4 py-1 bg-white/20 backdrop-blur-md rounded-full text-white text-sm mb-4 border border-white/30">
+                            {selectedTerm?.name === currentTerm?.name ? '✨ 今日节气' : '🔍 节气预览'}
+                        </span>
+                        <h1 className="text-8xl md:text-9xl font-bold text-white drop-shadow-2xl mb-4 tracking-widest">
+                            {selectedTerm?.name}
+                        </h1>
+                        <p className="text-xl md:text-2xl text-white/90 max-w-2xl mx-auto drop-shadow-lg italic">
+                            "{selectedTerm?.advice.split('。')[0]}。"
+                        </p>
+                    </motion.div>
+                </div>
+
+                {/* Decorative Elements */}
+                <div className="absolute bottom-0 left-0 w-full h-32 bg-gradient-to-t from-[#fcfaf2] to-transparent"></div>
+            </section>
+
+            {/* Solar Terms Selector */}
+            <section className="container -mt-16 relative z-20 mb-16">
+                <div className="bg-white/80 backdrop-blur-xl rounded-3xl shadow-2xl p-6 border border-white/50 overflow-hidden">
+                    <div className="flex items-center justify-between mb-6 px-4">
+                        <h2 className="text-2xl font-bold text-stone-800 flex items-center">
+                            <Calendar className="w-6 h-6 mr-2 text-emerald-600" />
+                            二十四节气
+                        </h2>
+                        <div className="text-sm text-stone-500">点击探索不同时节的养生智慧</div>
+                    </div>
+
+                    <div className="flex overflow-x-auto pb-4 gap-4 scrollbar-hide px-2">
+                        {allTerms.map((term) => (
+                            <motion.button
+                                key={term.name}
+                                whileHover={{ y: -5 }}
+                                whileTap={{ scale: 0.95 }}
+                                onClick={() => setSelectedTerm(term)}
+                                className={`flex-shrink-0 w-20 h-28 rounded-2xl flex flex-col items-center justify-center transition-all border ${selectedTerm?.name === term.name
+                                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-lg shadow-emerald-200'
+                                    : 'bg-stone-50 text-stone-600 border-stone-200 hover:border-emerald-300 hover:bg-emerald-50'
+                                    }`}
+                            >
+                                <span className="text-2xl font-bold mb-2">{term.name[0]}</span>
+                                <span className="text-2xl font-bold">{term.name[1]}</span>
+                                <span className="text-[10px] mt-1 opacity-60">{term.date_approx}</span>
+                            </motion.button>
+                        ))}
+                    </div>
+                </div>
+            </section>
+
+            {/* Detailed Advice */}
+            <section className="container grid md:grid-cols-3 gap-8 mb-16">
                 <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5 }}
-                    className="bg-white rounded-2xl shadow-xl overflow-hidden border border-stone-200"
+                    initial={{ opacity: 0, x: -20 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true }}
+                    className="bg-white p-8 rounded-3xl shadow-xl border border-stone-100 relative overflow-hidden group"
                 >
-                    <div className="bg-stone-800 text-white p-8 text-center relative overflow-hidden">
-                        <div className="absolute top-0 left-0 w-full h-full opacity-10 bg-[url('https://www.toptal.com/designers/subtlepatterns/uploads/chinese_style.png')]"></div>
-                        <h1 className="text-4xl font-bold mb-2 relative z-10">{solarTerm.name}</h1>
-                        <p className="text-stone-300 relative z-10">{date}</p>
-                        <div className="mt-4 text-6xl opacity-20 absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 pointer-events-none">
-                            {solarTerm.name}
+                    <div className="absolute top-0 right-0 w-24 h-24 bg-emerald-50 rounded-bl-full -mr-8 -mt-8 transition-transform group-hover:scale-110"></div>
+                    <Utensils className="w-10 h-10 text-emerald-600 mb-6 relative z-10" />
+                    <h3 className="text-2xl font-bold text-stone-800 mb-4 relative z-10">饮食养生</h3>
+                    <div className="space-y-4 relative z-10">
+                        <p className="text-stone-600 leading-relaxed">
+                            {selectedTerm?.advice.includes('饮食')
+                                ? selectedTerm.advice.split('饮食')[1].split('。')[0]
+                                : '建议饮食清淡，顺应时令，多食新鲜蔬果。'}
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                            {selectedTerm?.foods.map(food => (
+                                <span key={food} className="px-3 py-1 bg-emerald-50 text-emerald-700 rounded-full text-sm border border-emerald-100">
+                                    {food}
+                                </span>
+                            ))}
                         </div>
                     </div>
+                </motion.div>
 
-                    <div className="p-8 space-y-8">
-                        <section>
-                            <h2 className="text-2xl font-bold text-stone-800 mb-4 flex items-center">
-                                <span className="text-3xl mr-2">📅</span> 节气养生建议
-                            </h2>
-                            <p className="text-lg text-stone-600 leading-relaxed bg-stone-50 p-6 rounded-lg border-l-4 border-stone-400">
-                                {solarTerm.advice}
-                            </p>
-                        </section>
-
-                        <section>
-                            <h2 className="text-2xl font-bold text-stone-800 mb-4 flex items-center">
-                                <span className="text-3xl mr-2">🍲</span> 宜吃食物
-                            </h2>
-                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                                {solarTerm.foods.map((food, index) => (
-                                    <motion.div
-                                        key={index}
-                                        whileHover={{ scale: 1.05 }}
-                                        className="bg-green-50 p-4 rounded-xl text-center border border-green-100 shadow-sm"
-                                    >
-                                        <span className="text-lg font-medium text-green-800">{food}</span>
-                                    </motion.div>
-                                ))}
-                            </div>
-                        </section>
+                <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: 0.1 }}
+                    className="bg-white p-8 rounded-3xl shadow-xl border border-stone-100 relative overflow-hidden group"
+                >
+                    <div className="absolute top-0 right-0 w-24 h-24 bg-amber-50 rounded-bl-full -mr-8 -mt-8 transition-transform group-hover:scale-110"></div>
+                    <Wind className="w-10 h-10 text-amber-600 mb-6 relative z-10" />
+                    <h3 className="text-2xl font-bold text-stone-800 mb-4 relative z-10">起居调理</h3>
+                    <div className="space-y-4 relative z-10">
+                        <p className="text-stone-600 leading-relaxed">
+                            {selectedTerm?.advice.includes('起居')
+                                ? selectedTerm.advice.split('起居')[1].split('。')[0]
+                                : '顺应天时，早睡晚起，注意保暖与通风。'}
+                        </p>
+                        <p className="text-stone-500 text-sm italic">
+                            "春生、夏长、秋收、冬藏，此天道之大经也。"
+                        </p>
                     </div>
                 </motion.div>
-            </div>
+
+                <motion.div
+                    initial={{ opacity: 0, x: 20 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: 0.2 }}
+                    className="bg-white p-8 rounded-3xl shadow-xl border border-stone-100 relative overflow-hidden group"
+                >
+                    <div className="absolute top-0 right-0 w-24 h-24 bg-rose-50 rounded-bl-full -mr-8 -mt-8 transition-transform group-hover:scale-110"></div>
+                    <Heart className="w-10 h-10 text-rose-600 mb-6 relative z-10" />
+                    <h3 className="text-2xl font-bold text-stone-800 mb-4 relative z-10">情志调养</h3>
+                    <div className="space-y-4 relative z-10">
+                        <p className="text-stone-600 leading-relaxed">
+                            保持心情舒畅，避免大喜大悲。静心养气，调和阴阳。
+                        </p>
+                        <div className="p-4 bg-stone-50 rounded-2xl border border-stone-100 text-stone-500 text-sm">
+                            💡 建议：每日冥想10分钟，或进行深呼吸练习。
+                        </div>
+                    </div>
+                </motion.div>
+            </section>
+
+            {/* Recommended Recipes */}
+            <section className="container mb-16">
+                <div className="flex items-center justify-between mb-8">
+                    <h2 className="text-3xl font-bold text-stone-800 flex items-center">
+                        <Utensils className="w-8 h-8 mr-3 text-emerald-600" />
+                        时令推荐药膳
+                    </h2>
+                    <Link
+                        to={`/knowledge?seasonal=${encodeURIComponent(selectedTerm?.name || '')}`}
+                        className="text-emerald-600 hover:text-emerald-700 font-medium flex items-center transition-colors"
+                    >
+                        查看更多 <ChevronRight className="w-4 h-4 ml-1" />
+                    </Link>
+                </div>
+
+                {recommendedRecipes.length > 0 ? (
+                    <div className="grid md:grid-cols-3 gap-8">
+                        {recommendedRecipes.map((recipe, index) => (
+                            <motion.div
+                                key={recipe.name}
+                                initial={{ opacity: 0, y: 20 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true }}
+                                transition={{ delay: index * 0.1 }}
+                                onClick={() => setSelectedRecipe(recipe)}
+                                className="bg-white rounded-3xl shadow-lg overflow-hidden border border-stone-100 group cursor-pointer hover:shadow-2xl transition-all"
+                            >
+                                <div className="h-48 bg-stone-200 relative overflow-hidden">
+                                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent z-10"></div>
+                                    <div className="absolute bottom-4 left-4 z-20">
+                                        <span className="px-2 py-1 bg-emerald-600 text-white text-[10px] rounded-md mb-2 inline-block">
+                                            {recipe.category}
+                                        </span>
+                                        <h4 className="text-xl font-bold text-white">{recipe.name}</h4>
+                                    </div>
+                                    {/* Placeholder for recipe image */}
+                                    <div className="absolute inset-0 flex items-center justify-center text-stone-400 text-4xl">
+                                        🍲
+                                    </div>
+                                </div>
+                                <div className="p-6">
+                                    <p className="text-sm text-stone-600 line-clamp-2 mb-4">
+                                        {recipe.functions}
+                                    </p>
+                                    <div className="flex items-center justify-between text-xs text-stone-400">
+                                        <span>⏱️ {recipe.cookingTime}</span>
+                                        <span>🔥 {recipe.difficulty}</span>
+                                    </div>
+                                </div>
+                            </motion.div>
+                        ))}
+                    </div>
+                ) : (
+                    <div className="bg-stone-100/50 rounded-3xl p-12 text-center border-2 border-dashed border-stone-200">
+                        <BookOpen className="w-12 h-12 text-stone-300 mx-auto mb-4" />
+                        <p className="text-stone-500">暂无该节气的专属推荐，建议参考通用养生药膳。</p>
+                    </div>
+                )}
+            </section>
+
+            {/* Knowledge Integration */}
+            <section className="container">
+                <div className="bg-stone-800 rounded-[3rem] p-12 text-white relative overflow-hidden">
+                    <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/10 rounded-full -mr-32 -mt-32 blur-3xl"></div>
+                    <div className="absolute bottom-0 left-0 w-64 h-64 bg-emerald-500/10 rounded-full -ml-32 -mb-32 blur-3xl"></div>
+
+                    <div className="max-w-2xl relative z-10">
+                        <h2 className="text-4xl font-bold mb-6">深入了解中医养生</h2>
+                        <p className="text-stone-300 text-lg mb-8 leading-relaxed">
+                            中医养生讲究“天人合一”，通过顺应自然界的阴阳消长，调理人体的气血运行。
+                            想要了解更多关于四季养生的理论基础？
+                        </p>
+                        <Link to="/knowledge" className="px-8 py-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full font-bold transition-all transform hover:scale-105 shadow-xl shadow-emerald-900/20 inline-block">
+                            前往知识库探索 📚
+                        </Link>
+                    </div>
+                </div>
+            </section>
+
+            {/* Recipe Detail Modal */}
+            <AnimatePresence>
+                {selectedRecipe && (
+                    <RecipeModal
+                        recipe={selectedRecipe}
+                        onClose={() => setSelectedRecipe(null)}
+                    />
+                )}
+            </AnimatePresence>
         </div>
     );
 };
