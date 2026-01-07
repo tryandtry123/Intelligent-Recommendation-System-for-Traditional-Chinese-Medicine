@@ -83,6 +83,8 @@ const SeasonalAnimation = ({ solarTermName, particleCount = 20 }) => {
                     }}
                     style={{
                         fontSize: `${particle.size}rem`,
+                        color: animationConfig.color,
+                        textShadow: `0 0 10px ${animationConfig.color}80`,
                         position: 'absolute',
                         pointerEvents: 'none',
                         zIndex: 0,

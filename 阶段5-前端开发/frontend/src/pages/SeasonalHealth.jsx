@@ -88,7 +88,11 @@ const SeasonalHealth = () => {
             {/* Hero Section */}
             <section className="relative h-[60vh] flex items-center justify-center overflow-hidden">
                 <div className="absolute inset-0 z-0">
-                    <SeasonalAnimation solarTermName={selectedTerm?.name || '立春'} particleCount={40} />
+                    <SeasonalAnimation
+                        key={selectedTerm?.name}
+                        solarTermName={selectedTerm?.name || '立春'}
+                        particleCount={40}
+                    />
                     <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-[#fcfaf2]"></div>
                 </div>
 
