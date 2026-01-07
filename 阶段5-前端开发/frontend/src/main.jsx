@@ -14,6 +14,8 @@ import History from './pages/History';
 import Profile from './pages/Profile';
 import AdminPrescriptions from './pages/AdminPrescriptions';
 import AlgorithmDemo from './pages/AlgorithmDemo';
+import SeasonalHealth from './pages/SeasonalHealth';
+import KnowledgeBase from './pages/KnowledgeBase';
 
 import './index.css';
 
@@ -34,7 +36,8 @@ const App = () => {
                         <Route path="/history" element={<History />} />
                         <Route path="/profile" element={<Profile />} />
                         <Route path="/admin/prescriptions" element={<AdminPrescriptions />} />
-
+                        <Route path="/seasonal" element={<SeasonalHealth />} />
+                        <Route path="/knowledge" element={<KnowledgeBase />} />
                     </Routes>
                 </Layout>
             </BrowserRouter>

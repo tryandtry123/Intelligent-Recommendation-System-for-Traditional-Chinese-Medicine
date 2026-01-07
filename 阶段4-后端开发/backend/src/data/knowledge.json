@@ -1,0 +1,100 @@
+[
+    {
+        "title": "什么是阴阳五行",
+        "pinyin": "shenmeshiyinyang wuxing",
+        "category": "基础理论",
+        "summary": "阴阳五行是中医学的基础理论，阴阳代表对立统一的两个方面，五行(金木水火土)则用于解释人体脏腑之间的相互关系。",
+        "content": "<h2>阴阳学说</h2><p>阴阳是中国古代哲学的核心概念，代表事物对立统一的两个方面。</p><h3>阴阳的特性</h3><ul><li><strong>阳</strong>：代表温热、明亮、上升、兴奋、动态</li><li><strong>阴</strong>：代表寒凉、黑暗、下降、抑制、静态</li></ul><h2>五行学说</h2><p>五行指金、木、水、火、土五种基本物质的运动变化。</p><h3>五行与脏腑对应</h3><ul><li>木-肝胆：生发、条达</li><li>火-心小肠：炎上、温热</li><li>土-脾胃：运化、承载</li><li>金-肺大肠：收敛、肃降</li><li>水-肾膀胱：滋润、向下</li></ul><h3>相生相克</h3><p>相生：木生火，火生土，土生金，金生水，水生木</p><p>相克：木克土，土克水，水克火，火克金，金克木</p>",
+        "imageUrl": "/images/knowledge/yinyang-wuxing.jpg",
+        "tags": [
+            "阴阳",
+            "五行",
+            "基础理论",
+            "脏腑"
+        ],
+        "difficulty": "入门",
+        "readTime": 8,
+        "sortOrder": 100
+    },
+    {
+        "title": "如何看舌苔",
+        "pinyin": "ruhekan shetai",
+        "category": "诊断方法",
+        "summary": "舌诊是中医四诊之一，通过观察舌体的颜色、形态和舌苔的厚薄、颜色来判断身体的健康状况。",
+        "content": "<h2>舌诊概述</h2><p>舌诊是中医望诊的重要组成部分。</p><h2>正常舌象</h2><ul><li><strong>舌色</strong>：淡红润泽</li><li><strong>舌形</strong>：大小适中</li><li><strong>舌苔</strong>：薄白均匀</li></ul><h2>常见异常舌象</h2><h3>舌色异常</h3><ul><li>淡白舌：气血不足</li><li>红舌：热证</li><li>紫舌：血瘀</li></ul><h3>舌苔异常</h3><ul><li>白厚苔：寒湿</li><li>黄苔：热证</li><li>黄腻苔：湿热</li></ul>",
+        "imageUrl": "/images/knowledge/shetai.jpg",
+        "tags": [
+            "舌诊",
+            "望诊",
+            "诊断"
+        ],
+        "difficulty": "入门",
+        "readTime": 10,
+        "sortOrder": 90
+    },
+    {
+        "title": "脉诊入门",
+        "pinyin": "maizhen rumen",
+        "category": "诊断方法",
+        "summary": "脉诊是通过触摸脉搏来诊断疾病的方法，是中医四诊中切诊的主要内容。",
+        "content": "<h2>脉诊概述</h2><p>通过触摸腕部桡动脉的搏动，了解人体的健康状况。</p><h2>切脉部位</h2><ul><li><strong>寸</strong>：靠近手掌，候上焦</li><li><strong>关</strong>：中间部位，候中焦</li><li><strong>尺</strong>：靠近手肘，候下焦</li></ul><h2>常见脉象</h2><ul><li>浮脉：主表证</li><li>沉脉：主里证</li><li>数脉：主热证</li><li>迟脉：主寒证</li></ul>",
+        "imageUrl": "/images/knowledge/maizhen.jpg",
+        "tags": [
+            "脉诊",
+            "切诊",
+            "诊断"
+        ],
+        "difficulty": "进阶",
+        "readTime": 12,
+        "sortOrder": 85
+    },
+    {
+        "title": "九种体质简介",
+        "pinyin": "jiuzhong tizhi jianjie",
+        "category": "体质养生",
+        "summary": "根据王琦院士的研究，中国人的体质可分为九种类型，不同体质需要不同的养生方法。",
+        "content": "<h2>九种体质类型</h2><ul><li><strong>平和质</strong>：面色红润，精力充沛</li><li><strong>气虚质</strong>：容易疲劳，气短懒言</li><li><strong>阳虚质</strong>：畏寒怕冷，手脚冰凉</li><li><strong>阴虚质</strong>：手足心热，口燥咽干</li><li><strong>痰湿质</strong>：体形肥胖，腹部松软</li><li><strong>湿热质</strong>：面垢油光，口苦口干</li><li><strong>血瘀质</strong>：面色晦暗，易有瘀斑</li><li><strong>气郁质</strong>：情绪低落，多愁善感</li><li><strong>特禀质</strong>：过敏体质</li></ul>",
+        "imageUrl": "/images/knowledge/jiuzhong-tizhi.jpg",
+        "tags": [
+            "体质",
+            "九种体质",
+            "养生"
+        ],
+        "difficulty": "入门",
+        "readTime": 15,
+        "sortOrder": 95
+    },
+    {
+        "title": "常用保健穴位",
+        "pinyin": "changyong baojian xuewei",
+        "category": "经络穴位",
+        "summary": "介绍日常保健中最常用的穴位，如足三里、合谷、涌泉等。",
+        "content": "<h2>常用穴位</h2><h3>足三里</h3><p>位置：小腿外侧，膝盖下四横指处<br>功效：健脾和胃，扶正培元</p><h3>合谷穴</h3><p>位置：手背第一二掌骨之间<br>功效：疏风散表，镇静止痛</p><h3>涌泉穴</h3><p>位置：足底前部凹陷处<br>功效：滋阴益肾，引火下行</p><h3>内关穴</h3><p>位置：前臂内侧，腕横纹上三横指<br>功效：宁心安神，理气止痛</p>",
+        "imageUrl": "/images/knowledge/xuewei.jpg",
+        "tags": [
+            "穴位",
+            "经络",
+            "按摩",
+            "保健"
+        ],
+        "difficulty": "入门",
+        "readTime": 10,
+        "sortOrder": 80
+    },
+    {
+        "title": "四季养生要点",
+        "pinyin": "siji yangsheng yaodian",
+        "category": "养生保健",
+        "summary": "中医强调顺应四时养生，春养肝、夏养心、秋养肺、冬养肾。",
+        "content": "<h2>四季养生</h2><h3>春季养肝</h3><p>饮食清淡，多食蔬菜，保持心情舒畅</p><h3>夏季养心</h3><p>午睡养心，多食苦味清心，戒躁戒怒</p><h3>秋季养肺</h3><p>早睡早起，饮食滋润，避免悲伤</p><h3>冬季养肾</h3><p>早睡晚起，避寒保暖，适当进补</p>",
+        "imageUrl": "/images/knowledge/siji-yangsheng.jpg",
+        "tags": [
+            "四季养生",
+            "养生",
+            "春夏秋冬"
+        ],
+        "difficulty": "入门",
+        "readTime": 12,
+        "sortOrder": 75
+    }
+]

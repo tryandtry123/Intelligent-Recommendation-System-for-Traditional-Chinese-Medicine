@@ -1178,5 +1178,356 @@
         "cookingTime": "180分钟",
         "difficulty": "中等",
         "imageUrl": "/images/recipes/renshenwujitang.jpg"
+    },
+    {
+        "name": "八珍汤",
+        "pinyin": "bazhentang",
+        "category": "汤品",
+        "targetConstitution": [
+            "气虚质",
+            "血虚质"
+        ],
+        "ingredients": [
+            {
+                "name": "党参",
+                "amount": "15g",
+                "type": "herb"
+            },
+            {
+                "name": "白术",
+                "amount": "10g",
+                "type": "herb"
+            },
+            {
+                "name": "茯苓",
+                "amount": "10g",
+                "type": "herb"
+            },
+            {
+                "name": "当归",
+                "amount": "10g",
+                "type": "herb"
+            },
+            {
+                "name": "乌鸡",
+                "amount": "半只",
+                "type": "food"
+            }
+        ],
+        "steps": [
+            "乌鸡洗净切块焯水",
+            "所有药材洗净用纱布包好",
+            "砂锅中放入乌鸡、药包",
+            "转小火炖2小时",
+            "取出药包调味即可"
+        ],
+        "functions": "补益气血，调和营卫",
+        "tips": "感冒发热者忌用",
+        "cookingTime": "150分钟",
+        "difficulty": "中等",
+        "imageUrl": "/images/recipes/bazhentang.jpg"
+    },
+    {
+        "name": "核桃芝麻糊",
+        "pinyin": "hetaozhimahu",
+        "category": "甜品",
+        "targetConstitution": [
+            "阴虚质",
+            "血虚质"
+        ],
+        "ingredients": [
+            {
+                "name": "核桃仁",
+                "amount": "50g",
+                "type": "food"
+            },
+            {
+                "name": "黑芝麻",
+                "amount": "50g",
+                "type": "food"
+            },
+            {
+                "name": "糯米粉",
+                "amount": "30g",
+                "type": "food"
+            }
+        ],
+        "steps": [
+            "核桃仁、黑芝麻分别小火炒香",
+            "放入料理机打成细粉",
+            "锅中加水煮沸调味"
+        ],
+        "functions": "补肾益脑，乌发润肤",
+        "tips": "每日早餐食用效果佳",
+        "cookingTime": "30分钟",
+        "difficulty": "简单",
+        "imageUrl": "/images/recipes/hetaozhimahu.jpg"
+    },
+    {
+        "name": "四神汤",
+        "pinyin": "sishentang",
+        "category": "汤品",
+        "targetConstitution": [
+            "痰湿质",
+            "气虚质"
+        ],
+        "ingredients": [
+            {
+                "name": "茯苓",
+                "amount": "20g",
+                "type": "herb"
+            },
+            {
+                "name": "山药",
+                "amount": "20g",
+                "type": "herb"
+            },
+            {
+                "name": "莲子",
+                "amount": "20g",
+                "type": "food"
+            },
+            {
+                "name": "芡实",
+                "amount": "20g",
+                "type": "herb"
+            },
+            {
+                "name": "猪肚",
+                "amount": "1个",
+                "type": "food"
+            }
+        ],
+        "steps": [
+            "猪肚用盐和面粉搓洗干净",
+            "冷水下锅焯水后切条",
+            "砂锅放入材料炖2小时"
+        ],
+        "functions": "健脾养胃，祛湿止泻",
+        "tips": "适合脾胃虚弱者",
+        "cookingTime": "150分钟",
+        "difficulty": "中等",
+        "imageUrl": "/images/recipes/sishentang.jpg"
+    },
+    {
+        "name": "红豆薏米粥",
+        "pinyin": "hongdouyimizhou",
+        "category": "粥品",
+        "targetConstitution": [
+            "痰湿质",
+            "湿热质"
+        ],
+        "ingredients": [
+            {
+                "name": "红豆",
+                "amount": "50g",
+                "type": "food"
+            },
+            {
+                "name": "薏米",
+                "amount": "50g",
+                "type": "herb"
+            }
+        ],
+        "steps": [
+            "红豆、薏米分别洗净浸泡",
+            "锅中加足量水煮沸",
+            "转小火熬煮1.5小时"
+        ],
+        "functions": "健脾祛湿，利水消肿",
+        "tips": "夏季祛湿佳品",
+        "cookingTime": "100分钟",
+        "difficulty": "简单",
+        "imageUrl": "/images/recipes/hongdouyimizhou.jpg"
+    },
+    {
+        "name": "桂圆红枣茶",
+        "pinyin": "guiyuanhongzaocha",
+        "category": "茶饮",
+        "targetConstitution": [
+            "血虚质",
+            "气虚质"
+        ],
+        "ingredients": [
+            {
+                "name": "桂圆肉",
+                "amount": "15g",
+                "type": "herb"
+            },
+            {
+                "name": "红枣",
+                "amount": "6颗",
+                "type": "food"
+            }
+        ],
+        "steps": [
+            "红枣洗净去核",
+            "锅中加水煮20分钟"
+        ],
+        "functions": "补血养心，安神益智",
+        "tips": "适合失眠心悸者",
+        "cookingTime": "25分钟",
+        "difficulty": "简单",
+        "imageUrl": "/images/recipes/guiyuanhongzaocha.jpg"
+    },
+    {
+        "name": "天麻炖鱼头",
+        "pinyin": "tianmadunyutou",
+        "category": "汤品",
+        "targetConstitution": [
+            "阴虚质",
+            "血虚质"
+        ],
+        "ingredients": [
+            {
+                "name": "天麻",
+                "amount": "15g",
+                "type": "herb"
+            },
+            {
+                "name": "鱼头",
+                "amount": "1个",
+                "type": "food"
+            },
+            {
+                "name": "枸杞",
+                "amount": "15g",
+                "type": "herb"
+            }
+        ],
+        "steps": [
+            "鱼头洗净煎至两面金黄",
+            "加水和天麻炖40分钟"
+        ],
+        "functions": "平肝熄风，健脑益智",
+        "tips": "适合头痛眩晕者",
+        "cookingTime": "60分钟",
+        "difficulty": "中等",
+        "imageUrl": "/images/recipes/tianmadunyutou.jpg"
+    },
+    {
+        "name": "莲藕排骨汤",
+        "pinyin": "lianooupaigutang",
+        "category": "汤品",
+        "targetConstitution": [
+            "血瘀质",
+            "阴虚质"
+        ],
+        "ingredients": [
+            {
+                "name": "莲藕",
+                "amount": "500g",
+                "type": "food"
+            },
+            {
+                "name": "排骨",
+                "amount": "500g",
+                "type": "food"
+            }
+        ],
+        "steps": [
+            "排骨焯水，莲藕切块",
+            "砂锅炖1.5小时调味"
+        ],
+        "functions": "清热凉血，健脾开胃",
+        "tips": "秋冬进补佳品",
+        "cookingTime": "120分钟",
+        "difficulty": "简单",
+        "imageUrl": "/images/recipes/lianooupaigutang.jpg"
+    },
+    {
+        "name": "西洋参麦冬茶",
+        "pinyin": "xiyangshenmaidongcha",
+        "category": "茶饮",
+        "targetConstitution": [
+            "阴虚质",
+            "气虚质"
+        ],
+        "ingredients": [
+            {
+                "name": "西洋参",
+                "amount": "5g",
+                "type": "herb"
+            },
+            {
+                "name": "麦冬",
+                "amount": "10g",
+                "type": "herb"
+            }
+        ],
+        "steps": [
+            "西洋参切薄片",
+            "沸水冲泡15分钟"
+        ],
+        "functions": "益气养阴，润肺止渴",
+        "tips": "适合熬夜口干者",
+        "cookingTime": "20分钟",
+        "difficulty": "简单",
+        "imageUrl": "/images/recipes/xiyangshenmaidongcha.jpg"
+    },
+    {
+        "name": "五指毛桃炖猪骨",
+        "pinyin": "wuzhimaotaodunzhuugu",
+        "category": "汤品",
+        "targetConstitution": [
+            "气虚质",
+            "痰湿质"
+        ],
+        "ingredients": [
+            {
+                "name": "五指毛桃",
+                "amount": "50g",
+                "type": "herb"
+            },
+            {
+                "name": "猪骨",
+                "amount": "500g",
+                "type": "food"
+            }
+        ],
+        "steps": [
+            "猪骨焯水",
+            "砂锅炖2小时"
+        ],
+        "functions": "健脾补肺，舒筋活络",
+        "tips": "广东民间常用汤品",
+        "cookingTime": "150分钟",
+        "difficulty": "简单",
+        "imageUrl": "/images/recipes/wuzhimaotaotang.jpg"
+    },
+    {
+        "name": "艾叶生姜蛋",
+        "pinyin": "aiyeshengjiangdan",
+        "category": "菜肴",
+        "targetConstitution": [
+            "阳虚质",
+            "血瘀质"
+        ],
+        "ingredients": [
+            {
+                "name": "艾叶",
+                "amount": "15g",
+                "type": "herb"
+            },
+            {
+                "name": "生姜",
+                "amount": "30g",
+                "type": "food"
+            },
+            {
+                "name": "鸡蛋",
+                "amount": "2个",
+                "type": "food"
+            }
+        ],
+        "steps": [
+            "艾叶生姜煮15分钟",
+            "打入鸡蛋煮熟"
+        ],
+        "functions": "温经散寒，暖宫止痛",
+        "tips": "特别适合经期女性",
+        "cookingTime": "25分钟",
+        "difficulty": "简单",
+        "imageUrl": "/images/recipes/aiyeshengjiangdan.jpg"
     }
 ]

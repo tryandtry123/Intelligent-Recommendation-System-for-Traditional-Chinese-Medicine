@@ -3,10 +3,12 @@ const mongoose = require('mongoose');
 const Herb = require('./models/Herb');
 const Prescription = require('./models/Prescription');
 const Question = require('./models/Question');
+const Knowledge = require('./models/Knowledge');
 
 const herbsData = require('./data/herbs.json');
 const prescriptionsData = require('./data/prescriptions.json');
 const questionsData = require('./data/questions.json');
+const knowledgeData = require('./data/knowledge.json');
 
 const connectDB = async () => {
     try {
@@ -27,6 +29,7 @@ const importData = async () => {
         await Herb.deleteMany();
         await Prescription.deleteMany();
         await Question.deleteMany();
+        await Knowledge.deleteMany();
         console.log('Existing data cleared');
 
         // Import herbs
@@ -69,10 +72,16 @@ const importData = async () => {
         const importedQuestions = await Question.insertMany(questionsData);
         console.log(`✓ ${importedQuestions.length} questions imported successfully`);
 
+        // Import knowledge articles
+        console.log('Importing knowledge articles...');
+        const importedKnowledge = await Knowledge.insertMany(knowledgeData);
+        console.log(`✓ ${importedKnowledge.length} knowledge articles imported successfully`);
+
         console.log('\n✅ Data import completed successfully!');
         console.log(`Total herbs: ${importedHerbs.length}`);
         console.log(`Total prescriptions: ${importedPrescriptions.length}`);
         console.log(`Total questions: ${importedQuestions.length}`);
+        console.log(`Total knowledge articles: ${importedKnowledge.length}`);
 
         process.exit(0);
     } catch (error) {
