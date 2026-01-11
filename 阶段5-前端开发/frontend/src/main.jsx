@@ -16,6 +16,8 @@ import AdminPrescriptions from './pages/AdminPrescriptions';
 import AlgorithmDemo from './pages/AlgorithmDemo';
 import SeasonalHealth from './pages/SeasonalHealth';
 import KnowledgeBase from './pages/KnowledgeBase';
+import Community from './pages/Community';
+import PostDetail from './pages/PostDetail';
 
 import './index.css';
 
@@ -38,6 +40,8 @@ const App = () => {
                         <Route path="/admin/prescriptions" element={<AdminPrescriptions />} />
                         <Route path="/seasonal" element={<SeasonalHealth />} />
                         <Route path="/knowledge" element={<KnowledgeBase />} />
+                        <Route path="/community" element={<Community />} />
+                        <Route path="/community/:id" element={<PostDetail />} />
                     </Routes>
                 </Layout>
             </BrowserRouter>

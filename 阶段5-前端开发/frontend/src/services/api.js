@@ -72,4 +72,18 @@ export const authAPI = {
     updateProfile: (data) => api.put('/auth/profile', data)
 };
 
+// Community API
+export const communityAPI = {
+    getPosts: (params) => api.get('/community', { params }),
+    createPost: (data) => api.post('/community', data),
+    getPostById: (id) => api.get(`/community/${id}`),
+    updatePost: (id, data) => api.put(`/community/${id}`, data),
+    deletePost: (id) => api.delete(`/community/${id}`),
+    addReply: (id, content) => api.post(`/community/${id}/replies`, { content }),
+    toggleLike: (id) => api.put(`/community/${id}/like`),
+    acceptReply: (id, replyId) => api.put(`/community/${id}/replies/${replyId}/accept`),
+    deleteReply: (id, replyId) => api.delete(`/community/${id}/replies/${replyId}`),
+    toggleReplyLike: (id, replyId) => api.put(`/community/${id}/replies/${replyId}/like`)
+};
+
 export default api;
