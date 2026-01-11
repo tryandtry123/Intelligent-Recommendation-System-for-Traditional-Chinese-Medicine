@@ -25,6 +25,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { normalizeSymptom } = require('./symptomNormalizer');
 
 // =========================================================================
 //                              配置常量
@@ -155,6 +156,27 @@ function buildKnowledgeGraph() {
                 });
             }
         }
+
+        // [新增] 提取 "药材-症状" 关系（主治功效）
+        // 例如：人参的 indications 为 "气虚欲脱，脾气不足..."
+        if (herb.indications) {
+            // 使用 symptomNormalizer 中的解析函数处理逗号分隔的字符串
+            const { parseSymptomInput } = require('./symptomNormalizer');
+            const rawSymptoms = parseSymptomInput(herb.indications);
+
+            for (const rawSymptom of rawSymptoms) {
+                // 归一化症状
+                const normalizedSymptom = normalizeSymptom(rawSymptom);
+                const symptom = normalizedSymptom || rawSymptom;
+
+                entities.symptoms.add(symptom);
+                triplets.push({
+                    head: herbName,
+                    relation: RELATIONS.TREATS, // 复用 TREATS 关系
+                    tail: symptom
+                });
+            }
+        }
     }
 
     // =====================================================================
@@ -186,13 +208,24 @@ function buildKnowledgeGraph() {
         // 提取 "方剂-症状" 关系（主治功效）
         // 例如：四君子汤的 indications 包含 "脾胃气虚"、"食少便溏" 等
         if (prescription.indications && Array.isArray(prescription.indications)) {
-            for (const symptom of prescription.indications) {
+            for (const rawSymptom of prescription.indications) {
+                // 尝试归一化症状
+                const normalizedSymptom = normalizeSymptom(rawSymptom);
+
+                // 如果归一化成功且与原症状不同，则同时添加原症状和归一化症状
+                // 这样既保留了原始信息的丰富性，又建立了标准连接
+                const symptom = normalizedSymptom || rawSymptom;
+
                 entities.symptoms.add(symptom);
                 triplets.push({
                     head: prescriptionName,
                     relation: RELATIONS.TREATS,
                     tail: symptom
                 });
+
+                // 如果归一化发生了变化，额外添加一条从原症状到标准症状的连接（可选，或直接使用标准症状）
+                // 这里我们选择：如果归一化了，就用归一化后的症状建立连接，
+                // 这样能保证 "食少" 和 "食欲不振" 指向同一个节点，从而连接到 "气虚质"
             }
         }
 

@@ -5782,5 +5782,5201 @@
         "source": "《伤寒论》",
         "usage": "水煎服，旋覆花布包",
         "cautions": "实热证者禁用"
+    },
+    {
+        "name": "芍药汤",
+        "pinyin": "Sháo Yào Tāng",
+        "category": "清热剂",
+        "composition": [
+            {
+                "herbName": "芍药",
+                "dosage": "30g",
+                "role": "君药"
+            },
+            {
+                "herbName": "黄连",
+                "dosage": "15g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "黄芩",
+                "dosage": "15g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "大黄",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "木香",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "槟榔",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "当归",
+                "dosage": "15g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "肉桂",
+                "dosage": "5g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "甘草",
+                "dosage": "6g",
+                "role": "使药"
+            }
+        ],
+        "functions": "清热解毒，调气和血",
+        "indications": [
+            "湿热痢疾",
+            "腹痛下痢赤白",
+            "里急后重",
+            "肛门灼热"
+        ],
+        "targetConstitution": "湿热质",
+        "source": "《素问病机气宜保命集》",
+        "usage": "水煎服",
+        "cautions": "痢疾初起有表证者慎用"
+    },
+    {
+        "name": "白头翁汤",
+        "pinyin": "Bái Tóu Wēng Tāng",
+        "category": "清热剂",
+        "composition": [
+            {
+                "herbName": "白头翁",
+                "dosage": "15g",
+                "role": "君药"
+            },
+            {
+                "herbName": "黄连",
+                "dosage": "12g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "黄柏",
+                "dosage": "12g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "秦皮",
+                "dosage": "12g",
+                "role": "佐药"
+            }
+        ],
+        "functions": "清热解毒，凉血止痢",
+        "indications": [
+            "热毒血痢",
+            "腹痛",
+            "里急后重",
+            "便下脓血"
+        ],
+        "targetConstitution": "湿热质",
+        "source": "《伤寒论》",
+        "usage": "水煎服",
+        "cautions": "虚寒痢疾忌用"
+    },
+    {
+        "name": "羌活胜湿汤",
+        "pinyin": "Qiāng Huó Shèng Shī Tāng",
+        "category": "祛湿剂",
+        "composition": [
+            {
+                "herbName": "羌活",
+                "dosage": "9g",
+                "role": "君药"
+            },
+            {
+                "herbName": "独活",
+                "dosage": "9g",
+                "role": "君药"
+            },
+            {
+                "herbName": "蒿本",
+                "dosage": "6g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "防风",
+                "dosage": "6g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "炙甘草",
+                "dosage": "3g",
+                "role": "使药"
+            },
+            {
+                "herbName": "蔓荆子",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "川芎",
+                "dosage": "6g",
+                "role": "佐药"
+            }
+        ],
+        "functions": "祛风胜湿止痛",
+        "indications": [
+            "风湿在表",
+            "肩背痛不可回顾",
+            "头痛如裹",
+            "腰脊重滞"
+        ],
+        "targetConstitution": "痰湿质",
+        "source": "《内外伤辨惑论》",
+        "usage": "水煎服",
+        "cautions": "阴虚血亏者慎用"
+    },
+    {
+        "name": "金铃子散",
+        "pinyin": "Jīn Líng Zǐ Sǎn",
+        "category": "理气剂",
+        "composition": [
+            {
+                "herbName": "金铃子(川楝子)",
+                "dosage": "30g",
+                "role": "君药"
+            },
+            {
+                "herbName": "延胡索",
+                "dosage": "30g",
+                "role": "臣药"
+            }
+        ],
+        "functions": "疏肝泄热，活血止痛",
+        "indications": [
+            "肝郁化火证",
+            "心腹胁肋诸痛",
+            "时发时止",
+            "口苦"
+        ],
+        "targetConstitution": "气郁质",
+        "source": "《圣惠方》",
+        "usage": "研末，酒调服或水煎服",
+        "cautions": "虚寒证痛经者不宜"
+    },
+    {
+        "name": "厚朴温中汤",
+        "pinyin": "Hòu Pò Wēn Zhōng Tāng",
+        "category": "理气剂",
+        "composition": [
+            {
+                "herbName": "厚朴",
+                "dosage": "15g",
+                "role": "君药"
+            },
+            {
+                "herbName": "陈皮",
+                "dosage": "15g",
+                "role": "君药"
+            },
+            {
+                "herbName": "干姜",
+                "dosage": "9g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "生姜",
+                "dosage": "9g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "甘草",
+                "dosage": "9g",
+                "role": "使药"
+            },
+            {
+                "herbName": "茯苓",
+                "dosage": "10g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "草豆蔻",
+                "dosage": "10g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "木香",
+                "dosage": "10g",
+                "role": "佐药"
+            }
+        ],
+        "functions": "温中行气，燥湿除满",
+        "indications": [
+            "脾胃寒湿",
+            "脘腹胀满",
+            "不思饮食",
+            "四肢倦怠"
+        ],
+        "targetConstitution": "阳虚质",
+        "source": "《内外伤辨惑论》",
+        "usage": "水煎服",
+        "cautions": "湿热内蕴者忌用"
+    },
+    {
+        "name": "橘核丸",
+        "pinyin": "Jú Hé Wán",
+        "category": "理气剂",
+        "composition": [
+            {
+                "herbName": "橘核",
+                "dosage": "15g",
+                "role": "君药"
+            },
+            {
+                "herbName": "小茴香",
+                "dosage": "9g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "荔枝核",
+                "dosage": "9g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "川楝子",
+                "dosage": "12g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "木香",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "厚朴",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "枳实",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "延胡索",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "肉桂",
+                "dosage": "3g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "昆布",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "海藻",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "木通",
+                "dosage": "6g",
+                "role": "佐药"
+            }
+        ],
+        "functions": "行气止痛，软坚散结",
+        "indications": [
+            "疝气",
+            "睾丸肿胀",
+            "坚硬如石",
+            "痛引脐腹"
+        ],
+        "targetConstitution": "痰湿质",
+        "source": "《济生方》",
+        "usage": "为丸剂，温酒或盐汤下",
+        "cautions": "疝气属湿热者不宜使用"
+    },
+    {
+        "name": "复元活血汤",
+        "pinyin": "Fù Yuán Huó Xuè Tāng",
+        "category": "活血化瘀剂",
+        "composition": [
+            {
+                "herbName": "大黄",
+                "dosage": "12g",
+                "role": "君药"
+            },
+            {
+                "herbName": "柴胡",
+                "dosage": "15g",
+                "role": "君药"
+            },
+            {
+                "herbName": "桃仁",
+                "dosage": "9g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "红花",
+                "dosage": "6g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "当归",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "穿山甲",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "瓜蒌根",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "甘草",
+                "dosage": "6g",
+                "role": "使药"
+            }
+        ],
+        "functions": "活血祛瘀，疏肝通络",
+        "indications": [
+            "跌打损伤",
+            "胁下瘀血",
+            "剧痛不可忍"
+        ],
+        "targetConstitution": "血瘀质",
+        "source": "《医学发明》",
+        "usage": "水煎服，加酒同煎",
+        "cautions": "孕妇忌用；气虚者慎用"
+    },
+    {
+        "name": "温经汤",
+        "pinyin": "Wēn Jīng Tāng",
+        "category": "活血化瘀剂",
+        "composition": [
+            {
+                "herbName": "吴茱萸",
+                "dosage": "9g",
+                "role": "君药"
+            },
+            {
+                "herbName": "当归",
+                "dosage": "9g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "川芎",
+                "dosage": "6g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "芍药",
+                "dosage": "6g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "人参",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "麦冬",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "牡丹皮",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "半夏",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "生姜",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "阿胶",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "甘草",
+                "dosage": "6g",
+                "role": "使药"
+            },
+            {
+                "herbName": "肉桂",
+                "dosage": "3g",
+                "role": "佐药"
+            }
+        ],
+        "functions": "温经散寒，养血祛瘀",
+        "indications": [
+            "冲任虚寒",
+            "瘀血阻滞",
+            "月经不调",
+            "手掌烦热"
+        ],
+        "targetConstitution": "阳虚质",
+        "source": "《金匮要略》",
+        "usage": "水煎服，阿胶烊化",
+        "cautions": "实热证月经先期忌用"
+    },
+    {
+        "name": "麻子仁丸",
+        "pinyin": "mazirenwan",
+        "category": "泻下剂",
+        "composition": [
+            {
+                "herbName": "火麻仁",
+                "dosage": "500g",
+                "role": "君药"
+            },
+            {
+                "herbName": "杏仁",
+                "dosage": "250g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "白芍",
+                "dosage": "250g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "枳实",
+                "dosage": "250g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "厚朴",
+                "dosage": "250g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "大黄",
+                "dosage": "500g",
+                "role": "佐药"
+            }
+        ],
+        "functions": "润肠通便",
+        "indications": [
+            "肠胃燥热",
+            "脾约便秘",
+            "大便干结",
+            "小便频数"
+        ],
+        "targetConstitution": "阴虚质",
+        "source": "《伤寒论》",
+        "usage": "炼蜜为丸，每服9g，温开水送下",
+        "cautions": "孕妇慎用"
+    },
+    {
+        "name": "十枣汤",
+        "pinyin": "shizaotang",
+        "category": "泻下剂",
+        "composition": [
+            {
+                "herbName": "大戟",
+                "dosage": "等分",
+                "role": "君药"
+            },
+            {
+                "herbName": "芫花",
+                "dosage": "等分",
+                "role": "君药"
+            },
+            {
+                "herbName": "甘遂",
+                "dosage": "等分",
+                "role": "君药"
+            },
+            {
+                "herbName": "大枣",
+                "dosage": "10枚",
+                "role": "佐药"
+            }
+        ],
+        "functions": "攻逐水饮",
+        "indications": [
+            "悬饮",
+            "水肿腹大",
+            "胸胁胀痛",
+            "咳唾引痛"
+        ],
+        "targetConstitution": "痰湿质",
+        "source": "《伤寒论》",
+        "usage": "药末研细，大枣煎汤送服，清晨空腹服",
+        "cautions": "体虚及孕妇禁用；毒性较大，不可过量"
+    },
+    {
+        "name": "大秦艽汤",
+        "pinyin": "daqinjiaotang",
+        "category": "治风剂",
+        "composition": [
+            {
+                "herbName": "秦艽",
+                "dosage": "9g",
+                "role": "君药"
+            },
+            {
+                "herbName": "羌活",
+                "dosage": "6g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "独活",
+                "dosage": "6g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "防风",
+                "dosage": "6g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "白芷",
+                "dosage": "6g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "当归",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "川芎",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "白芍",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "熟地黄",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "黄芩",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "石膏",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "甘草",
+                "dosage": "6g",
+                "role": "使药"
+            }
+        ],
+        "functions": "祛风清热，养血活血",
+        "indications": [
+            "风邪初中经络",
+            "口眼歪斜",
+            "舌强不能言",
+            "手足不能运动"
+        ],
+        "targetConstitution": "气虚质",
+        "source": "《素问病机气宜保命集》",
+        "usage": "水煎服",
+        "cautions": "阴虚内热引起的中风不宜使用"
+    },
+    {
+        "name": "地黄饮子",
+        "pinyin": "dihuangyinzi",
+        "category": "治风剂",
+        "composition": [
+            {
+                "herbName": "熟地黄",
+                "dosage": "15g",
+                "role": "君药"
+            },
+            {
+                "herbName": "山茱萸",
+                "dosage": "12g",
+                "role": "君药"
+            },
+            {
+                "herbName": "肉桂",
+                "dosage": "3g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "附子",
+                "dosage": "3g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "麦冬",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "石斛",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "五味子",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "茯苓",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "远志",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "石菖蒲",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "薄荷",
+                "dosage": "3g",
+                "role": "使药"
+            }
+        ],
+        "functions": "滋阴助阳，强肾开窍",
+        "indications": [
+            "喑痱",
+            "舌强不能言",
+            "足废不能用",
+            "下元虚衰"
+        ],
+        "targetConstitution": "阳虚质",
+        "source": "《圣济总录》",
+        "usage": "加生姜、大枣水煎服",
+        "cautions": "阴虚火旺、痰热偏盛者禁用"
+    },
+    {
+        "name": "九味羌活汤",
+        "pinyin": "jiuweiqianghuotang",
+        "category": "解表剂",
+        "composition": [
+            {
+                "herbName": "羌活",
+                "dosage": "9g",
+                "role": "君药"
+            },
+            {
+                "herbName": "防风",
+                "dosage": "9g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "苍术",
+                "dosage": "9g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "细辛",
+                "dosage": "2g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "川芎",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "白芷",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "生地黄",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "黄芩",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "甘草",
+                "dosage": "6g",
+                "role": "使药"
+            }
+        ],
+        "functions": "发汗祛湿，兼清里热",
+        "indications": [
+            "外感风寒湿邪",
+            "内有蕴热",
+            "恶寒发热",
+            "头痛无汗",
+            "肢体酸楚"
+        ],
+        "targetConstitution": "痰湿质",
+        "source": "《此事难知》",
+        "usage": "水煎服",
+        "cautions": "风热感冒及阴虚头痛者禁用"
+    },
+    {
+        "name": "参苏饮",
+        "pinyin": "shensuyin",
+        "category": "解表剂",
+        "composition": [
+            {
+                "herbName": "苏叶",
+                "dosage": "9g",
+                "role": "君药"
+            },
+            {
+                "herbName": "葛根",
+                "dosage": "9g",
+                "role": "君药"
+            },
+            {
+                "herbName": "人参",
+                "dosage": "9g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "茯苓",
+                "dosage": "9g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "半夏",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "前胡",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "陈皮",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "枳壳",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "桔梗",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "木香",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "甘草",
+                "dosage": "6g",
+                "role": "使药"
+            }
+        ],
+        "functions": "益气解表，理气化痰",
+        "indications": [
+            "气虚感冒",
+            "恶寒发热",
+            "无汗咳嗽",
+            "痰白清稀",
+            "胸脘满闷"
+        ],
+        "targetConstitution": "气虚质",
+        "source": "《太平惠民和剂局方》",
+        "usage": "水煎服",
+        "cautions": "外感风热或阴虚感冒者禁用"
+    },
+    {
+        "name": "半夏白术天麻汤",
+        "pinyin": "banxiabaishutianmatang",
+        "category": "祛痰剂",
+        "composition": [
+            {
+                "herbName": "半夏",
+                "dosage": "9g",
+                "role": "君药"
+            },
+            {
+                "herbName": "天麻",
+                "dosage": "6g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "白术",
+                "dosage": "15g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "茯苓",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "陈皮",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "甘草",
+                "dosage": "3g",
+                "role": "使药"
+            }
+        ],
+        "functions": "化痰熄风，健脾祛湿",
+        "indications": [
+            "风痰上扰",
+            "眩晕头痛",
+            "胸膈痞闷",
+            "呕吐痰涎"
+        ],
+        "targetConstitution": "痰湿质",
+        "source": "《医学心悟》",
+        "usage": "水煎服",
+        "cautions": "气血虚弱引起的眩晕禁用"
+    },
+    {
+        "name": "朱砂安神丸",
+        "pinyin": "zhushaananshenwan",
+        "category": "安神剂",
+        "composition": [
+            {
+                "herbName": "朱砂",
+                "dosage": "15g",
+                "role": "君药"
+            },
+            {
+                "herbName": "黄连",
+                "dosage": "18g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "生地黄",
+                "dosage": "12g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "当归",
+                "dosage": "12g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "炙甘草",
+                "dosage": "6g",
+                "role": "使药"
+            }
+        ],
+        "functions": "镇心安神，清热养血",
+        "indications": [
+            "心火亢盛",
+            "阴血不足",
+            "失眠多梦",
+            "惊悸怔忡",
+            "心烦神乱"
+        ],
+        "targetConstitution": "湿热质",
+        "source": "《内外伤辨惑论》",
+        "usage": "为小丸，每服6-9g，温开水送下",
+        "cautions": "含汞制剂，不可久服多服；孕妇禁用"
+    },
+    {
+        "name": "四妙丸",
+        "pinyin": "simiaowan",
+        "category": "祛湿剂",
+        "composition": [
+            {
+                "herbName": "黄柏",
+                "dosage": "15g",
+                "role": "君药"
+            },
+            {
+                "herbName": "苍术",
+                "dosage": "15g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "牛膝",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "薏苡仁",
+                "dosage": "30g",
+                "role": "使药"
+            }
+        ],
+        "functions": "清热利湿",
+        "indications": [
+            "湿热下注",
+            "足膝红肿热痛",
+            "下肢麻木",
+            "湿疹痒疹"
+        ],
+        "targetConstitution": "湿热质",
+        "source": "《成方便读》",
+        "usage": "为丸剂，温开水送下",
+        "cautions": "阴虚血亏者慎用"
+    },
+    {
+        "name": "五皮散",
+        "pinyin": "wupisan",
+        "category": "祛湿剂",
+        "composition": [
+            {
+                "herbName": "茯苓皮",
+                "dosage": "9g",
+                "role": "君药"
+            },
+            {
+                "herbName": "大腹皮",
+                "dosage": "9g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "生姜皮",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "五加皮",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "陈橘皮",
+                "dosage": "9g",
+                "role": "佐药"
+            }
+        ],
+        "functions": "利水消肿，理气健脾",
+        "indications": [
+            "皮水",
+            "全身浮肿",
+            "胸腹胀满",
+            "小便不利"
+        ],
+        "targetConstitution": "痰湿质",
+        "source": "《华氏中藏经》",
+        "usage": "水煎服",
+        "cautions": "孕妇慎用"
+    },
+    {
+        "name": "蒿芩清胆汤",
+        "pinyin": "haoqinqingdantang",
+        "category": "和解剂",
+        "composition": [
+            {
+                "herbName": "青蒿",
+                "dosage": "6g",
+                "role": "君药"
+            },
+            {
+                "herbName": "黄芩",
+                "dosage": "9g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "半夏",
+                "dosage": "5g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "竹茹",
+                "dosage": "9g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "赤茯苓",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "陈皮",
+                "dosage": "5g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "枳壳",
+                "dosage": "5g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "碧玉散",
+                "dosage": "9g",
+                "role": "使药"
+            }
+        ],
+        "functions": "清胆利湿，和胃化痰",
+        "indications": [
+            "少阳湿热",
+            "寒热如疟",
+            "寒轻热重",
+            "胸胁胀痛",
+            "呕吐苦水"
+        ],
+        "targetConstitution": "湿热质",
+        "source": "《通俗伤寒论》",
+        "usage": "水煎服",
+        "cautions": "脾胃虚寒者慎用"
+    },
+    {
+        "name": "济川煎",
+        "pinyin": "jichuanjian",
+        "category": "泻下剂",
+        "composition": [
+            {
+                "herbName": "肉苁蓉",
+                "dosage": "9g",
+                "role": "君药"
+            },
+            {
+                "herbName": "当归",
+                "dosage": "9g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "牛膝",
+                "dosage": "6g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "泽泻",
+                "dosage": "4.5g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "枳壳",
+                "dosage": "3g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "升麻",
+                "dosage": "3g",
+                "role": "使药"
+            }
+        ],
+        "functions": "温肾益精，润肠通便",
+        "indications": [
+            "肾虚便秘",
+            "小便清长",
+            "腰膝酸软",
+            "大便艰涩"
+        ],
+        "targetConstitution": "阳虚质",
+        "source": "《景岳全书》",
+        "usage": "水煎服",
+        "cautions": "热结便秘者禁用"
+    },
+    {
+        "name": "益元散",
+        "pinyin": "yiyuansan",
+        "category": "祛暑剂",
+        "composition": [
+            {
+                "herbName": "滑石",
+                "dosage": "180g",
+                "role": "君药"
+            },
+            {
+                "herbName": "甘草",
+                "dosage": "30g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "朱砂",
+                "dosage": "10g",
+                "role": "使药"
+            }
+        ],
+        "functions": "清暑利湿，镇心安神",
+        "indications": [
+            "暑湿证",
+            "身热口渴",
+            "小便不利",
+            "心烦失眠"
+        ],
+        "targetConstitution": "湿热质",
+        "source": "《伤寒标本》",
+        "usage": "为散剂，每次服6-9g，温开水调服",
+        "cautions": "孕妇及虚寒证患者禁用"
+    },
+    {
+        "name": "天台乌药散",
+        "pinyin": "tiantaiwuyaosan",
+        "category": "理气剂",
+        "composition": [
+            {
+                "herbName": "乌药",
+                "dosage": "15g",
+                "role": "君药"
+            },
+            {
+                "herbName": "木香",
+                "dosage": "15g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "小茴香",
+                "dosage": "15g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "青皮",
+                "dosage": "15g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "高良姜",
+                "dosage": "15g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "槟榔",
+                "dosage": "18g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "川楝子",
+                "dosage": "15g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "巴豆",
+                "dosage": "适量(炒黑去之)",
+                "role": "使药"
+            }
+        ],
+        "functions": "行气疏肝，散寒止痛",
+        "indications": [
+            "寒疝腹痛",
+            "睾丸引痛",
+            "少腹痛"
+        ],
+        "targetConstitution": "阳虚质",
+        "source": "《医学发明》",
+        "usage": "研末，每服3g，温酒送下",
+        "cautions": "疝气属湿热下注者忌用"
+    },
+    {
+        "name": "贝母瓜蒌散",
+        "pinyin": "beimugualousan",
+        "category": "治燥剂",
+        "composition": [
+            {
+                "herbName": "川贝母",
+                "dosage": "4.5g",
+                "role": "君药"
+            },
+            {
+                "herbName": "瓜蒌",
+                "dosage": "3g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "天花粉",
+                "dosage": "2.4g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "茯苓",
+                "dosage": "2.4g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "橘红",
+                "dosage": "2.4g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "桔梗",
+                "dosage": "2.4g",
+                "role": "使药"
+            }
+        ],
+        "functions": "润肺清热，理气化痰",
+        "indications": [
+            "肺燥有痰",
+            "咳嗽连声",
+            "咯痰不爽",
+            "咽喉干燥"
+        ],
+        "targetConstitution": "阴虚质",
+        "source": "《医学心悟》",
+        "usage": "水煎服",
+        "cautions": "痰湿咳嗽者忌用"
+    },
+    {
+        "name": "指迷茯苓丸",
+        "pinyin": "zhimifulingwan",
+        "category": "化痰剂",
+        "composition": [
+            {
+                "herbName": "茯苓",
+                "dosage": "60g",
+                "role": "君药"
+            },
+            {
+                "herbName": "枳壳",
+                "dosage": "30g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "半夏",
+                "dosage": "60g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "风化硝",
+                "dosage": "7.5g",
+                "role": "使药"
+            }
+        ],
+        "functions": "燥湿化痰，理气通络",
+        "indications": [
+            "痰停中脘证",
+            "两臂疼痛",
+            "手足麻木",
+            "不能左右提举"
+        ],
+        "targetConstitution": "痰湿质",
+        "source": "《全生指迷方》",
+        "usage": "为丸剂，生姜汤下",
+        "cautions": "气虚者慎用"
+    },
+    {
+        "name": "缩泉丸",
+        "pinyin": "suoquanwan",
+        "category": "补益剂",
+        "composition": [
+            {
+                "herbName": "益智仁",
+                "dosage": "12g",
+                "role": "君药"
+            },
+            {
+                "herbName": "乌药",
+                "dosage": "12g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "山药",
+                "dosage": "12g",
+                "role": "使药"
+            }
+        ],
+        "functions": "温肾祛寒，缩尿止遗",
+        "indications": [
+            "下元虚冷",
+            "小便频数",
+            "遗尿",
+            "舌淡苔白"
+        ],
+        "targetConstitution": "阳虚质",
+        "source": "《妇人良方》",
+        "usage": "为丸剂，温开水送下",
+        "cautions": "湿热下注引起的小便频数忌用"
+    },
+    {
+        "name": "玉枢丹",
+        "pinyin": "yushudan",
+        "category": "开窍剂",
+        "composition": [
+            {
+                "herbName": "山慈姑",
+                "dosage": "60g",
+                "role": "君药"
+            },
+            {
+                "herbName": "红大戟",
+                "dosage": "45g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "千金子",
+                "dosage": "30g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "雄黄",
+                "dosage": "30g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "朱砂",
+                "dosage": "30g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "麝香",
+                "dosage": "9g",
+                "role": "使药"
+            }
+        ],
+        "functions": "化痰开窍，辟秽解毒",
+        "indications": [
+            "暑秽吐泻",
+            "脘腹胀痛",
+            "痄腮肿痛",
+            "蛇虫咬伤"
+        ],
+        "targetConstitution": "湿热质",
+        "source": "《外科正宗》",
+        "usage": "磨服或外敷",
+        "cautions": "孕妇忌服；含有重金属朱砂，不可久服"
+    },
+    {
+        "name": "调胃承气汤",
+        "pinyin": "diaoweichengqitang",
+        "category": "泻下剂",
+        "composition": [
+            {
+                "herbName": "大黄",
+                "dosage": "12g",
+                "role": "君药"
+            },
+            {
+                "herbName": "甘草",
+                "dosage": "6g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "芒硝",
+                "dosage": "9g",
+                "role": "使药"
+            }
+        ],
+        "functions": "缓下热结",
+        "indications": [
+            "阳明病证",
+            "便秘",
+            "口渴",
+            "蒸蒸发热",
+            "心烦"
+        ],
+        "targetConstitution": "湿热质",
+        "source": "《伤寒论》",
+        "usage": "水煎大黄、甘草，去滓溶入芒硝",
+        "cautions": "体虚、孕妇慎用"
+    },
+    {
+        "name": "小活络丹",
+        "pinyin": "xiaohuoluodan",
+        "category": "祛风剂",
+        "composition": [
+            {
+                "herbName": "制川乌",
+                "dosage": "180g",
+                "role": "君药"
+            },
+            {
+                "herbName": "制草乌",
+                "dosage": "180g",
+                "role": "君药"
+            },
+            {
+                "herbName": "地龙",
+                "dosage": "180g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "制天南星",
+                "dosage": "180g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "乳香",
+                "dosage": "66g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "没药",
+                "dosage": "66g",
+                "role": "佐药"
+            }
+        ],
+        "functions": "祛风除湿，化痰通络，活血止痛",
+        "indications": [
+            "风寒湿痹",
+            "关节疼痛",
+            "麻木拘挛",
+            "中风后遗症"
+        ],
+        "targetConstitution": "血瘀质",
+        "source": "《太平惠民和剂局方》",
+        "usage": "炼蜜为丸，温酒送下",
+        "cautions": "孕妇禁服；药性辛烈，阴虚体质慎用"
+    },
+    {
+        "name": "完带汤",
+        "pinyin": "wandaitang",
+        "category": "补益剂",
+        "composition": [
+            {
+                "herbName": "白术",
+                "dosage": "30g",
+                "role": "君药"
+            },
+            {
+                "herbName": "山药",
+                "dosage": "30g",
+                "role": "君药"
+            },
+            {
+                "herbName": "人参",
+                "dosage": "6g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "白芍",
+                "dosage": "15g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "苍术",
+                "dosage": "9g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "甘草",
+                "dosage": "3g",
+                "role": "使药"
+            },
+            {
+                "herbName": "陈皮",
+                "dosage": "1.5g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "黑芥穗",
+                "dosage": "1.5g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "柴胡",
+                "dosage": "1.5g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "车前子",
+                "dosage": "9g",
+                "role": "使药"
+            }
+        ],
+        "functions": "补中健脾，解郁止带",
+        "indications": [
+            "脾虚带下",
+            "带下色白",
+            "清稀无臭",
+            "面色萎黄"
+        ],
+        "targetConstitution": "气虚质",
+        "source": "《傅青主女科》",
+        "usage": "水煎服",
+        "cautions": "带下色黄粘稠属湿热者禁用"
+    },
+    {
+        "name": "益胃汤",
+        "pinyin": "yiweitang",
+        "category": "治燥剂",
+        "composition": [
+            {
+                "herbName": "北沙参",
+                "dosage": "9g",
+                "role": "君药"
+            },
+            {
+                "herbName": "麦冬",
+                "dosage": "15g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "生地",
+                "dosage": "15g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "玉竹",
+                "dosage": "4.5g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "冰糖",
+                "dosage": "3g",
+                "role": "使药"
+            }
+        ],
+        "functions": "滋阴益胃",
+        "indications": [
+            "胃阴损伤",
+            "口干咽燥",
+            "舌红少津",
+            "大便干结"
+        ],
+        "targetConstitution": "阴虚质",
+        "source": "《温病条辨》",
+        "usage": "水煎服",
+        "cautions": "痰湿内阻者禁用"
+    },
+    {
+        "name": "暖肝煎",
+        "pinyin": "nuanganjian",
+        "category": "温里剂",
+        "composition": [
+            {
+                "herbName": "肉桂",
+                "dosage": "6g",
+                "role": "君药"
+            },
+            {
+                "herbName": "小茴香",
+                "dosage": "6g",
+                "role": "君药"
+            },
+            {
+                "herbName": "当归",
+                "dosage": "9g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "枸杞子",
+                "dosage": "9g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "沉香",
+                "dosage": "3g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "茯苓",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "乌药",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "生姜",
+                "dosage": "3片",
+                "role": "使药"
+            }
+        ],
+        "functions": "温补肝肾，行气止痛",
+        "indications": [
+            "肝肾虚寒",
+            "小腹冷痛",
+            "疝气疼痛",
+            "畏寒喜温"
+        ],
+        "targetConstitution": "阳虚质",
+        "source": "《景岳全书》",
+        "usage": "水煎服",
+        "cautions": "肝火偏旺者禁用"
+    },
+    {
+        "name": "桑白皮汤",
+        "pinyin": "sangbaipitang",
+        "category": "止咳平喘剂",
+        "composition": [
+            {
+                "herbName": "桑白皮",
+                "dosage": "15g",
+                "role": "君药"
+            },
+            {
+                "herbName": "黄芩",
+                "dosage": "9g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "半夏",
+                "dosage": "9g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "苏子",
+                "dosage": "9g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "杏仁",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "贝母",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "山栀",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "黄连",
+                "dosage": "3g",
+                "role": "佐药"
+            }
+        ],
+        "functions": "清肺化痰，降气平喘",
+        "indications": [
+            "痰热郁肺",
+            "咳嗽气喘",
+            "痰多色黄",
+            "胸部胀满"
+        ],
+        "targetConstitution": "湿热质",
+        "source": "《古今医鉴》",
+        "usage": "水煎服",
+        "cautions": "肺寒咳嗽者禁用"
+    },
+    {
+        "name": "金锁固精丸",
+        "pinyin": "jinsuogujingwan",
+        "category": "固涩剂",
+        "composition": [
+            {
+                "herbName": "沙苑子",
+                "dosage": "60g",
+                "role": "君药"
+            },
+            {
+                "herbName": "芡实",
+                "dosage": "60g",
+                "role": "君药"
+            },
+            {
+                "herbName": "莲须",
+                "dosage": "60g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "龙骨",
+                "dosage": "30g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "牡蛎",
+                "dosage": "30g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "莲子",
+                "dosage": "120g",
+                "role": "使药"
+            }
+        ],
+        "functions": "固肾涩精",
+        "indications": [
+            "肾虚不固",
+            "遗精滑泄",
+            "神疲乏力",
+            "腰酸耳鸣"
+        ],
+        "targetConstitution": "阳虚质",
+        "source": "《医方集解》",
+        "usage": "为丸剂，盐汤下",
+        "cautions": "湿热下注者忌用"
+    },
+    {
+        "name": "桑螵蛸散",
+        "pinyin": "sangpiaoxiaosan",
+        "category": "固涩剂",
+        "composition": [
+            {
+                "herbName": "桑螵蛸",
+                "dosage": "30g",
+                "role": "君药"
+            },
+            {
+                "herbName": "远志",
+                "dosage": "30g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "石菖蒲",
+                "dosage": "30g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "龙骨",
+                "dosage": "30g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "人参",
+                "dosage": "30g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "茯神",
+                "dosage": "30g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "当归",
+                "dosage": "30g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "龟甲",
+                "dosage": "30g",
+                "role": "使药"
+            }
+        ],
+        "functions": "调补心肾，涩精止遗",
+        "indications": [
+            "心肾两虚",
+            "小便频数",
+            "或遗尿",
+            "心神恍惚",
+            "健忘"
+        ],
+        "targetConstitution": "阳虚质",
+        "source": "《本草衍义》",
+        "usage": "研末，人参汤调下",
+        "cautions": "膀胱湿热者忌用"
+    },
+    {
+        "name": "健脾丸",
+        "pinyin": "jianpiwan",
+        "category": "消食剂",
+        "composition": [
+            {
+                "herbName": "白术",
+                "dosage": "75g",
+                "role": "君药"
+            },
+            {
+                "herbName": "木香",
+                "dosage": "22g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "黄连",
+                "dosage": "22g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "甘草",
+                "dosage": "22g",
+                "role": "使药"
+            },
+            {
+                "herbName": "茯苓",
+                "dosage": "60g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "人参",
+                "dosage": "45g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "神曲",
+                "dosage": "30g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "陈皮",
+                "dosage": "30g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "砂仁",
+                "dosage": "30g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "麦芽",
+                "dosage": "30g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "山楂",
+                "dosage": "30g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "山药",
+                "dosage": "30g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "肉豆蔻",
+                "dosage": "30g",
+                "role": "佐药"
+            }
+        ],
+        "functions": "健脾和胃，消食止泻",
+        "indications": [
+            "脾虚食积证",
+            "食少难消",
+            "脘腹痞闷",
+            "大便溏薄"
+        ],
+        "targetConstitution": "气虚质",
+        "source": "《证治准绑》",
+        "usage": "为丸剂，温开水送下",
+        "cautions": "实热积滞者慎用"
+    },
+    {
+        "name": "瓜蒂散",
+        "pinyin": "guadisan",
+        "category": "涌吐剂",
+        "composition": [
+            {
+                "herbName": "甜瓜蒂",
+                "dosage": "3g",
+                "role": "君药"
+            },
+            {
+                "herbName": "赤小豆",
+                "dosage": "3g",
+                "role": "臣药"
+            }
+        ],
+        "functions": "涌吐痰涎宿食",
+        "indications": [
+            "痰涎壅塞胸中",
+            "宿食停滞上脘",
+            "胸中痞硬",
+            "气上冲咽喉"
+        ],
+        "targetConstitution": "痰湿质",
+        "source": "《伤寒论》",
+        "usage": "研末，豆豉煎汤调服",
+        "cautions": "体虚气弱、出血证及孕妇禁用"
+    },
+    {
+        "name": "四逆散",
+        "pinyin": "sinisan",
+        "category": "和解剂",
+        "composition": [
+            {
+                "herbName": "柴胡",
+                "dosage": "6g",
+                "role": "君药"
+            },
+            {
+                "herbName": "枳实",
+                "dosage": "6g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "芍药",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "炙甘草",
+                "dosage": "6g",
+                "role": "使药"
+            }
+        ],
+        "functions": "透邪解郁，疏肝理脾",
+        "indications": [
+            "阳郁厥逆",
+            "手足不温",
+            "或腹痛",
+            "或泄利下重"
+        ],
+        "targetConstitution": "气郁质",
+        "source": "《伤寒论》",
+        "usage": "研末，白饮和服",
+        "cautions": "真寒所致的四肢厥逆禁用"
+    },
+    {
+        "name": "大补阴丸",
+        "pinyin": "dabuyinwan",
+        "category": "补益剂",
+        "composition": [
+            {
+                "herbName": "熟地黄",
+                "dosage": "180g",
+                "role": "君药"
+            },
+            {
+                "herbName": "龟甲",
+                "dosage": "180g",
+                "role": "君药"
+            },
+            {
+                "herbName": "黄柏",
+                "dosage": "120g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "知母",
+                "dosage": "120g",
+                "role": "臣药"
+            }
+        ],
+        "functions": "滋阴降火",
+        "indications": [
+            "阴虚火旺",
+            "骨蒸潮热",
+            "盗汗遗精",
+            "咳嗽咯血"
+        ],
+        "targetConstitution": "阴虚质",
+        "source": "《丹溪心法》",
+        "usage": "猪脊髓蒸熟捣丸",
+        "cautions": "脾虚便溏者慎用"
+    },
+    {
+        "name": "七宝美髯丹",
+        "pinyin": "qibaomeizandan",
+        "category": "补益剂",
+        "composition": [
+            {
+                "herbName": "何首乌",
+                "dosage": "300g",
+                "role": "君药"
+            },
+            {
+                "herbName": "茯苓",
+                "dosage": "150g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "牛膝",
+                "dosage": "150g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "当归",
+                "dosage": "150g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "枸杞子",
+                "dosage": "150g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "菟丝子",
+                "dosage": "150g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "补骨脂",
+                "dosage": "120g",
+                "role": "佐药"
+            }
+        ],
+        "functions": "补益肝肾，乌发壮骨",
+        "indications": [
+            "肝肾不足",
+            "须发早白",
+            "齿牙动摇",
+            "腰膝酸软"
+        ],
+        "targetConstitution": "阳虚质",
+        "source": "《积善堂方》",
+        "usage": "炼蜜为丸",
+        "cautions": "湿热内蕴者禁用"
+    },
+    {
+        "name": "河车大造丸",
+        "pinyin": "hechedazaowan",
+        "category": "补益剂",
+        "composition": [
+            {
+                "herbName": "紫河车",
+                "dosage": "1具",
+                "role": "君药"
+            },
+            {
+                "herbName": "熟地黄",
+                "dosage": "180g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "天冬",
+                "dosage": "60g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "麦冬",
+                "dosage": "60g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "龟甲",
+                "dosage": "60g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "黄柏",
+                "dosage": "45g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "杜仲",
+                "dosage": "60g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "牛膝",
+                "dosage": "45g",
+                "role": "使药"
+            }
+        ],
+        "functions": "滋阴补肾，益气养血",
+        "indications": [
+            "虚损劳伤",
+            "骨蒸潮热",
+            "盗汗咳嗽",
+            "阳痿遗精"
+        ],
+        "targetConstitution": "阴虚质",
+        "source": "《体仁汇编》",
+        "usage": "炼蜜为丸",
+        "cautions": "阴虚火旺明显者慎用"
+    },
+    {
+        "name": "龟鹿二仙胶",
+        "pinyin": "guiluerxianjiao",
+        "category": "补益剂",
+        "composition": [
+            {
+                "herbName": "鹿角",
+                "dosage": "2500g",
+                "role": "君药"
+            },
+            {
+                "herbName": "龟甲",
+                "dosage": "1500g",
+                "role": "君药"
+            },
+            {
+                "herbName": "人参",
+                "dosage": "225g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "枸杞子",
+                "dosage": "450g",
+                "role": "臣药"
+            }
+        ],
+        "functions": "滋阴填精，益气壮阳",
+        "indications": [
+            "真元虚损",
+            "精血不足",
+            "腰膝酸软",
+            "全身瘦弱",
+            "阳痿遗精"
+        ],
+        "targetConstitution": "阳虚质",
+        "source": "《医便》",
+        "usage": "熬炙为胶，酒化服",
+        "cautions": "外感发热者禁用"
+    },
+    {
+        "name": "牡蛎散",
+        "pinyin": "mulisan",
+        "category": "固涩剂",
+        "composition": [
+            {
+                "herbName": "煅牡蛎",
+                "dosage": "30g",
+                "role": "君药"
+            },
+            {
+                "herbName": "黄芪",
+                "dosage": "30g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "麻黄根",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "浮小麦",
+                "dosage": "30g",
+                "role": "使药"
+            }
+        ],
+        "functions": "益气固表，敛阴止汗",
+        "indications": [
+            "体虚自汗",
+            "盗汗",
+            "心悸惊惕",
+            "短气烦倦"
+        ],
+        "targetConstitution": "气虚质",
+        "source": "《太平惠民和剂局方》",
+        "usage": "水煎服",
+        "cautions": "实热证汗出者禁用"
+    },
+    {
+        "name": "九仙散",
+        "pinyin": "jiuxiansan",
+        "category": "固涩剂",
+        "composition": [
+            {
+                "herbName": "人参",
+                "dosage": "15g",
+                "role": "君药"
+            },
+            {
+                "herbName": "款冬花",
+                "dosage": "15g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "桑白皮",
+                "dosage": "15g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "桔梗",
+                "dosage": "15g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "五味子",
+                "dosage": "15g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "阿胶",
+                "dosage": "15g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "乌梅",
+                "dosage": "15g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "贝母",
+                "dosage": "15g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "罂粟壳",
+                "dosage": "60g",
+                "role": "使药"
+            }
+        ],
+        "functions": "敛肺止咳",
+        "indications": [
+            "久咳不已",
+            "肺气耗散",
+            "咳甚则气喘自汗"
+        ],
+        "targetConstitution": "气虚质",
+        "source": "《医学正传》",
+        "usage": "研末，乌梅煎汤调服",
+        "cautions": "外感咳嗽初起或咳嗽痰多者禁用"
+    },
+    {
+        "name": "真人养脏汤",
+        "pinyin": "zhenrenyangzangtang",
+        "category": "固涩剂",
+        "composition": [
+            {
+                "herbName": "罂粟壳",
+                "dosage": "18g",
+                "role": "君药"
+            },
+            {
+                "herbName": "诃子",
+                "dosage": "12g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "肉豆蔻",
+                "dosage": "15g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "人参",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "白术",
+                "dosage": "18g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "当归",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "白芍",
+                "dosage": "48g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "肉桂",
+                "dosage": "24g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "木香",
+                "dosage": "42g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "炙甘草",
+                "dosage": "18g",
+                "role": "使药"
+            }
+        ],
+        "functions": "涩肠止泻，温中补虚",
+        "indications": [
+            "久泻久痢",
+            "脾肾虚寒",
+            "腹痛喜温喜按",
+            "倦怠食少"
+        ],
+        "targetConstitution": "阳虚质",
+        "source": "《太平惠民和剂局方》",
+        "usage": "水煎服",
+        "cautions": "湿热泄泻及痢疾初起者禁用"
+    },
+    {
+        "name": "四神丸",
+        "pinyin": "sishenwan",
+        "category": "固涩剂",
+        "composition": [
+            {
+                "herbName": "补骨脂",
+                "dosage": "120g",
+                "role": "君药"
+            },
+            {
+                "herbName": "肉豆蔻",
+                "dosage": "60g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "五味子",
+                "dosage": "60g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "吴茱萸",
+                "dosage": "30g",
+                "role": "佐药"
+            }
+        ],
+        "functions": "温肾暖脾，固肠止泻",
+        "indications": [
+            "五更泄泻",
+            "不思饮食",
+            "腹痛喜温",
+            "腰酸肢冷"
+        ],
+        "targetConstitution": "阳虚质",
+        "source": "《内科摘要》",
+        "usage": "生姜大枣煎汤送服",
+        "cautions": "湿热泻痢者禁用"
+    },
+    {
+        "name": "固冲汤",
+        "pinyin": "guchongtang",
+        "category": "固涩剂",
+        "composition": [
+            {
+                "herbName": "白术",
+                "dosage": "30g",
+                "role": "君药"
+            },
+            {
+                "herbName": "黄芪",
+                "dosage": "18g",
+                "role": "君药"
+            },
+            {
+                "herbName": "龙骨",
+                "dosage": "24g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "牡蛎",
+                "dosage": "24g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "山茱萸",
+                "dosage": "24g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "白芍",
+                "dosage": "12g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "海螵蛸",
+                "dosage": "12g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "茜草根",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "棕榈炭",
+                "dosage": "6g",
+                "role": "使药"
+            },
+            {
+                "herbName": "五倍子",
+                "dosage": "1.5g",
+                "role": "使药"
+            }
+        ],
+        "functions": "固冲摄血，益气健脾",
+        "indications": [
+            "脾气虚弱",
+            "冲脉不固",
+            "崩漏下血",
+            "月经过多"
+        ],
+        "targetConstitution": "气虚质",
+        "source": "《医学衷中参西录》",
+        "usage": "水煎服",
+        "cautions": "血热妄行者禁用"
+    },
+    {
+        "name": "易黄汤",
+        "pinyin": "yihuangtang",
+        "category": "固涩剂",
+        "composition": [
+            {
+                "herbName": "山药",
+                "dosage": "30g",
+                "role": "君药"
+            },
+            {
+                "herbName": "芡实",
+                "dosage": "30g",
+                "role": "君药"
+            },
+            {
+                "herbName": "黄柏",
+                "dosage": "6g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "车前子",
+                "dosage": "3g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "白果",
+                "dosage": "10枚",
+                "role": "使药"
+            }
+        ],
+        "functions": "固肾止带，清热祛湿",
+        "indications": [
+            "肾虚带下",
+            "带下黄稠",
+            "色黄腥臭"
+        ],
+        "targetConstitution": "湿热质",
+        "source": "《傅青主女科》",
+        "usage": "水煎服",
+        "cautions": "脾虚带下者不宜"
+    },
+    {
+        "name": "乌梅丸",
+        "pinyin": "wumeiwan",
+        "category": "杀虫剂",
+        "composition": [
+            {
+                "herbName": "乌梅",
+                "dosage": "300枚",
+                "role": "君药"
+            },
+            {
+                "herbName": "细辛",
+                "dosage": "18g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "干姜",
+                "dosage": "30g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "黄连",
+                "dosage": "48g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "当归",
+                "dosage": "12g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "附子",
+                "dosage": "18g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "蜀椒",
+                "dosage": "12g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "桂枝",
+                "dosage": "18g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "人参",
+                "dosage": "18g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "黄柏",
+                "dosage": "18g",
+                "role": "使药"
+            }
+        ],
+        "functions": "温脏安蛔",
+        "indications": [
+            "蛔厥证",
+            "心烦呕吐",
+            "时发时止",
+            "得食则吐",
+            "腹痛"
+        ],
+        "targetConstitution": "阳虚质",
+        "source": "《伤寒论》",
+        "usage": "米饮下，日三服",
+        "cautions": "无虫积者慎用"
+    },
+    {
+        "name": "四生丸",
+        "pinyin": "sishengwan",
+        "category": "止血剂",
+        "composition": [
+            {
+                "herbName": "生荷叶",
+                "dosage": "9g",
+                "role": "君药"
+            },
+            {
+                "herbName": "生艾叶",
+                "dosage": "9g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "生柏叶",
+                "dosage": "12g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "生地黄",
+                "dosage": "15g",
+                "role": "使药"
+            }
+        ],
+        "functions": "凉血止血",
+        "indications": [
+            "血热妄行",
+            "吐血衄血",
+            "血色鲜红",
+            "口干咽燥"
+        ],
+        "targetConstitution": "血瘀质",
+        "source": "《济生方》",
+        "usage": "捣烂为丸，水煎服",
+        "cautions": "虚寒性出血者禁用"
+    },
+    {
+        "name": "咳血方",
+        "pinyin": "kexuefang",
+        "category": "止血剂",
+        "composition": [
+            {
+                "herbName": "青黛",
+                "dosage": "6g",
+                "role": "君药"
+            },
+            {
+                "herbName": "山栀",
+                "dosage": "9g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "瓜蒌仁",
+                "dosage": "9g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "海浮石",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "诃子",
+                "dosage": "6g",
+                "role": "使药"
+            }
+        ],
+        "functions": "清肝宁肺，凉血止血",
+        "indications": [
+            "肝火犯肺",
+            "咳嗽痰稠带血",
+            "咯吐不爽",
+            "心烦易怒"
+        ],
+        "targetConstitution": "阴虚质",
+        "source": "《丹溪心法》",
+        "usage": "为末，姜汁蜜调服",
+        "cautions": "肺肾阴虚者慎用"
+    },
+    {
+        "name": "小蓟饮子",
+        "pinyin": "xiaojiyinzi",
+        "category": "止血剂",
+        "composition": [
+            {
+                "herbName": "小蓟",
+                "dosage": "15g",
+                "role": "君药"
+            },
+            {
+                "herbName": "藕节",
+                "dosage": "15g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "蒲黄",
+                "dosage": "9g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "生地黄",
+                "dosage": "30g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "木通",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "滑石",
+                "dosage": "15g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "当归",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "山栀",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "竹叶",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "甘草",
+                "dosage": "6g",
+                "role": "使药"
+            }
+        ],
+        "functions": "凉血止血，利水通淋",
+        "indications": [
+            "血淋",
+            "热结下焦",
+            "尿中带血",
+            "小便频数赤涩"
+        ],
+        "targetConstitution": "湿热质",
+        "source": "《济生方》",
+        "usage": "水煎服",
+        "cautions": "虚寒性血尿者禁用"
+    },
+    {
+        "name": "槐花散",
+        "pinyin": "huaihuasan",
+        "category": "止血剂",
+        "composition": [
+            {
+                "herbName": "槐花",
+                "dosage": "12g",
+                "role": "君药"
+            },
+            {
+                "herbName": "柏叶",
+                "dosage": "12g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "荆芥穗",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "枳壳",
+                "dosage": "6g",
+                "role": "使药"
+            }
+        ],
+        "functions": "清肠止血，疏风行气",
+        "indications": [
+            "肠风脏毒",
+            "便前下血",
+            "或便后下血",
+            "血色鲜红或晦暗"
+        ],
+        "targetConstitution": "湿热质",
+        "source": "《普济本事方》",
+        "usage": "研末，米汤调服",
+        "cautions": "虚寒便血者禁用"
+    },
+    {
+        "name": "黄土汤",
+        "pinyin": "huangtutang",
+        "category": "止血剂",
+        "composition": [
+            {
+                "herbName": "灶心黄土",
+                "dosage": "30g",
+                "role": "君药"
+            },
+            {
+                "herbName": "白术",
+                "dosage": "9g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "附子",
+                "dosage": "9g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "阿胶",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "生地黄",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "黄芩",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "炙甘草",
+                "dosage": "9g",
+                "role": "使药"
+            }
+        ],
+        "functions": "温阳健脾，养血止血",
+        "indications": [
+            "脾阳不足",
+            "中焦虚寒",
+            "便血",
+            "血色暗淡",
+            "四肢不温"
+        ],
+        "targetConstitution": "阳虚质",
+        "source": "《金匮要略》",
+        "usage": "水煎服",
+        "cautions": "热证便血者禁用"
+    },
+    {
+        "name": "薏苡仁汤",
+        "pinyin": "yiyirentang",
+        "category": "祛湿剂",
+        "composition": [
+            {
+                "herbName": "薏苡仁",
+                "dosage": "30g",
+                "role": "君药"
+            },
+            {
+                "herbName": "川芎",
+                "dosage": "6g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "当归",
+                "dosage": "9g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "麻黄",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "桂枝",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "羌活",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "独活",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "防风",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "苍术",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "甘草",
+                "dosage": "6g",
+                "role": "使药"
+            }
+        ],
+        "functions": "祛风除湿，散寒止痛",
+        "indications": [
+            "风寒湿痹",
+            "肌肉关节疼痛",
+            "手足拘挛",
+            "舌淡苔白"
+        ],
+        "targetConstitution": "痰湿质",
+        "source": "《类证治裁》",
+        "usage": "水煎服",
+        "cautions": "阴虚有热者慎用"
+    },
+    {
+        "name": "当归拈痛汤",
+        "pinyin": "dangguiniantangtang",
+        "category": "祛湿剂",
+        "composition": [
+            {
+                "herbName": "羌活",
+                "dosage": "15g",
+                "role": "君药"
+            },
+            {
+                "herbName": "当归",
+                "dosage": "9g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "防风",
+                "dosage": "9g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "升麻",
+                "dosage": "3g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "葛根",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "苍术",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "白术",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "苦参",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "黄芩",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "知母",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "茵陈",
+                "dosage": "15g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "猪苓",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "泽泻",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "甘草",
+                "dosage": "6g",
+                "role": "使药"
+            }
+        ],
+        "functions": "祛风利湿，清热止痛",
+        "indications": [
+            "湿热相搏",
+            "肢节烦痛",
+            "肩背沉重",
+            "脚气肿痛"
+        ],
+        "targetConstitution": "湿热质",
+        "source": "《医学启源》",
+        "usage": "水煎服",
+        "cautions": "阴虚血燥者慎用"
+    },
+    {
+        "name": "桂枝加葛根汤",
+        "pinyin": "guizhijiageegentang",
+        "category": "解表剂",
+        "composition": [
+            {
+                "herbName": "桂枝",
+                "dosage": "6g",
+                "role": "君药"
+            },
+            {
+                "herbName": "芍药",
+                "dosage": "6g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "葛根",
+                "dosage": "12g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "生姜",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "大枣",
+                "dosage": "4枚",
+                "role": "佐药"
+            },
+            {
+                "herbName": "甘草",
+                "dosage": "6g",
+                "role": "使药"
+            }
+        ],
+        "functions": "解肌发表，升津舒筋",
+        "indications": [
+            "太阳病",
+            "项背强几几",
+            "汗出恶风"
+        ],
+        "targetConstitution": "平和质",
+        "source": "《伤寒论》",
+        "usage": "水煎服",
+        "cautions": "表实无汗者慎用"
+    },
+    {
+        "name": "升麻葛根汤",
+        "pinyin": "shengmageegentang",
+        "category": "解表剂",
+        "composition": [
+            {
+                "herbName": "升麻",
+                "dosage": "10g",
+                "role": "君药"
+            },
+            {
+                "herbName": "葛根",
+                "dosage": "10g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "芍药",
+                "dosage": "10g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "炙甘草",
+                "dosage": "10g",
+                "role": "使药"
+            }
+        ],
+        "functions": "解肌透疹",
+        "indications": [
+            "麻疹初起",
+            "疹出不透",
+            "身热头痛",
+            "咳嗽目赤流泪"
+        ],
+        "targetConstitution": "平和质",
+        "source": "《阎氏小儿方论》",
+        "usage": "水煎服",
+        "cautions": "麻疹已透及热毒内陷者禁用"
+    },
+    {
+        "name": "柴胡达原饮",
+        "pinyin": "chaihudayuanyin",
+        "category": "祛湿剂",
+        "composition": [
+            {
+                "herbName": "柴胡",
+                "dosage": "6g",
+                "role": "君药"
+            },
+            {
+                "herbName": "厚朴",
+                "dosage": "3g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "槟榔",
+                "dosage": "6g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "草果",
+                "dosage": "1.5g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "知母",
+                "dosage": "3g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "芍药",
+                "dosage": "3g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "黄芩",
+                "dosage": "3g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "甘草",
+                "dosage": "1.5g",
+                "role": "使药"
+            }
+        ],
+        "functions": "开达膜原，辟秽化浊",
+        "indications": [
+            "瘟疫或疟疾",
+            "疫邪伏于膜原",
+            "寒热往来",
+            "寒甚热微"
+        ],
+        "targetConstitution": "湿热质",
+        "source": "《通俗伤寒论》",
+        "usage": "水煎服",
+        "cautions": "阴虚津伤者慎用"
+    },
+    {
+        "name": "三妙丸",
+        "pinyin": "sanmiaowan",
+        "category": "祛湿剂",
+        "composition": [
+            {
+                "herbName": "黄柏",
+                "dosage": "15g",
+                "role": "君药"
+            },
+            {
+                "herbName": "苍术",
+                "dosage": "15g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "牛膝",
+                "dosage": "9g",
+                "role": "佐药"
+            }
+        ],
+        "functions": "清热燥湿",
+        "indications": [
+            "湿热下注",
+            "两足麻木",
+            "痿软无力"
+        ],
+        "targetConstitution": "湿热质",
+        "source": "《医学正传》",
+        "usage": "为丸剂",
+        "cautions": "阴虚血亏者慎用"
+    },
+    {
+        "name": "甘露消毒丹",
+        "pinyin": "ganluxiaodutan",
+        "category": "祛湿剂",
+        "composition": [
+            {
+                "herbName": "滑石",
+                "dosage": "15g",
+                "role": "君药"
+            },
+            {
+                "herbName": "茵陈",
+                "dosage": "11g",
+                "role": "君药"
+            },
+            {
+                "herbName": "黄芩",
+                "dosage": "10g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "石菖蒲",
+                "dosage": "6g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "川贝母",
+                "dosage": "5g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "木通",
+                "dosage": "5g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "藿香",
+                "dosage": "4g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "连翘",
+                "dosage": "4g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "白蔻仁",
+                "dosage": "4g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "薄荷",
+                "dosage": "4g",
+                "role": "使药"
+            },
+            {
+                "herbName": "射干",
+                "dosage": "4g",
+                "role": "使药"
+            }
+        ],
+        "functions": "利湿化浊，清热解毒",
+        "indications": [
+            "湿温时疫",
+            "邪在气分",
+            "身热倦怠",
+            "胸闷腹胀",
+            "黄疸"
+        ],
+        "targetConstitution": "湿热质",
+        "source": "《温热经纬》",
+        "usage": "为末，神曲糊为丸",
+        "cautions": "阴虚之人慎用"
+    },
+    {
+        "name": "连朴饮",
+        "pinyin": "lianpuyin",
+        "category": "祛湿剂",
+        "composition": [
+            {
+                "herbName": "厚朴",
+                "dosage": "6g",
+                "role": "君药"
+            },
+            {
+                "herbName": "川连",
+                "dosage": "3g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "石菖蒲",
+                "dosage": "3g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "制半夏",
+                "dosage": "3g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "香豆豉",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "焦山栀",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "芦根",
+                "dosage": "60g",
+                "role": "使药"
+            }
+        ],
+        "functions": "清热化湿，理气和中",
+        "indications": [
+            "湿热霍乱",
+            "上吐下泻",
+            "胸脘痞闷",
+            "心烦躁扰"
+        ],
+        "targetConstitution": "湿热质",
+        "source": "《霍乱论》",
+        "usage": "水煎服",
+        "cautions": "寒湿霍乱者禁用"
+    },
+    {
+        "name": "清暑益气汤",
+        "pinyin": "qingshuiyiqitang",
+        "category": "祛暑剂",
+        "composition": [
+            {
+                "herbName": "西洋参",
+                "dosage": "5g",
+                "role": "君药"
+            },
+            {
+                "herbName": "石斛",
+                "dosage": "15g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "麦冬",
+                "dosage": "9g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "黄连",
+                "dosage": "3g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "竹叶",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "荷梗",
+                "dosage": "15g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "知母",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "甘草",
+                "dosage": "3g",
+                "role": "使药"
+            },
+            {
+                "herbName": "粳米",
+                "dosage": "15g",
+                "role": "使药"
+            },
+            {
+                "herbName": "西瓜翠衣",
+                "dosage": "30g",
+                "role": "佐药"
+            }
+        ],
+        "functions": "清暑益气，养阴生津",
+        "indications": [
+            "暑热气津两伤",
+            "身热汗多",
+            "口渴心烦",
+            "倦怠乏力"
+        ],
+        "targetConstitution": "气虚质",
+        "source": "《温热经纬》",
+        "usage": "水煎服",
+        "cautions": "暑湿证者不宜"
+    },
+    {
+        "name": "新加香薷饮",
+        "pinyin": "xinjiaxiangruyin",
+        "category": "祛暑剂",
+        "composition": [
+            {
+                "herbName": "香薷",
+                "dosage": "6g",
+                "role": "君药"
+            },
+            {
+                "herbName": "银花",
+                "dosage": "9g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "鲜扁豆花",
+                "dosage": "9g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "厚朴",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "连翘",
+                "dosage": "6g",
+                "role": "使药"
+            }
+        ],
+        "functions": "祛暑解表，清热化湿",
+        "indications": [
+            "暑温夹湿",
+            "复感于寒",
+            "发热恶寒",
+            "头痛无汗",
+            "口渴面赤"
+        ],
+        "targetConstitution": "痰湿质",
+        "source": "《温病条辨》",
+        "usage": "水煎服",
+        "cautions": "无暑湿者禁用"
+    },
+    {
+        "name": "六一散",
+        "pinyin": "liuyisan",
+        "category": "祛暑剂",
+        "composition": [
+            {
+                "herbName": "滑石",
+                "dosage": "180g",
+                "role": "君药"
+            },
+            {
+                "herbName": "甘草",
+                "dosage": "30g",
+                "role": "臣药"
+            }
+        ],
+        "functions": "清暑利湿",
+        "indications": [
+            "暑湿证",
+            "身热烦渴",
+            "小便不利",
+            "泄泻"
+        ],
+        "targetConstitution": "湿热质",
+        "source": "《伤寒标本》",
+        "usage": "为末，温开水或灯心汤调服",
+        "cautions": "阴虚内热及孕妇慎用"
+    },
+    {
+        "name": "桂苓甘露散",
+        "pinyin": "guilingganlosan",
+        "category": "祛暑剂",
+        "composition": [
+            {
+                "herbName": "茯苓",
+                "dosage": "30g",
+                "role": "君药"
+            },
+            {
+                "herbName": "甘草",
+                "dosage": "30g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "白术",
+                "dosage": "30g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "泽泻",
+                "dosage": "30g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "官桂",
+                "dosage": "30g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "石膏",
+                "dosage": "60g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "寒水石",
+                "dosage": "60g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "滑石",
+                "dosage": "120g",
+                "role": "使药"
+            },
+            {
+                "herbName": "猪苓",
+                "dosage": "30g",
+                "role": "使药"
+            }
+        ],
+        "functions": "清暑解热，化气利湿",
+        "indications": [
+            "暑湿证",
+            "发热头痛",
+            "烦渴引饮",
+            "小便不利",
+            "水泻"
+        ],
+        "targetConstitution": "湿热质",
+        "source": "《宣明论方》",
+        "usage": "为末，温汤调服",
+        "cautions": "虚寒者禁用"
+    },
+    {
+        "name": "养阴清肺汤",
+        "pinyin": "yangyinqingfeitang",
+        "category": "治燥剂",
+        "composition": [
+            {
+                "herbName": "大生地",
+                "dosage": "6g",
+                "role": "君药"
+            },
+            {
+                "herbName": "麦冬",
+                "dosage": "4g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "生甘草",
+                "dosage": "1.5g",
+                "role": "使药"
+            },
+            {
+                "herbName": "玄参",
+                "dosage": "5g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "贝母",
+                "dosage": "3g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "丹皮",
+                "dosage": "3g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "薄荷",
+                "dosage": "1.5g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "白芍",
+                "dosage": "3g",
+                "role": "佐药"
+            }
+        ],
+        "functions": "养阴清肺，解毒利咽",
+        "indications": [
+            "白喉",
+            "咽喉肿痛",
+            "喉间起白如腐",
+            "不易拨去",
+            "咽干鼻燥"
+        ],
+        "targetConstitution": "阴虚质",
+        "source": "《重楼玉钥》",
+        "usage": "水煎服",
+        "cautions": "风热咽痛或湿痰咽痛者忌用"
+    },
+    {
+        "name": "清燥救肺汤",
+        "pinyin": "qingzaojiufeitang",
+        "category": "治燥剂",
+        "composition": [
+            {
+                "herbName": "桑叶",
+                "dosage": "9g",
+                "role": "君药"
+            },
+            {
+                "herbName": "石膏",
+                "dosage": "8g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "麦冬",
+                "dosage": "4g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "人参",
+                "dosage": "2g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "胡麻仁",
+                "dosage": "3g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "阿胶",
+                "dosage": "3g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "杏仁",
+                "dosage": "2g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "枇杷叶",
+                "dosage": "3g",
+                "role": "使药"
+            },
+            {
+                "herbName": "甘草",
+                "dosage": "3g",
+                "role": "使药"
+            }
+        ],
+        "functions": "清燥润肺，养阴益气",
+        "indications": [
+            "温燥伤肺",
+            "头痛身热",
+            "干咳无痰",
+            "气逆而喘",
+            "咽喉干燥"
+        ],
+        "targetConstitution": "阴虚质",
+        "source": "《医门法律》",
+        "usage": "水煎服",
+        "cautions": "凉燥证及痰多者忌用"
+    },
+    {
+        "name": "补肺阿胶汤",
+        "pinyin": "bufeiajiaotang",
+        "category": "补益剂",
+        "composition": [
+            {
+                "herbName": "阿胶",
+                "dosage": "9g",
+                "role": "君药"
+            },
+            {
+                "herbName": "牛蒡子",
+                "dosage": "3g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "马兜铃",
+                "dosage": "6g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "甘草",
+                "dosage": "3g",
+                "role": "使药"
+            },
+            {
+                "herbName": "杏仁",
+                "dosage": "3g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "糯米",
+                "dosage": "9g",
+                "role": "佐药"
+            }
+        ],
+        "functions": "养阴补肺，镇咳止血",
+        "indications": [
+            "肺虚有火",
+            "咳嗽气喘",
+            "咽喉干痛",
+            "咯血"
+        ],
+        "targetConstitution": "阴虚质",
+        "source": "《小儿药证直诀》",
+        "usage": "水煎服",
+        "cautions": "外感咳嗽及痰多者禁用"
+    },
+    {
+        "name": "升陷汤",
+        "pinyin": "shengxiantang",
+        "category": "补益剂",
+        "composition": [
+            {
+                "herbName": "黄芪",
+                "dosage": "18g",
+                "role": "君药"
+            },
+            {
+                "herbName": "知母",
+                "dosage": "9g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "柴胡",
+                "dosage": "4.5g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "桔梗",
+                "dosage": "4.5g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "升麻",
+                "dosage": "3g",
+                "role": "使药"
+            }
+        ],
+        "functions": "益气升陷",
+        "indications": [
+            "大气下陷",
+            "气短不足以息",
+            "或努力呼吸, 或气息将停"
+        ],
+        "targetConstitution": "气虚质",
+        "source": "《医学衷中参西录》",
+        "usage": "水煎服",
+        "cautions": "气上逆者禁用"
+    },
+    {
+        "name": "举元煎",
+        "pinyin": "juyuanjian",
+        "category": "补益剂",
+        "composition": [
+            {
+                "herbName": "人参",
+                "dosage": "9g",
+                "role": "君药"
+            },
+            {
+                "herbName": "黄芪",
+                "dosage": "12g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "炙甘草",
+                "dosage": "3g",
+                "role": "使药"
+            },
+            {
+                "herbName": "升麻",
+                "dosage": "3g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "白术",
+                "dosage": "9g",
+                "role": "佐药"
+            }
+        ],
+        "functions": "益气升提",
+        "indications": [
+            "气虚下陷",
+            "血崩血脱",
+            "或气虚痔血",
+            "亡血失血"
+        ],
+        "targetConstitution": "气虚质",
+        "source": "《景岳全书》",
+        "usage": "水煎服",
+        "cautions": "血崩实热者不宜"
+    },
+    {
+        "name": "五子衍宗丸",
+        "pinyin": "wuziyanzhongwan",
+        "category": "补益剂",
+        "composition": [
+            {
+                "herbName": "枸杞子",
+                "dosage": "240g",
+                "role": "君药"
+            },
+            {
+                "herbName": "菟丝子",
+                "dosage": "240g",
+                "role": "君药"
+            },
+            {
+                "herbName": "覆盆子",
+                "dosage": "120g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "五味子",
+                "dosage": "30g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "车前子",
+                "dosage": "60g",
+                "role": "使药"
+            }
+        ],
+        "functions": "补肾益精",
+        "indications": [
+            "肾虚精亏",
+            "阳痿早泄",
+            "遗精滑泄",
+            "不育"
+        ],
+        "targetConstitution": "阳虚质",
+        "source": "《摄生众妙方》",
+        "usage": "炼蜜为丸",
+        "cautions": "阴虚火旺者慎用"
+    },
+    {
+        "name": "地黄丸",
+        "pinyin": "dihuangwan",
+        "category": "补益剂",
+        "composition": [
+            {
+                "herbName": "熟地黄",
+                "dosage": "240g",
+                "role": "君药"
+            },
+            {
+                "herbName": "干山药",
+                "dosage": "120g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "山茱萸",
+                "dosage": "120g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "泽泻",
+                "dosage": "90g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "牡丹皮",
+                "dosage": "90g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "茯苓",
+                "dosage": "90g",
+                "role": "佐药"
+            }
+        ],
+        "functions": "滋补肝肾",
+        "indications": [
+            "肝肾阴虚",
+            "头晕目眩",
+            "腰膝酸软",
+            "耳鸣",
+            "盗汗"
+        ],
+        "targetConstitution": "阴虚质",
+        "source": "《小儿药证直诀》",
+        "usage": "炼蜜为丸",
+        "cautions": "脾虚便溏者慎用"
+    },
+    {
+        "name": "杞菊地黄丸",
+        "pinyin": "qijudihuangwan",
+        "category": "补益剂",
+        "composition": [
+            {
+                "herbName": "熟地黄",
+                "dosage": "24g",
+                "role": "君药"
+            },
+            {
+                "herbName": "山茱萸",
+                "dosage": "12g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "山药",
+                "dosage": "12g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "枸杞子",
+                "dosage": "12g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "菊花",
+                "dosage": "12g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "泽泻",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "牡丹皮",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "茯苓",
+                "dosage": "9g",
+                "role": "使药"
+            }
+        ],
+        "functions": "滋肾养肝明目",
+        "indications": [
+            "肝肾阴虚",
+            "两眼昏花",
+            "视物不明",
+            "或眼睛干涩"
+        ],
+        "targetConstitution": "阴虚质",
+        "source": "《医级》",
+        "usage": "炼蜜为丸",
+        "cautions": "脾虚便溏者慎用"
+    },
+    {
+        "name": "知柏地黄丸",
+        "pinyin": "zhibaidihuangwan",
+        "category": "补益剂",
+        "composition": [
+            {
+                "herbName": "熟地黄",
+                "dosage": "24g",
+                "role": "君药"
+            },
+            {
+                "herbName": "山茱萸",
+                "dosage": "12g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "山药",
+                "dosage": "12g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "泽泻",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "牡丹皮",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "茯苓",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "知母",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "黄柏",
+                "dosage": "6g",
+                "role": "使药"
+            }
+        ],
+        "functions": "滋阴降火",
+        "indications": [
+            "阴虚火旺",
+            "潮热盗汗",
+            "口干咽燥",
+            "遗精滑泄"
+        ],
+        "targetConstitution": "阴虚质",
+        "source": "《医方集解》",
+        "usage": "炼蜜为丸",
+        "cautions": "脾虚便溏者慎用"
+    },
+    {
+        "name": "都气丸",
+        "pinyin": "duqiwan",
+        "category": "补益剂",
+        "composition": [
+            {
+                "herbName": "熟地黄",
+                "dosage": "24g",
+                "role": "君药"
+            },
+            {
+                "herbName": "山茱萸",
+                "dosage": "12g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "山药",
+                "dosage": "12g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "泽泻",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "牡丹皮",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "茯苓",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "五味子",
+                "dosage": "6g",
+                "role": "使药"
+            }
+        ],
+        "functions": "滋肾纳气",
+        "indications": [
+            "肾虚气喘",
+            "呃逆",
+            "咳嗽"
+        ],
+        "targetConstitution": "阴虚质",
+        "source": "《医宗金鉴》",
+        "usage": "炼蜜为丸",
+        "cautions": "肺有实热者禁用"
+    },
+    {
+        "name": "麦味地黄丸",
+        "pinyin": "maiweidihuangwan",
+        "category": "补益剂",
+        "composition": [
+            {
+                "herbName": "熟地黄",
+                "dosage": "24g",
+                "role": "君药"
+            },
+            {
+                "herbName": "山茱萸",
+                "dosage": "12g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "山药",
+                "dosage": "12g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "泽泻",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "牡丹皮",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "茯苓",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "麦冬",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "五味子",
+                "dosage": "6g",
+                "role": "使药"
+            }
+        ],
+        "functions": "滋补肺肾",
+        "indications": [
+            "肺肾阴虚",
+            "咳嗽气喘",
+            "劳热骨蒸",
+            "潮热盗汗"
+        ],
+        "targetConstitution": "阴虚质",
+        "source": "《医级》",
+        "usage": "炼蜜为丸",
+        "cautions": "脾虚便溏及咳嗽痰多者慎用"
+    },
+    {
+        "name": "泰山磐石散",
+        "pinyin": "taishanpanshisan",
+        "category": "补益剂",
+        "composition": [
+            {
+                "herbName": "人参",
+                "dosage": "3g",
+                "role": "君药"
+            },
+            {
+                "herbName": "黄芪",
+                "dosage": "6g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "白术",
+                "dosage": "6g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "炙甘草",
+                "dosage": "3g",
+                "role": "使药"
+            },
+            {
+                "herbName": "当归",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "川芎",
+                "dosage": "3g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "白芍",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "熟地黄",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "续断",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "糯米",
+                "dosage": "3g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "黄芩",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "砂仁",
+                "dosage": "3g",
+                "role": "佐药"
+            }
+        ],
+        "functions": "益气健脾，养血安胎",
+        "indications": [
+            "气血虚弱",
+            "胎动不安",
+            "或屡有堕胎",
+            "面色淡白"
+        ],
+        "targetConstitution": "气虚质",
+        "source": "《景岳全书》",
+        "usage": "水煎服",
+        "cautions": "阴虚血热者不宜"
+    },
+    {
+        "name": "射干麻黄汤",
+        "pinyin": "sheganmahuangtang",
+        "category": "止咳平喘剂",
+        "composition": [
+            {
+                "herbName": "射干",
+                "dosage": "9g",
+                "role": "君药"
+            },
+            {
+                "herbName": "麻黄",
+                "dosage": "12g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "生姜",
+                "dosage": "12g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "细辛",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "紫菀",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "款冬花",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "半夏",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "五味子",
+                "dosage": "3g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "大枣",
+                "dosage": "7枚",
+                "role": "使药"
+            }
+        ],
+        "functions": "宣肺祛痰，下气止咳",
+        "indications": [
+            "寒饮郁肺",
+            "咳嗽气喘",
+            "喉中痰鸣如水鸡声"
+        ],
+        "targetConstitution": "痰湿质",
+        "source": "《金匮要略》",
+        "usage": "水煎服",
+        "cautions": "肺阴虚者禁用"
+    },
+    {
+        "name": "三子养亲汤",
+        "pinyin": "sanziyangqintang",
+        "category": "止咳平喘剂",
+        "composition": [
+            {
+                "herbName": "白芥子",
+                "dosage": "6g",
+                "role": "君药"
+            },
+            {
+                "herbName": "苏子",
+                "dosage": "9g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "莱菔子",
+                "dosage": "9g",
+                "role": "佐药"
+            }
+        ],
+        "functions": "温肺化痰，降气消食",
+        "indications": [
+            "痰壅气逆",
+            "咳嗽喘息",
+            "痰多胸痞",
+            "食少难消"
+        ],
+        "targetConstitution": "痰湿质",
+        "source": "《韩氏医通》",
+        "usage": "微炒，研碎，水煎服",
+        "cautions": "肺肾阴虚咳喘者禁用"
+    },
+    {
+        "name": "橘皮竹茹汤",
+        "pinyin": "jupizhurutang",
+        "category": "理气剂",
+        "composition": [
+            {
+                "herbName": "橘皮",
+                "dosage": "12g",
+                "role": "君药"
+            },
+            {
+                "herbName": "竹茹",
+                "dosage": "12g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "大枣",
+                "dosage": "5枚",
+                "role": "佐药"
+            },
+            {
+                "herbName": "生姜",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "甘草",
+                "dosage": "6g",
+                "role": "使药"
+            },
+            {
+                "herbName": "人参",
+                "dosage": "3g",
+                "role": "佐药"
+            }
+        ],
+        "functions": "降逆止呃，益气清热",
+        "indications": [
+            "胃虚有热",
+            "气逆不降",
+            "呃逆",
+            "干呕"
+        ],
+        "targetConstitution": "气虚质",
+        "source": "《金匮要略》",
+        "usage": "水煎服",
+        "cautions": "寒性呃逆者禁用"
+    },
+    {
+        "name": "丁香柿蒂汤",
+        "pinyin": "dingxiangshiditang",
+        "category": "理气剂",
+        "composition": [
+            {
+                "herbName": "丁香",
+                "dosage": "6g",
+                "role": "君药"
+            },
+            {
+                "herbName": "柿蒂",
+                "dosage": "6g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "人参",
+                "dosage": "3g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "生姜",
+                "dosage": "6g",
+                "role": "使药"
+            }
+        ],
+        "functions": "温中益气，降逆止呃",
+        "indications": [
+            "胃气虚寒",
+            "呃逆不止",
+            "胸脘痞闷",
+            "手足寒冷"
+        ],
+        "targetConstitution": "阳虚质",
+        "source": "《症因脉治》",
+        "usage": "水煎服",
+        "cautions": "胃热呃逆者禁用"
+    },
+    {
+        "name": "苏合香丸",
+        "pinyin": "suhexiangwan",
+        "category": "开窍剂",
+        "composition": [
+            {
+                "herbName": "苏合香",
+                "dosage": "30g",
+                "role": "君药"
+            },
+            {
+                "herbName": "麝香",
+                "dosage": "60g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "冰片",
+                "dosage": "30g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "安息香",
+                "dosage": "60g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "木香",
+                "dosage": "60g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "丁香",
+                "dosage": "60g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "沉香",
+                "dosage": "60g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "香附",
+                "dosage": "60g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "白术",
+                "dosage": "60g",
+                "role": "使药"
+            }
+        ],
+        "functions": "芳香开窍，行气止痛",
+        "indications": [
+            "寒闭证",
+            "突然昏倒",
+            "牙关紧闭",
+            "不省人事"
+        ],
+        "targetConstitution": "阳虚质",
+        "source": "《太平惠民和剂局方》",
+        "usage": "炼蜜为丸，温开水化服",
+        "cautions": "热闭证及孕妇禁用"
+    },
+    {
+        "name": "牛黄清心丸",
+        "pinyin": "niuhuangqingxinwan",
+        "category": "开窍剂",
+        "composition": [
+            {
+                "herbName": "牛黄",
+                "dosage": "25g",
+                "role": "君药"
+            },
+            {
+                "herbName": "黄连",
+                "dosage": "25g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "黄芩",
+                "dosage": "25g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "山栀",
+                "dosage": "25g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "朱砂",
+                "dosage": "10g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "郁金",
+                "dosage": "25g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "冰片",
+                "dosage": "5g",
+                "role": "使药"
+            }
+        ],
+        "functions": "清热解毒，开窍镇惊",
+        "indications": [
+            "热闭证",
+            "高热烦躁",
+            "神昏谵语",
+            "惊厥抽搐"
+        ],
+        "targetConstitution": "湿热质",
+        "source": "《痘疹世医心法》",
+        "usage": "炼蜜为丸",
+        "cautions": "寒闭证及孕妇禁用"
+    },
+    {
+        "name": "紫雪丹",
+        "pinyin": "zixuedan",
+        "category": "开窍剂",
+        "composition": [
+            {
+                "herbName": "石膏",
+                "dosage": "1500g",
+                "role": "君药"
+            },
+            {
+                "herbName": "寒水石",
+                "dosage": "1500g",
+                "role": "君药"
+            },
+            {
+                "herbName": "滑石",
+                "dosage": "1500g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "磁石",
+                "dosage": "1500g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "升麻",
+                "dosage": "500g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "玄参",
+                "dosage": "500g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "甘草",
+                "dosage": "250g",
+                "role": "使药"
+            }
+        ],
+        "functions": "清热开窍，镇痉安神",
+        "indications": [
+            "热闭证",
+            "高热烦躁",
+            "神昏谵语",
+            "痉厥",
+            "小儿惊风"
+        ],
+        "targetConstitution": "湿热质",
+        "source": "《外台秘要》",
+        "usage": "为散剂，温开水调服",
+        "cautions": "孕妇及阳虚欲脱者禁用"
+    },
+    {
+        "name": "至宝丹",
+        "pinyin": "zhibaodan",
+        "category": "开窍剂",
+        "composition": [
+            {
+                "herbName": "犀角",
+                "dosage": "100g",
+                "role": "君药"
+            },
+            {
+                "herbName": "牛黄",
+                "dosage": "50g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "麝香",
+                "dosage": "50g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "安息香",
+                "dosage": "150g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "冰片",
+                "dosage": "50g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "朱砂",
+                "dosage": "100g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "雄黄",
+                "dosage": "50g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "金箔",
+                "dosage": "50片",
+                "role": "使药"
+            },
+            {
+                "herbName": "银箔",
+                "dosage": "50片",
+                "role": "使药"
+            }
+        ],
+        "functions": "化浊开窍，清热解毒",
+        "indications": [
+            "痰热内闭",
+            "神昏谵语",
+            "身热烦躁",
+            "痰盛气粗"
+        ],
+        "targetConstitution": "湿热质",
+        "source": "《太平惠民和剂局方》",
+        "usage": "炼蜜为丸",
+        "cautions": "孕妇禁用；不宜久服"
+    },
+    {
+        "name": "桂枝茯苓丸",
+        "pinyin": "guizhifulingwan",
+        "category": "理血剂",
+        "composition": [
+            {
+                "herbName": "桂枝",
+                "dosage": "等分",
+                "role": "君药"
+            },
+            {
+                "herbName": "茯苓",
+                "dosage": "等分",
+                "role": "臣药"
+            },
+            {
+                "herbName": "牡丹皮",
+                "dosage": "等分",
+                "role": "臣药"
+            },
+            {
+                "herbName": "桃仁",
+                "dosage": "等分",
+                "role": "佐药"
+            },
+            {
+                "herbName": "芍药",
+                "dosage": "等分",
+                "role": "佐药"
+            }
+        ],
+        "functions": "活血化瘀，缓消癥块",
+        "indications": [
+            "妇人癥块",
+            "经闭腹痛",
+            "漏下不止",
+            "妊娠胎动不安"
+        ],
+        "targetConstitution": "血瘀质",
+        "source": "《金匮要略》",
+        "usage": "炼蜜为丸",
+        "cautions": "无血瘀证者慎用"
+    },
+    {
+        "name": "大黄蛰虫丸",
+        "pinyin": "dahuangzechongwan",
+        "category": "理血剂",
+        "composition": [
+            {
+                "herbName": "大黄",
+                "dosage": "300g",
+                "role": "君药"
+            },
+            {
+                "herbName": "蛰虫",
+                "dosage": "30g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "水蛭",
+                "dosage": "60g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "虻虫",
+                "dosage": "45g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "桃仁",
+                "dosage": "120g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "苦杏仁",
+                "dosage": "120g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "生地黄",
+                "dosage": "300g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "干漆",
+                "dosage": "30g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "芍药",
+                "dosage": "120g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "黄芩",
+                "dosage": "60g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "甘草",
+                "dosage": "90g",
+                "role": "使药"
+            }
+        ],
+        "functions": "活血逐瘀，通经消癥",
+        "indications": [
+            "五劳虚极",
+            "干血内结",
+            "肌肤甲错",
+            "两目暗黑"
+        ],
+        "targetConstitution": "血瘀质",
+        "source": "《金匮要略》",
+        "usage": "炼蜜为丸，酒服",
+        "cautions": "孕妇禁服；体虚者慎用"
+    },
+    {
+        "name": "鳖甲煎丸",
+        "pinyin": "biejjianwan",
+        "category": "理血剂",
+        "composition": [
+            {
+                "herbName": "鳖甲",
+                "dosage": "90g",
+                "role": "君药"
+            },
+            {
+                "herbName": "乌扇",
+                "dosage": "22.5g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "黄芩",
+                "dosage": "22.5g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "柴胡",
+                "dosage": "45g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "干姜",
+                "dosage": "22.5g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "大黄",
+                "dosage": "22.5g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "芍药",
+                "dosage": "37.5g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "桂枝",
+                "dosage": "22.5g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "半夏",
+                "dosage": "7.5g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "人参",
+                "dosage": "7.5g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "厚朴",
+                "dosage": "22.5g",
+                "role": "佐药"
+            }
+        ],
+        "functions": "行气活血，祛湿化痰，软坚消癥",
+        "indications": [
+            "久疟不愈",
+            "胁下痞硬",
+            "结为疟母",
+            "肝脾肿大"
+        ],
+        "targetConstitution": "血瘀质",
+        "source": "《金匮要略》",
+        "usage": "烧灼为丸",
+        "cautions": "孕妇禁用"
+    },
+    {
+        "name": "苓桂术甘汤",
+        "pinyin": "lingguizhugangtang",
+        "category": "祛湿剂",
+        "composition": [
+            {
+                "herbName": "茯苓",
+                "dosage": "12g",
+                "role": "君药"
+            },
+            {
+                "herbName": "桂枝",
+                "dosage": "9g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "白术",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "炙甘草",
+                "dosage": "6g",
+                "role": "使药"
+            }
+        ],
+        "functions": "温阳化饮，健脾利湿",
+        "indications": [
+            "痰饮停留中焦",
+            "胸胁支满",
+            "头眩心悸",
+            "咳而短气"
+        ],
+        "targetConstitution": "痰湿质",
+        "source": "《金匮要略》",
+        "usage": "水煎服",
+        "cautions": "阴虚火旺者禁用"
+    },
+    {
+        "name": "实脾散",
+        "pinyin": "shipisan",
+        "category": "祛湿剂",
+        "composition": [
+            {
+                "herbName": "厚朴",
+                "dosage": "30g",
+                "role": "君药"
+            },
+            {
+                "herbName": "白术",
+                "dosage": "30g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "木瓜",
+                "dosage": "30g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "木香",
+                "dosage": "30g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "草果仁",
+                "dosage": "30g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "大腹子",
+                "dosage": "30g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "附子",
+                "dosage": "30g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "茯苓",
+                "dosage": "30g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "干姜",
+                "dosage": "30g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "甘草",
+                "dosage": "15g",
+                "role": "使药"
+            }
+        ],
+        "functions": "温阳健脾，行气利水",
+        "indications": [
+            "阳虚水肿",
+            "身半以下肿甚",
+            "手足不温",
+            "口中不渴"
+        ],
+        "targetConstitution": "阳虚质",
+        "source": "《济生方》",
+        "usage": "生姜大枣煎服",
+        "cautions": "阴虚水肿者禁用"
+    },
+    {
+        "name": "舟车丸",
+        "pinyin": "zhouchewan",
+        "category": "祛湿剂",
+        "composition": [
+            {
+                "herbName": "黑丑",
+                "dosage": "120g",
+                "role": "君药"
+            },
+            {
+                "herbName": "大黄",
+                "dosage": "60g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "甘遂",
+                "dosage": "30g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "大戟",
+                "dosage": "30g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "芫花",
+                "dosage": "30g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "青皮",
+                "dosage": "30g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "陈皮",
+                "dosage": "30g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "木香",
+                "dosage": "15g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "槟榔",
+                "dosage": "15g",
+                "role": "使药"
+            },
+            {
+                "herbName": "轻粉",
+                "dosage": "3g",
+                "role": "使药"
+            }
+        ],
+        "functions": "行气逐水",
+        "indications": [
+            "水肿水胀",
+            "口渴心烦",
+            "大小便秘",
+            "气粗胸满"
+        ],
+        "targetConstitution": "痰湿质",
+        "source": "《景岳全书》",
+        "usage": "为丸剂，空心温水送下",
+        "cautions": "孕妇及体虚者禁用"
+    },
+    {
+        "name": "萆薢分清饮",
+        "pinyin": "bixiefenqingyin",
+        "category": "祛湿剂",
+        "composition": [
+            {
+                "herbName": "川萆薢",
+                "dosage": "12g",
+                "role": "君药"
+            },
+            {
+                "herbName": "益智仁",
+                "dosage": "9g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "石菖蒲",
+                "dosage": "9g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "乌药",
+                "dosage": "9g",
+                "role": "佐药"
+            }
+        ],
+        "functions": "温肾利湿，分清化浊",
+        "indications": [
+            "真元不足",
+            "小便白浊",
+            "频数无度",
+            "凝如膏糊"
+        ],
+        "targetConstitution": "阳虚质",
+        "source": "《丹溪心法》",
+        "usage": "水煎服",
+        "cautions": "湿热白浊者禁用"
+    },
+    {
+        "name": "乌头汤",
+        "pinyin": "wutoutang",
+        "category": "祛风剂",
+        "composition": [
+            {
+                "herbName": "乌头",
+                "dosage": "5枚",
+                "role": "君药"
+            },
+            {
+                "herbName": "麻黄",
+                "dosage": "9g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "芍药",
+                "dosage": "9g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "黄芪",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "炙甘草",
+                "dosage": "9g",
+                "role": "使药"
+            }
+        ],
+        "functions": "温经散寒，除湿止痛",
+        "indications": [
+            "寒湿痹证",
+            "关节剧痛",
+            "不可屈伸",
+            "畏寒肢冷"
+        ],
+        "targetConstitution": "阳虚质",
+        "source": "《金匮要略》",
+        "usage": "蜜煎乌头，水煎服",
+        "cautions": "阴虚有热者禁用"
+    },
+    {
+        "name": "蠲痹汤",
+        "pinyin": "juanbitang",
+        "category": "祛风剂",
+        "composition": [
+            {
+                "herbName": "羌活",
+                "dosage": "9g",
+                "role": "君药"
+            },
+            {
+                "herbName": "独活",
+                "dosage": "9g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "桂心",
+                "dosage": "6g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "秦艽",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "当归",
+                "dosage": "12g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "川芎",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "海风藤",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "桑枝",
+                "dosage": "15g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "乳香",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "木香",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "甘草",
+                "dosage": "6g",
+                "role": "使药"
+            }
+        ],
+        "functions": "祛风除湿，通络止痛",
+        "indications": [
+            "风湿痹证",
+            "肢体关节疼痛",
+            "麻木不仁",
+            "屈伸不利"
+        ],
+        "targetConstitution": "痰湿质",
+        "source": "《妇人良方》",
+        "usage": "生姜大枣煎服",
+        "cautions": "阴虚血燥者慎用"
+    },
+    {
+        "name": "牵正散",
+        "pinyin": "qianzhengsan",
+        "category": "祛风剂",
+        "composition": [
+            {
+                "herbName": "白附子",
+                "dosage": "6g",
+                "role": "君药"
+            },
+            {
+                "herbName": "僵蚕",
+                "dosage": "6g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "全蝎",
+                "dosage": "6g",
+                "role": "佐药"
+            }
+        ],
+        "functions": "祛风化痰，通络止痉",
+        "indications": [
+            "中风口眼歪斜",
+            "面肌抽动",
+            "或面部麻木"
+        ],
+        "targetConstitution": "痰湿质",
+        "source": "《杨氏家藏方》",
+        "usage": "研末，每服3g，热酒调服",
+        "cautions": "气虚血瘀者慎用"
+    },
+    {
+        "name": "玉真散",
+        "pinyin": "yuzhensan",
+        "category": "治风剂",
+        "composition": [
+            {
+                "herbName": "南星",
+                "dosage": "6g",
+                "role": "君药"
+            },
+            {
+                "herbName": "防风",
+                "dosage": "6g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "白芷",
+                "dosage": "6g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "天麻",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "羌活",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "白附子",
+                "dosage": "6g",
+                "role": "佐药"
+            }
+        ],
+        "functions": "祛风化痰，解痉止痛",
+        "indications": [
+            "破伤风",
+            "牙关紧闭",
+            "角弓反张",
+            "抽搐"
+        ],
+        "targetConstitution": "痰湿质",
+        "source": "《外科正宗》",
+        "usage": "热酒调服",
+        "cautions": "孕妇禁用"
+    },
+    {
+        "name": "紫金锭",
+        "pinyin": "zijinding",
+        "category": "开窍剂",
+        "composition": [
+            {
+                "herbName": "山慈菇",
+                "dosage": "60g",
+                "role": "君药"
+            },
+            {
+                "herbName": "五倍子",
+                "dosage": "60g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "雄黄",
+                "dosage": "12g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "红大戟",
+                "dosage": "45g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "麝香",
+                "dosage": "9g",
+                "role": "使药"
+            },
+            {
+                "herbName": "千金子霜",
+                "dosage": "30g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "朱砂",
+                "dosage": "12g",
+                "role": "佐药"
+            }
+        ],
+        "functions": "化痰开窍，辟秽解毒，消肿止痛",
+        "indications": [
+            "中暑昏厥",
+            "脘腹疼痛",
+            "呕吐泄泻",
+            "小儿惊风"
+        ],
+        "targetConstitution": "湿热质",
+        "source": "《片玉心书》",
+        "usage": "磨汁内服或外敷",
+        "cautions": "孕妇禁用"
+    },
+    {
+        "name": "回阳救急汤",
+        "pinyin": "huiyangjiujitang",
+        "category": "温里剂",
+        "composition": [
+            {
+                "herbName": "熟附子",
+                "dosage": "9g",
+                "role": "君药"
+            },
+            {
+                "herbName": "干姜",
+                "dosage": "6g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "肉桂",
+                "dosage": "3g",
+                "role": "臣药"
+            },
+            {
+                "herbName": "人参",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "白术",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "茯苓",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "陈皮",
+                "dosage": "6g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "甘草",
+                "dosage": "3g",
+                "role": "使药"
+            },
+            {
+                "herbName": "五味子",
+                "dosage": "3g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "半夏",
+                "dosage": "9g",
+                "role": "佐药"
+            },
+            {
+                "herbName": "麝香",
+                "dosage": "0.1g",
+                "role": "使药"
+            }
+        ],
+        "functions": "回阳救急，益气生脉",
+        "indications": [
+            "寒邪直中三阴",
+            "真阳衰微",
+            "恶寒蜷卧",
+            "手足厥冷",
+            "脉微欲绝"
+        ],
+        "targetConstitution": "阳虚质",
+        "source": "《伤寒六书》",
+        "usage": "水煎服",
+        "cautions": "热厥者禁用"
     }
 ]
