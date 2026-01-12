@@ -194,22 +194,14 @@ const Profile = () => {
         visible: { opacity: 1, y: 0 }
     };
 
-    // 获取头像 URL (处理相对路径)
+    // 获取头像 URL (处理相对路径和完整URL)
     const getAvatarUrl = (url) => {
         if (!url) return '/avatars/default.jpg';
+        // 如果已经是完整的 URL（包括 COS 的 URL），直接返回
         if (url.startsWith('http')) return url;
-        // 如果是相对路径，且不是默认头像，则拼接后端地址
-        // 注意：这里假设后端运行在 localhost:5000，实际应从环境变量获取
-        // 但由于我们已经在 api.js 中配置了 baseURL，这里如果是相对路径，
-        // 实际上 img src 需要完整的 URL。
-        // 为了简单起见，我们假设 upload 接口返回的是相对路径 /uploads/xxx
-        // 而前端开发服务器配置了代理或者直接访问后端静态资源
-        // 如果是 Vite 开发环境，可能需要处理跨域图片
-        // 暂时直接使用 url，假设后端静态资源已正确配置
-        if (url.startsWith('/uploads/')) {
-            return `http://localhost:5000${url}`;
-        }
-        return url;
+        // 如果是相对路径（旧数据），返回默认头像
+        // 因为云端服务器的本地文件会丢失
+        return '/avatars/default.jpg';
     };
 
     return (

@@ -2,24 +2,19 @@ const express = require('express');
 const router = express.Router();
 const multer = require('multer');
 const path = require('path');
-const fs = require('fs');
+const COS = require('cos-nodejs-sdk-v5');
 
-// 配置存储
-const storage = multer.diskStorage({
-    destination: function (req, file, cb) {
-        const uploadDir = path.join(__dirname, '../../public/uploads');
-        // 确保目录存在
-        if (!fs.existsSync(uploadDir)) {
-            fs.mkdirSync(uploadDir, { recursive: true });
-        }
-        cb(null, uploadDir);
-    },
-    filename: function (req, file, cb) {
-        // 生成唯一文件名: timestamp-random.ext
-        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-        cb(null, 'avatar-' + uniqueSuffix + path.extname(file.originalname));
-    }
+// 腾讯云 COS 配置
+const cos = new COS({
+    SecretId: process.env.COS_SECRET_ID || 'AKIDDIIHlE3uSzObcS9eCwyukhtMvlVWROFvU5',
+    SecretKey: process.env.COS_SECRET_KEY || 'e7OUO8g6OTL0YzEMK6g3HUk3CJBuT4cv'
 });
+
+const COS_BUCKET = process.env.COS_BUCKET || 'tcm-avatars-1393194029';
+const COS_REGION = process.env.COS_REGION || 'ap-shanghai';
+
+// 使用内存存储，文件将保存在 buffer 中
+const storage = multer.memoryStorage();
 
 // 文件过滤器
 const fileFilter = (req, file, cb) => {
@@ -40,20 +35,45 @@ const upload = multer({
 });
 
 /**
- * @route   POST /api/upload/avatar
- * @desc    上传头像
- * @access  Private (需要在前端传递 token，这里简化处理，实际应该加 auth 中间件)
+ * 上传文件到腾讯云 COS
  */
-router.post('/avatar', upload.single('avatar'), (req, res) => {
+const uploadToCOS = (file) => {
+    return new Promise((resolve, reject) => {
+        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+        const fileName = 'avatars/avatar-' + uniqueSuffix + path.extname(file.originalname);
+
+        cos.putObject({
+            Bucket: COS_BUCKET,
+            Region: COS_REGION,
+            Key: fileName,
+            Body: file.buffer,
+            ContentType: file.mimetype
+        }, (err, data) => {
+            if (err) {
+                console.error('COS 上传失败:', err);
+                reject(err);
+            } else {
+                // 返回公网访问 URL
+                const url = `https://${COS_BUCKET}.cos.${COS_REGION}.myqcloud.com/${fileName}`;
+                resolve(url);
+            }
+        });
+    });
+};
+
+/**
+ * @route   POST /api/upload/avatar
+ * @desc    上传头像到腾讯云 COS
+ * @access  Private
+ */
+router.post('/avatar', upload.single('avatar'), async (req, res) => {
     try {
         if (!req.file) {
             return res.status(400).json({ message: '请选择要上传的图片' });
         }
 
-        // 返回文件的访问 URL
-        // 注意：这里假设服务器运行在 localhost:5000，前端会拼接 base URL
-        // 或者返回相对路径，由前端处理
-        const fileUrl = `/uploads/${req.file.filename}`;
+        // 上传到 COS
+        const fileUrl = await uploadToCOS(req.file);
 
         res.json({
             message: '上传成功',
