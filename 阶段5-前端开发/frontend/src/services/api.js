@@ -69,7 +69,24 @@ export const authAPI = {
     getMe: () => api.get('/auth/me'),
 
     // 更新用户个人资料
-    updateProfile: (data) => api.put('/auth/profile', data)
+    updateProfile: (data) => api.put('/auth/profile', data),
+
+    // 上传头像
+    uploadAvatar: (file) => {
+        const formData = new FormData();
+        formData.append('avatar', file);
+        return api.post('/upload/avatar', formData, {
+            headers: {
+                'Content-Type': 'multipart/form-data'
+            }
+        });
+    },
+
+    // 获取用户统计数据
+    getUserStats: () => api.get('/auth/stats'),
+
+    // 切换收藏状态
+    toggleFavorite: (id) => api.put(`/auth/favorites/${id}`)
 };
 
 // Community API

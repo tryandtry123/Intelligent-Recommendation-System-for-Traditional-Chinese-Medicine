@@ -11,7 +11,7 @@ const Knowledge = require('../models/Knowledge');
  */
 const getArticles = async (req, res) => {
     try {
-        const { category, page = 1, limit = 10, search } = req.query;
+        const { category, page = 1, limit = 50, search } = req.query;
 
         // 构建查询条件
         let query = { isPublished: true };

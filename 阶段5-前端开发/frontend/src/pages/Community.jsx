@@ -124,8 +124,8 @@ const Community = () => {
                             key={idx}
                             onClick={(e) => handleTagClick(tag, e)}
                             className={`px-3 py-1 rounded-full text-sm transition ${selectedTag === tag
-                                    ? 'bg-emerald-600 text-white'
-                                    : 'bg-gray-100 text-gray-600 hover:bg-emerald-100'
+                                ? 'bg-emerald-600 text-white'
+                                : 'bg-gray-100 text-gray-600 hover:bg-emerald-100'
                                 }`}
                         >
                             #{tag}
@@ -183,7 +183,7 @@ const Community = () => {
                                     <p className="text-gray-600 line-clamp-2 mb-4">{post.content}</p>
                                     <div className="flex items-center gap-4 text-sm text-gray-500">
                                         <span className="flex items-center gap-1">
-                                            <img src={post.author?.avatar || "https://ui-avatars.com/api/?name=" + post.author?.username} alt="avatar" className="w-5 h-5 rounded-full" />
+                                            <img src={post.author?.profile?.avatar && post.author.profile.avatar !== '/avatars/default.jpg' ? (post.author.profile.avatar.startsWith('/uploads/') ? `http://localhost:5000${post.author.profile.avatar}` : post.author.profile.avatar) : `https://ui-avatars.com/api/?name=${post.author?.username || 'U'}`} alt="avatar" className="w-5 h-5 rounded-full" />
                                             {post.author?.username || '匿名用户'}
                                         </span>
                                         <span>{new Date(post.createdAt).toLocaleDateString()}</span>

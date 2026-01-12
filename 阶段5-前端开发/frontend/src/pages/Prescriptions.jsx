@@ -1,24 +1,30 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import api from '../services/api';
+import api, { authAPI } from '../services/api';
+import { useAuth } from '../contexts/AuthContext';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, BookOpen, ChevronRight, X, Tag } from 'lucide-react';
+import { Search, BookOpen, ChevronRight, X, Tag, Heart } from 'lucide-react';
 import PrescriptionModal from '../components/PrescriptionModal';
 
 const Prescriptions = () => {
     const [searchParams] = useSearchParams();
+    const { user, updateProfile } = useAuth(); // 获取用户信息以检查收藏状态
     const [prescriptions, setPrescriptions] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState(searchParams.get('search') || '');
     const [selectedCategory, setSelectedCategory] = useState('全部');
     const [selectedPrescription, setSelectedPrescription] = useState(null);
+    const [favorites, setFavorites] = useState([]);
 
     // 提取所有分类
     const categories = ['全部', ...new Set(prescriptions.map(p => p.category.split('-')[0]))];
 
     useEffect(() => {
         fetchPrescriptions();
-    }, []);
+        if (user) {
+            fetchFavorites();
+        }
+    }, [user]);
 
     // 监听 URL 参数变化
     useEffect(() => {
@@ -30,7 +36,7 @@ const Prescriptions = () => {
 
     const fetchPrescriptions = async () => {
         try {
-            const response = await api.get('/prescriptions?limit=100');
+            const response = await api.get('/prescriptions?limit=500');
             if (response.data.success) {
                 setPrescriptions(response.data.data);
             }
@@ -38,6 +44,34 @@ const Prescriptions = () => {
             console.error('获取方剂失败:', error);
         } finally {
             setLoading(false);
+        }
+    };
+
+    const fetchFavorites = async () => {
+        try {
+            const res = await authAPI.getMe();
+            if (res.data.success) {
+                setFavorites(res.data.data.favorites || []);
+            }
+        } catch (error) {
+            console.error('获取收藏失败:', error);
+        }
+    };
+
+    const toggleFavorite = async (e, prescriptionId) => {
+        e.stopPropagation(); // 防止触发卡片点击
+        if (!user) {
+            alert('请先登录');
+            return;
+        }
+
+        try {
+            const res = await authAPI.toggleFavorite(prescriptionId);
+            if (res.data.success) {
+                setFavorites(res.data.favorites);
+            }
+        } catch (error) {
+            console.error('操作失败:', error);
         }
     };
 
@@ -80,8 +114,6 @@ const Prescriptions = () => {
                     </div>
 
                     {/* 分类标签 */}
-
-                    {/* 分类标签 */}
                     <div className="flex flex-wrap justify-center gap-3 max-w-4xl mx-auto px-4">
                         {categories.map(cat => (
                             <motion.button
@@ -107,47 +139,60 @@ const Prescriptions = () => {
                     <div className="text-center py-20 text-gray-500">加载中...</div>
                 ) : (
                     <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {filteredPrescriptions.map((prescription, index) => (
-                            <motion.div
-                                key={prescription._id}
-                                initial={{ opacity: 0, y: 20 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ delay: index * 0.05 }}
-                                whileHover={{ y: -5 }}
-                                onClick={() => setSelectedPrescription(prescription)}
-                                className="glass-card p-6 cursor-pointer group hover:shadow-xl transition-all border-l-4 border-l-transparent hover:border-l-primary"
-                            >
-                                <div className="flex justify-between items-start mb-4">
-                                    <div>
-                                        <h3 className="text-xl font-bold text-gray-800 group-hover:text-primary transition-colors">
-                                            {prescription.name}
-                                        </h3>
-                                        <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded mt-1 inline-block">
-                                            {prescription.category}
-                                        </span>
-                                    </div>
-                                    <BookOpen className="w-5 h-5 text-gray-300 group-hover:text-primary transition-colors" />
-                                </div>
-
-                                <div className="mb-4">
-                                    <div className="text-sm text-gray-500 mb-1">组成：</div>
-                                    <div className="flex flex-wrap gap-1">
-                                        {prescription.composition.slice(0, 5).map((item, i) => (
-                                            <span key={i} className="text-sm font-medium text-gray-700">
-                                                {item.herbName}
-                                                {i < prescription.composition.length - 1 && i < 4 ? '、' : ''}
+                        {filteredPrescriptions.map((prescription, index) => {
+                            const isFavorited = favorites.includes(prescription._id);
+                            return (
+                                <motion.div
+                                    key={prescription._id}
+                                    initial={{ opacity: 0, y: 20 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    transition={{ delay: index * 0.05 }}
+                                    whileHover={{ y: -5 }}
+                                    onClick={() => setSelectedPrescription(prescription)}
+                                    className="glass-card p-6 cursor-pointer group hover:shadow-xl transition-all border-l-4 border-l-transparent hover:border-l-primary relative"
+                                >
+                                    <div className="flex justify-between items-start mb-4">
+                                        <div>
+                                            <h3 className="text-xl font-bold text-gray-800 group-hover:text-primary transition-colors">
+                                                {prescription.name}
+                                            </h3>
+                                            <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded mt-1 inline-block">
+                                                {prescription.category}
                                             </span>
-                                        ))}
-                                        {prescription.composition.length > 5 && <span className="text-sm text-gray-400">等</span>}
+                                        </div>
+                                        <div className="flex gap-2">
+                                            <motion.button
+                                                whileHover={{ scale: 1.1 }}
+                                                whileTap={{ scale: 0.9 }}
+                                                onClick={(e) => toggleFavorite(e, prescription._id)}
+                                                className={`p-2 rounded-full transition-colors ${isFavorited ? 'text-red-500 bg-red-50' : 'text-gray-300 hover:text-red-400 hover:bg-red-50'}`}
+                                            >
+                                                <Heart className={`w-5 h-5 ${isFavorited ? 'fill-current' : ''}`} />
+                                            </motion.button>
+                                            <BookOpen className="w-5 h-5 text-gray-300 group-hover:text-primary transition-colors mt-2" />
+                                        </div>
                                     </div>
-                                </div>
 
-                                <div className="text-sm text-gray-600 line-clamp-2 bg-primary/5 p-3 rounded">
-                                    <span className="font-bold text-primary/80">功效：</span>
-                                    {prescription.functions}
-                                </div>
-                            </motion.div>
-                        ))}
+                                    <div className="mb-4">
+                                        <div className="text-sm text-gray-500 mb-1">组成：</div>
+                                        <div className="flex flex-wrap gap-1">
+                                            {prescription.composition.slice(0, 5).map((item, i) => (
+                                                <span key={i} className="text-sm font-medium text-gray-700">
+                                                    {item.herbName}
+                                                    {i < prescription.composition.length - 1 && i < 4 ? '、' : ''}
+                                                </span>
+                                            ))}
+                                            {prescription.composition.length > 5 && <span className="text-sm text-gray-400">等</span>}
+                                        </div>
+                                    </div>
+
+                                    <div className="text-sm text-gray-600 line-clamp-2 bg-primary/5 p-3 rounded">
+                                        <span className="font-bold text-primary/80">功效：</span>
+                                        {prescription.functions}
+                                    </div>
+                                </motion.div>
+                            );
+                        })}
                     </div>
                 )}
             </div>

@@ -1,21 +1,33 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../contexts/AuthContext';
-import { motion } from 'framer-motion';
-import { User, Mail, Calendar, UserCircle, Save, AlertCircle, CheckCircle2, Heart, Sparkles } from 'lucide-react';
+import { authAPI } from '../services/api';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+    User, Mail, Calendar, UserCircle, Save, AlertCircle, CheckCircle2,
+    Heart, Sparkles, Camera, Activity, BookOpen, History,
+    ChevronRight, Shield, Star, TrendingUp, Stethoscope
+} from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 // 体质描述和颜色映射
 const constitutionInfo = {
-    '平和质': { color: 'green', emoji: '🌿', desc: '阴阳气血调和，体质平衡' },
-    '气虚质': { color: 'amber', emoji: '💨', desc: '气力不足，容易疲乏' },
-    '阳虚质': { color: 'blue', emoji: '❄️', desc: '阳气不足，畏寒怕冷' },
-    '阴虚质': { color: 'orange', emoji: '🔥', desc: '阴液亏少，口干手热' },
-    '痰湿质': { color: 'slate', emoji: '💧', desc: '痰湿凝聚，体形偏胖' },
-    '湿热质': { color: 'yellow', emoji: '🌡️', desc: '湿热内蕴，面油易痘' },
-    '血瘀质': { color: 'purple', emoji: '🩸', desc: '血行不畅，肤色晦暗' },
-    '气郁质': { color: 'indigo', emoji: '😔', desc: '气机郁滞，情绪低落' },
-    '特禀质': { color: 'pink', emoji: '🌸', desc: '先天禀赋异常，易过敏' }
+    '平和质': { color: 'from-emerald-400 to-green-500', emoji: '🌿', desc: '阴阳气血调和，体质平衡', lightBg: 'bg-emerald-50', textColor: 'text-emerald-700' },
+    '气虚质': { color: 'from-amber-400 to-yellow-500', emoji: '💨', desc: '气力不足，容易疲乏', lightBg: 'bg-amber-50', textColor: 'text-amber-700' },
+    '阳虚质': { color: 'from-blue-400 to-cyan-500', emoji: '❄️', desc: '阳气不足，畏寒怕冷', lightBg: 'bg-blue-50', textColor: 'text-blue-700' },
+    '阴虚质': { color: 'from-orange-400 to-red-500', emoji: '🔥', desc: '阴液亏少，口干手热', lightBg: 'bg-orange-50', textColor: 'text-orange-700' },
+    '痰湿质': { color: 'from-slate-400 to-gray-500', emoji: '💧', desc: '痰湿凝聚，体形偏胖', lightBg: 'bg-slate-50', textColor: 'text-slate-700' },
+    '湿热质': { color: 'from-yellow-400 to-orange-500', emoji: '🌡️', desc: '湿热内蕴，面油易痘', lightBg: 'bg-yellow-50', textColor: 'text-yellow-700' },
+    '血瘀质': { color: 'from-purple-400 to-violet-500', emoji: '🩸', desc: '血行不畅，肤色晦暗', lightBg: 'bg-purple-50', textColor: 'text-purple-700' },
+    '气郁质': { color: 'from-indigo-400 to-blue-500', emoji: '😔', desc: '气机郁滞，情绪低落', lightBg: 'bg-indigo-50', textColor: 'text-indigo-700' },
+    '特禀质': { color: 'from-pink-400 to-rose-500', emoji: '🌸', desc: '先天禀赋异常，易过敏', lightBg: 'bg-pink-50', textColor: 'text-pink-700' }
 };
+
+// 快捷入口配置
+const quickActions = [
+    { icon: Stethoscope, label: '智能辨证', path: '/recommend', color: 'from-primary to-emerald-500' },
+    { icon: History, label: '诊断历史', path: '/history', color: 'from-amber-500 to-orange-500' },
+    { icon: BookOpen, label: '中医知识', path: '/knowledge', color: 'from-blue-500 to-cyan-500' }
+];
 
 const Profile = () => {
     const { user, updateProfile } = useAuth();
@@ -28,8 +40,14 @@ const Profile = () => {
             avatar: ''
         }
     });
+    const [stats, setStats] = useState({
+        diagnosisCount: 0,
+        favoriteCount: 0
+    });
     const [loading, setLoading] = useState(false);
+    const [uploading, setUploading] = useState(false);
     const [message, setMessage] = useState({ type: '', text: '' });
+    const fileInputRef = useRef(null);
 
     useEffect(() => {
         if (user) {
@@ -42,8 +60,20 @@ const Profile = () => {
                     avatar: user.profile?.avatar || '/avatars/default.jpg'
                 }
             });
+            fetchStats();
         }
     }, [user]);
+
+    const fetchStats = async () => {
+        try {
+            const res = await authAPI.getUserStats();
+            if (res.data.success) {
+                setStats(res.data.data);
+            }
+        } catch (error) {
+            console.error('获取统计数据失败:', error);
+        }
+    };
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -61,6 +91,62 @@ const Profile = () => {
                 ...prev,
                 [name]: value
             }));
+        }
+    };
+
+    const handleAvatarClick = () => {
+        fileInputRef.current.click();
+    };
+
+    const handleFileChange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        // 验证文件类型
+        if (!file.type.startsWith('image/')) {
+            setMessage({ type: 'error', text: '请上传图片文件' });
+            return;
+        }
+
+        // 验证文件大小 (5MB)
+        if (file.size > 5 * 1024 * 1024) {
+            setMessage({ type: 'error', text: '图片大小不能超过 5MB' });
+            return;
+        }
+
+        setUploading(true);
+        try {
+            // 1. 上传图片
+            const uploadRes = await authAPI.uploadAvatar(file);
+            const avatarUrl = uploadRes.data.url;
+
+            // 2. 更新用户资料
+            const newProfile = {
+                ...formData,
+                profile: {
+                    ...formData.profile,
+                    avatar: avatarUrl
+                }
+            };
+
+            // 立即更新本地状态以显示新头像
+            setFormData(newProfile);
+
+            // 3. 保存到后端
+            await updateProfile(newProfile);
+            setMessage({ type: 'success', text: '头像更新成功！' });
+        } catch (error) {
+            console.error('上传头像失败:', error);
+            setMessage({
+                type: 'error',
+                text: error.response?.data?.message || '头像上传失败，请稍后重试'
+            });
+        } finally {
+            setUploading(false);
+            // 清空 input 防止重复选择同一文件不触发 onChange
+            if (fileInputRef.current) {
+                fileInputRef.current.value = '';
+            }
         }
     };
 
@@ -92,181 +178,408 @@ const Profile = () => {
         '湿热质', '血瘀质', '气郁质', '特禀质'
     ];
 
-    return (
-        <div className="max-w-4xl mx-auto py-12 px-4">
-            <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="glass-card p-8 md:p-12"
-            >
-                <div className="flex items-center gap-4 mb-10 border-b border-gray-100 pb-6">
-                    <div className="p-3 bg-primary/10 rounded-2xl">
-                        <UserCircle className="w-8 h-8 text-primary" />
-                    </div>
-                    <div>
-                        <h1 className="text-3xl font-bold text-gray-800">个人资料</h1>
-                        <p className="text-gray-500">管理您的账户信息和个人偏好</p>
-                    </div>
-                </div>
+    // 容器动画
+    const containerVariants = {
+        hidden: { opacity: 0 },
+        visible: {
+            opacity: 1,
+            transition: {
+                staggerChildren: 0.1
+            }
+        }
+    };
 
-                <form onSubmit={handleSubmit} className="space-y-8">
-                    {/* 体质选择区域 */}
-                    <div className="mb-6">
-                        <div className="flex items-center gap-2 mb-4">
-                            <Heart className="w-5 h-5 text-primary" />
-                            <h2 className="text-lg font-bold text-gray-800">我的体质</h2>
+    const itemVariants = {
+        hidden: { opacity: 0, y: 20 },
+        visible: { opacity: 1, y: 0 }
+    };
+
+    // 获取头像 URL (处理相对路径)
+    const getAvatarUrl = (url) => {
+        if (!url) return '/avatars/default.jpg';
+        if (url.startsWith('http')) return url;
+        // 如果是相对路径，且不是默认头像，则拼接后端地址
+        // 注意：这里假设后端运行在 localhost:5000，实际应从环境变量获取
+        // 但由于我们已经在 api.js 中配置了 baseURL，这里如果是相对路径，
+        // 实际上 img src 需要完整的 URL。
+        // 为了简单起见，我们假设 upload 接口返回的是相对路径 /uploads/xxx
+        // 而前端开发服务器配置了代理或者直接访问后端静态资源
+        // 如果是 Vite 开发环境，可能需要处理跨域图片
+        // 暂时直接使用 url，假设后端静态资源已正确配置
+        if (url.startsWith('/uploads/')) {
+            return `http://localhost:5000${url}`;
+        }
+        return url;
+    };
+
+    return (
+        <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-emerald-50/30 py-8 px-4">
+            <motion.div
+                className="max-w-6xl mx-auto"
+                variants={containerVariants}
+                initial="hidden"
+                animate="visible"
+            >
+                {/* 顶部头像卡片 */}
+                <motion.div
+                    variants={itemVariants}
+                    className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-primary via-emerald-600 to-teal-500 p-8 mb-8 shadow-2xl"
+                >
+                    {/* 背景装饰 */}
+                    <div className="absolute inset-0 overflow-hidden">
+                        <div className="absolute -top-1/2 -right-1/4 w-96 h-96 bg-white/10 rounded-full blur-3xl"></div>
+                        <div className="absolute -bottom-1/2 -left-1/4 w-96 h-96 bg-white/10 rounded-full blur-3xl"></div>
+                        <div className="absolute top-0 left-0 w-full h-full bg-[url('data:image/svg+xml,%3Csvg%20width%3D%2260%22%20height%3D%2260%22%20viewBox%3D%220%200%2060%2060%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cg%20fill%3D%22none%22%20fill-rule%3D%22evenodd%22%3E%3Cg%20fill%3D%22%23ffffff%22%20fill-opacity%3D%220.05%22%3E%3Cpath%20d%3D%22M36%2034v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6%2034v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6%204V0H4v4H0v2h4v4h2V6h4V4H6z%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E')] opacity-30"></div>
+                    </div>
+
+                    <div className="relative flex flex-col md:flex-row items-center gap-8">
+                        {/* 头像 */}
+                        <div className="relative group">
+                            <div className="w-32 h-32 rounded-full bg-white/20 backdrop-blur-sm p-1.5 ring-4 ring-white/30">
+                                <div className="w-full h-full rounded-full bg-gradient-to-br from-white/90 to-white/70 flex items-center justify-center overflow-hidden">
+                                    {formData.profile.avatar && formData.profile.avatar !== '/avatars/default.jpg' ? (
+                                        <img
+                                            src={getAvatarUrl(formData.profile.avatar)}
+                                            alt="Avatar"
+                                            className="w-full h-full object-cover"
+                                        />
+                                    ) : (
+                                        <span className="text-5xl font-bold text-primary/30">
+                                            {formData.username?.charAt(0)?.toUpperCase() || 'U'}
+                                        </span>
+                                    )}
+                                </div>
+                            </div>
+                            <input
+                                type="file"
+                                ref={fileInputRef}
+                                onChange={handleFileChange}
+                                accept="image/*"
+                                className="hidden"
+                            />
+                            <motion.button
+                                onClick={handleAvatarClick}
+                                whileHover={{ scale: 1.1 }}
+                                whileTap={{ scale: 0.95 }}
+                                disabled={uploading}
+                                className="absolute bottom-0 right-0 w-10 h-10 bg-white rounded-full shadow-lg flex items-center justify-center text-primary hover:bg-gray-50 transition-colors disabled:opacity-70 disabled:cursor-not-allowed"
+                            >
+                                {uploading ? (
+                                    <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+                                ) : (
+                                    <Camera className="w-5 h-5" />
+                                )}
+                            </motion.button>
                         </div>
 
-                        <div className="grid md:grid-cols-2 gap-6">
-                            {/* 体质下拉选择 */}
-                            <div className="space-y-2">
-                                <label className="text-sm font-semibold text-gray-700">
-                                    体质类型
-                                </label>
-                                <select
-                                    name="constitution"
-                                    value={formData.constitution || ''}
-                                    onChange={handleChange}
-                                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all bg-white cursor-pointer"
+                        {/* 用户信息 */}
+                        <div className="text-center md:text-left flex-1">
+                            <h1 className="text-3xl md:text-4xl font-bold text-white mb-2">
+                                {formData.username || '用户'}
+                            </h1>
+                            <p className="text-white/80 text-lg mb-4">{user?.email}</p>
+
+                            {/* 体质标签 */}
+                            {constitutionData && (
+                                <motion.div
+                                    initial={{ opacity: 0, scale: 0.9 }}
+                                    animate={{ opacity: 1, scale: 1 }}
+                                    className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/20 backdrop-blur-sm border border-white/30"
                                 >
-                                    <option value="">请选择体质...</option>
-                                    {constitutionOptions.map(option => (
-                                        <option key={option} value={option}>
-                                            {constitutionInfo[option]?.emoji} {option}
-                                        </option>
-                                    ))}
-                                </select>
-                                <p className="text-xs text-gray-400">
-                                    可通过「智能辨证」测试获取，或手动选择
-                                </p>
+                                    <span className="text-2xl">{constitutionData.emoji}</span>
+                                    <span className="text-white font-semibold">{selectedConstitution}</span>
+                                </motion.div>
+                            )}
+                        </div>
+
+                        {/* 统计数据 */}
+                        <div className="flex gap-6 md:gap-8">
+                            <div className="text-center">
+                                <div className="text-3xl font-bold text-white">{stats.diagnosisCount}</div>
+                                <div className="text-white/70 text-sm">诊断记录</div>
+                            </div>
+                            <div className="text-center">
+                                <div className="text-3xl font-bold text-white">{stats.favoriteCount}</div>
+                                <div className="text-white/70 text-sm">收藏方剂</div>
+                            </div>
+                            <div className="text-center">
+                                <div className="text-3xl font-bold text-white">
+                                    {formData.profile.age || '--'}
+                                </div>
+                                <div className="text-white/70 text-sm">年龄</div>
+                            </div>
+                        </div>
+                    </div>
+                </motion.div>
+
+                {/* 快捷入口 */}
+                <motion.div variants={itemVariants} className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                    {quickActions.map((action, index) => (
+                        <Link key={index} to={action.path}>
+                            <motion.div
+                                whileHover={{ scale: 1.02, y: -4 }}
+                                whileTap={{ scale: 0.98 }}
+                                className="relative overflow-hidden rounded-2xl bg-white p-5 shadow-sm hover:shadow-xl transition-all cursor-pointer group border border-gray-100"
+                            >
+                                <div className={`absolute inset-0 bg-gradient-to-r ${action.color} opacity-0 group-hover:opacity-5 transition-opacity`}></div>
+                                <div className={`w-12 h-12 rounded-xl bg-gradient-to-r ${action.color} flex items-center justify-center mb-3 shadow-lg`}>
+                                    <action.icon className="w-6 h-6 text-white" />
+                                </div>
+                                <h3 className="font-bold text-gray-800 group-hover:text-primary transition-colors">
+                                    {action.label}
+                                </h3>
+                                <ChevronRight className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300 group-hover:text-primary group-hover:translate-x-1 transition-all" />
+                            </motion.div>
+                        </Link>
+                    ))}
+                </motion.div>
+
+                {/* 主内容区域 */}
+                <div className="grid lg:grid-cols-3 gap-8">
+                    {/* 左侧：体质信息卡片 */}
+                    <motion.div variants={itemVariants} className="lg:col-span-1">
+                        <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+                            <div className="p-6 border-b border-gray-100">
+                                <div className="flex items-center gap-3">
+                                    <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                                        <Heart className="w-5 h-5 text-primary" />
+                                    </div>
+                                    <div>
+                                        <h2 className="text-lg font-bold text-gray-800">我的体质</h2>
+                                        <p className="text-xs text-gray-400">中医体质辨识</p>
+                                    </div>
+                                </div>
                             </div>
 
-                            {/* 体质描述展示 */}
-                            <div className="flex items-center">
+                            <div className="p-6">
                                 {constitutionData ? (
-                                    <div className="flex items-center gap-3 p-4 rounded-xl bg-primary/5 border border-primary/10 w-full">
-                                        <span className="text-3xl">{constitutionData.emoji}</span>
-                                        <div>
-                                            <h3 className="font-bold text-gray-800">{selectedConstitution}</h3>
-                                            <p className="text-sm text-gray-600">{constitutionData.desc}</p>
+                                    <motion.div
+                                        initial={{ opacity: 0, y: 10 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        className="text-center"
+                                    >
+                                        <div className={`w-24 h-24 mx-auto mb-4 rounded-full bg-gradient-to-r ${constitutionData.color} flex items-center justify-center shadow-lg`}>
+                                            <span className="text-5xl">{constitutionData.emoji}</span>
                                         </div>
-                                    </div>
+                                        <h3 className="text-2xl font-bold text-gray-800 mb-2">{selectedConstitution}</h3>
+                                        <p className="text-gray-500 mb-6">{constitutionData.desc}</p>
+
+                                        <div className={`${constitutionData.lightBg} rounded-2xl p-4`}>
+                                            <div className="flex items-center justify-center gap-2 mb-2">
+                                                <Star className={`w-4 h-4 ${constitutionData.textColor}`} />
+                                                <span className={`text-sm font-semibold ${constitutionData.textColor}`}>养生建议</span>
+                                            </div>
+                                            <p className="text-sm text-gray-600">根据您的体质特点，建议适当调理饮食起居，保持身心平衡。</p>
+                                        </div>
+                                    </motion.div>
                                 ) : (
-                                    <div className="p-4 rounded-xl bg-gray-50 border border-gray-100 w-full text-center">
-                                        <p className="text-gray-400 text-sm">选择体质后显示描述</p>
+                                    <div className="text-center py-8">
+                                        <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-gray-100 flex items-center justify-center">
+                                            <Sparkles className="w-10 h-10 text-gray-300" />
+                                        </div>
+                                        <p className="text-gray-400 mb-4">尚未设置体质信息</p>
+                                        <Link
+                                            to="/recommendation"
+                                            className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-xl hover:bg-primary/90 transition-colors"
+                                        >
+                                            <Stethoscope className="w-4 h-4" />
+                                            立即测试
+                                        </Link>
                                     </div>
                                 )}
                             </div>
                         </div>
-                    </div>
 
-                    {/* 基本信息 */}
-                    <div className="grid md:grid-cols-2 gap-8">
-                        <div className="space-y-2">
-                            <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                                <User className="w-4 h-4" />
-                                用户名
-                            </label>
-                            <input
-                                type="text"
-                                name="username"
-                                value={formData.username}
-                                onChange={handleChange}
-                                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all"
-                                placeholder="请输入用户名"
-                                required
-                            />
-                        </div>
+                    </motion.div>
 
-                        <div className="space-y-2">
-                            <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                                <Mail className="w-4 h-4" />
-                                电子邮箱
-                            </label>
-                            <input
-                                type="email"
-                                value={user?.email}
-                                disabled
-                                className="w-full px-4 py-3 rounded-xl border border-gray-100 bg-gray-50 text-gray-400 cursor-not-allowed outline-none"
-                            />
-                            <p className="text-[10px] text-gray-400">邮箱地址暂不支持修改</p>
-                        </div>
-                    </div>
-
-                    {/* 详细资料 */}
-                    <div className="grid md:grid-cols-2 gap-8">
-                        <div className="space-y-2">
-                            <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                                <Calendar className="w-4 h-4" />
-                                年龄
-                            </label>
-                            <input
-                                type="number"
-                                name="profile.age"
-                                value={formData.profile.age}
-                                onChange={handleChange}
-                                min="1"
-                                max="120"
-                                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all"
-                                placeholder="请输入年龄"
-                            />
-                        </div>
-
-                        <div className="space-y-2">
-                            <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                                <UserCircle className="w-4 h-4" />
-                                性别
-                            </label>
-                            <div className="flex gap-4">
-                                {['男', '女', '其他'].map((option) => (
-                                    <label key={option} className="flex-1">
-                                        <input
-                                            type="radio"
-                                            name="profile.gender"
-                                            value={option}
-                                            checked={formData.profile.gender === option}
-                                            onChange={handleChange}
-                                            className="sr-only peer"
-                                        />
-                                        <div className="text-center py-3 rounded-xl border border-gray-200 cursor-pointer peer-checked:bg-primary/10 peer-checked:border-primary peer-checked:text-primary hover:bg-gray-50 transition-all">
-                                            {option}
-                                        </div>
-                                    </label>
-                                ))}
+                    {/* 右侧：编辑表单 */}
+                    <motion.div variants={itemVariants} className="lg:col-span-2">
+                        <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+                            <div className="p-6 border-b border-gray-100">
+                                <div className="flex items-center gap-3">
+                                    <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                                        <UserCircle className="w-5 h-5 text-primary" />
+                                    </div>
+                                    <div>
+                                        <h2 className="text-lg font-bold text-gray-800">编辑资料</h2>
+                                        <p className="text-xs text-gray-400">更新您的个人信息</p>
+                                    </div>
+                                </div>
                             </div>
+
+                            <form onSubmit={handleSubmit} className="p-6 space-y-6">
+                                {/* 体质选择 */}
+                                <div className="space-y-3">
+                                    <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+                                        <Heart className="w-4 h-4 text-primary" />
+                                        体质类型
+                                    </label>
+                                    <div className="grid grid-cols-3 gap-3">
+                                        {constitutionOptions.map(option => {
+                                            const info = constitutionInfo[option];
+                                            const isSelected = formData.constitution === option;
+                                            return (
+                                                <motion.button
+                                                    key={option}
+                                                    type="button"
+                                                    whileHover={{ scale: 1.02 }}
+                                                    whileTap={{ scale: 0.98 }}
+                                                    onClick={() => setFormData(prev => ({ ...prev, constitution: option }))}
+                                                    className={`relative p-3 rounded-xl border-2 transition-all ${isSelected
+                                                        ? 'border-primary bg-primary/5 shadow-md'
+                                                        : 'border-gray-100 hover:border-gray-200 bg-white'
+                                                        }`}
+                                                >
+                                                    <div className="text-center">
+                                                        <span className="text-2xl block mb-1">{info.emoji}</span>
+                                                        <span className={`text-sm font-medium ${isSelected ? 'text-primary' : 'text-gray-600'}`}>
+                                                            {option}
+                                                        </span>
+                                                    </div>
+                                                    {isSelected && (
+                                                        <motion.div
+                                                            layoutId="selectedIndicator"
+                                                            className="absolute -top-1 -right-1 w-5 h-5 bg-primary rounded-full flex items-center justify-center"
+                                                        >
+                                                            <CheckCircle2 className="w-3 h-3 text-white" />
+                                                        </motion.div>
+                                                    )}
+                                                </motion.button>
+                                            );
+                                        })}
+                                    </div>
+                                    <p className="text-xs text-gray-400 flex items-center gap-1">
+                                        <Sparkles className="w-3 h-3" />
+                                        可通过「智能辨证」测试获取，或手动选择
+                                    </p>
+                                </div>
+
+                                {/* 基本信息 */}
+                                <div className="grid md:grid-cols-2 gap-6">
+                                    <div className="space-y-2">
+                                        <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+                                            <User className="w-4 h-4" />
+                                            用户名
+                                        </label>
+                                        <input
+                                            type="text"
+                                            name="username"
+                                            value={formData.username}
+                                            onChange={handleChange}
+                                            className="w-full px-4 py-3.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all bg-gray-50 focus:bg-white"
+                                            placeholder="请输入用户名"
+                                            required
+                                        />
+                                    </div>
+
+                                    <div className="space-y-2">
+                                        <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+                                            <Mail className="w-4 h-4" />
+                                            电子邮箱
+                                        </label>
+                                        <input
+                                            type="email"
+                                            value={user?.email}
+                                            disabled
+                                            className="w-full px-4 py-3.5 rounded-xl border border-gray-100 bg-gray-100 text-gray-400 cursor-not-allowed outline-none"
+                                        />
+                                        <p className="text-[10px] text-gray-400">邮箱地址暂不支持修改</p>
+                                    </div>
+                                </div>
+
+                                {/* 详细资料 */}
+                                <div className="grid md:grid-cols-2 gap-6">
+                                    <div className="space-y-2">
+                                        <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+                                            <Calendar className="w-4 h-4" />
+                                            年龄
+                                        </label>
+                                        <input
+                                            type="number"
+                                            name="profile.age"
+                                            value={formData.profile.age}
+                                            onChange={handleChange}
+                                            min="1"
+                                            max="120"
+                                            className="w-full px-4 py-3.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all bg-gray-50 focus:bg-white"
+                                            placeholder="请输入年龄"
+                                        />
+                                    </div>
+
+                                    <div className="space-y-2">
+                                        <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+                                            <UserCircle className="w-4 h-4" />
+                                            性别
+                                        </label>
+                                        <div className="flex gap-3">
+                                            {[
+                                                { value: '男', icon: '👨' },
+                                                { value: '女', icon: '👩' },
+                                                { value: '其他', icon: '🧑' }
+                                            ].map((option) => (
+                                                <label key={option.value} className="flex-1">
+                                                    <input
+                                                        type="radio"
+                                                        name="profile.gender"
+                                                        value={option.value}
+                                                        checked={formData.profile.gender === option.value}
+                                                        onChange={handleChange}
+                                                        className="sr-only peer"
+                                                    />
+                                                    <div className="text-center py-3.5 rounded-xl border-2 border-gray-100 cursor-pointer peer-checked:bg-primary/5 peer-checked:border-primary peer-checked:text-primary hover:bg-gray-50 transition-all flex items-center justify-center gap-2">
+                                                        <span>{option.icon}</span>
+                                                        <span className="font-medium">{option.value}</span>
+                                                    </div>
+                                                </label>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* 提示信息 */}
+                                <AnimatePresence>
+                                    {message.text && (
+                                        <motion.div
+                                            initial={{ opacity: 0, y: -10, height: 0 }}
+                                            animate={{ opacity: 1, y: 0, height: 'auto' }}
+                                            exit={{ opacity: 0, y: -10, height: 0 }}
+                                            className={`flex items-center gap-3 p-4 rounded-xl ${message.type === 'success'
+                                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-100'
+                                                : 'bg-red-50 text-red-700 border border-red-100'
+                                                }`}
+                                        >
+                                            {message.type === 'success' ? (
+                                                <CheckCircle2 className="w-5 h-5" />
+                                            ) : (
+                                                <AlertCircle className="w-5 h-5" />
+                                            )}
+                                            <span className="text-sm font-medium">{message.text}</span>
+                                        </motion.div>
+                                    )}
+                                </AnimatePresence>
+
+                                {/* 提交按钮 */}
+                                <div className="pt-4">
+                                    <motion.button
+                                        type="submit"
+                                        disabled={loading}
+                                        whileHover={{ scale: loading ? 1 : 1.02 }}
+                                        whileTap={{ scale: loading ? 1 : 0.98 }}
+                                        className={`w-full md:w-auto px-10 py-4 bg-gradient-to-r from-primary to-emerald-500 text-white rounded-xl font-bold shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/35 transition-all flex items-center justify-center gap-2 ${loading ? 'opacity-70 cursor-not-allowed' : ''
+                                            }`}
+                                    >
+                                        {loading ? (
+                                            <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                                        ) : (
+                                            <Save className="w-5 h-5" />
+                                        )}
+                                        保存修改
+                                    </motion.button>
+                                </div>
+                            </form>
                         </div>
-                    </div>
-
-                    {/* 提示信息 */}
-                    {message.text && (
-                        <motion.div
-                            initial={{ opacity: 0, height: 0 }}
-                            animate={{ opacity: 1, height: 'auto' }}
-                            className={`flex items-center gap-3 p-4 rounded-xl ${message.type === 'success' ? 'bg-green-50 text-green-700 border border-green-100' : 'bg-red-50 text-red-700 border border-red-100'
-                                }`}
-                        >
-                            {message.type === 'success' ? <CheckCircle2 className="w-5 h-5" /> : <AlertCircle className="w-5 h-5" />}
-                            <span className="text-sm font-medium">{message.text}</span>
-                        </motion.div>
-                    )}
-
-                    {/* 提交按钮 */}
-                    <div className="pt-6">
-                        <button
-                            type="submit"
-                            disabled={loading}
-                            className={`w-full md:w-auto px-10 py-4 bg-primary text-white rounded-xl font-bold shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2 ${loading ? 'opacity-70 cursor-not-allowed' : ''
-                                }`}
-                        >
-                            {loading ? (
-                                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                            ) : (
-                                <Save className="w-5 h-5" />
-                            )}
-                            保存修改
-                        </button>
-                    </div>
-                </form>
+                    </motion.div>
+                </div>
             </motion.div>
         </div>
     );

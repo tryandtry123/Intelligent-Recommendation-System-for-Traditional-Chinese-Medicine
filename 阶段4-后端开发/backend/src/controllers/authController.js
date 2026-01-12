@@ -97,7 +97,8 @@ exports.login = async (req, res) => {
                 username: user.username,
                 email: user.email,
                 constitution: user.constitution,
-                role: user.role
+                role: user.role,
+                profile: user.profile
             }
         });
     } catch (error) {
@@ -159,10 +160,18 @@ exports.updateProfile = async (req, res) => {
         }
         if (profile) {
             updateData.profile = {
-                gender: profile.gender,
-                age: profile.age,
                 avatar: profile.avatar || '/avatars/default.jpg'
             };
+
+            // 只有当 gender 有值时才更新，避免空字符串导致枚举验证失败
+            if (profile.gender) {
+                updateData.profile.gender = profile.gender;
+            }
+
+            // 只有当 age 有值时才更新，避免空字符串被转为 0 导致验证失败 (min: 1)
+            if (profile.age) {
+                updateData.profile.age = profile.age;
+            }
         }
 
         const user = await User.findByIdAndUpdate(
@@ -189,6 +198,83 @@ exports.updateProfile = async (req, res) => {
             success: false,
             message: '更新个人资料失败',
             error: error.message
+        });
+    }
+};
+
+/**
+ * 获取用户统计数据
+ * @route GET /api/auth/stats
+ */
+exports.getStats = async (req, res) => {
+    try {
+        const userId = req.user.id;
+        const Recommendation = require('../models/Recommendation');
+
+        // 获取诊断记录数
+        const diagnosisCount = await Recommendation.countDocuments({ userId });
+
+        // 获取用户收藏数
+        const user = await User.findById(userId);
+        const favoriteCount = user.favorites ? user.favorites.length : 0;
+
+        res.json({
+            success: true,
+            data: {
+                diagnosisCount,
+                favoriteCount
+            }
+        });
+    } catch (error) {
+        console.error('获取用户统计数据失败:', error);
+        res.status(500).json({
+            success: false,
+            message: '获取统计数据失败'
+        });
+    }
+};
+
+/**
+ * 切换收藏状态 (添加/取消收藏)
+ * @route PUT /api/auth/favorites/:id
+ */
+exports.toggleFavorite = async (req, res) => {
+    try {
+        const userId = req.user.id;
+        const prescriptionId = req.params.id;
+
+        const user = await User.findById(userId);
+
+        // 检查是否已收藏
+        const isFavorited = user.favorites.includes(prescriptionId);
+
+        let updatedUser;
+        if (isFavorited) {
+            // 取消收藏
+            updatedUser = await User.findByIdAndUpdate(
+                userId,
+                { $pull: { favorites: prescriptionId } },
+                { new: true }
+            );
+        } else {
+            // 添加收藏
+            updatedUser = await User.findByIdAndUpdate(
+                userId,
+                { $addToSet: { favorites: prescriptionId } },
+                { new: true }
+            );
+        }
+
+        res.json({
+            success: true,
+            isFavorited: !isFavorited,
+            favorites: updatedUser.favorites
+        });
+    } catch (error) {
+        console.error('切换收藏状态失败:', error);
+        res.status(500).json({
+            success: false,
+            message: '操作失败'
         });
     }
 };

@@ -48,6 +48,11 @@ app.use('/api/recipes', require('./routes/recipes')); // 药膳食疗
 app.use('/api/seasonal', require('./routes/seasonalRoutes')); // 四季养生
 app.use('/api/knowledge', require('./routes/knowledge')); // 中医科普知识
 app.use('/api/community', require('./routes/community')); // 社区问答
+app.use('/api/upload', require('./routes/upload')); // 文件上传
+
+// 静态文件服务
+const path = require('path');
+app.use('/uploads', express.static(path.join(__dirname, '../public/uploads')));
 
 // 配置服务器监听端口
 const PORT = process.env.PORT || 5000;

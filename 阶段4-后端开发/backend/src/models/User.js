@@ -58,6 +58,11 @@ const userSchema = new mongoose.Schema({
             default: '/avatars/default.jpg'
         }
     },
+    // 收藏的方剂
+    favorites: [{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Prescription'
+    }],
     // 创建时间
     createdAt: {
         type: Date,

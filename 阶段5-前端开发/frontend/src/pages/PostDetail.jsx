@@ -154,7 +154,7 @@ const PostDetail = () => {
                 <div className="flex items-center justify-between mb-6">
                     <div className="flex items-center gap-3">
                         <img
-                            src={post.author?.avatar || "https://ui-avatars.com/api/?name=" + post.author?.username}
+                            src={post.author?.profile?.avatar && post.author.profile.avatar !== '/avatars/default.jpg' ? (post.author.profile.avatar.startsWith('/uploads/') ? `http://localhost:5000${post.author.profile.avatar}` : post.author.profile.avatar) : `https://ui-avatars.com/api/?name=${post.author?.username || 'U'}`}
                             alt="avatar"
                             className="w-12 h-12 rounded-full"
                         />
@@ -245,7 +245,7 @@ const PostDetail = () => {
                             className={`flex gap-4 pb-6 border-b border-gray-100 last:border-0 last:pb-0 ${reply.isAccepted ? 'bg-green-50 -mx-4 px-4 py-4 rounded-xl border-2 border-green-200' : ''}`}
                         >
                             <img
-                                src={reply.author?.avatar || "https://ui-avatars.com/api/?name=" + reply.author?.username}
+                                src={reply.author?.profile?.avatar && reply.author.profile.avatar !== '/avatars/default.jpg' ? (reply.author.profile.avatar.startsWith('/uploads/') ? `http://localhost:5000${reply.author.profile.avatar}` : reply.author.profile.avatar) : `https://ui-avatars.com/api/?name=${reply.author?.username || 'U'}`}
                                 alt="avatar"
                                 className="w-10 h-10 rounded-full"
                             />

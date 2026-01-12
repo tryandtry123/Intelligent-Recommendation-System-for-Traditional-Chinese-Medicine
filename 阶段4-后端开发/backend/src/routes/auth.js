@@ -31,4 +31,18 @@ router.get('/me', protect, authController.getMe);
  */
 router.put('/profile', protect, authController.updateProfile);
 
+/**
+ * @route   GET /api/auth/stats
+ * @desc    获取用户统计数据
+ * @access  Private
+ */
+router.get('/stats', protect, authController.getStats);
+
+/**
+ * @route   PUT /api/auth/favorites/:id
+ * @desc    切换收藏状态
+ * @access  Private
+ */
+router.put('/favorites/:id', protect, authController.toggleFavorite);
+
 module.exports = router;

@@ -20,7 +20,7 @@ exports.getPosts = async (req, res) => {
         const sortOption = sort === 'popular' ? { views: -1 } : { createdAt: -1 };
 
         const posts = await Post.find(query)
-            .populate('author', 'username avatar')
+            .populate('author', 'username profile')
             .sort(sortOption)
             .skip((page - 1) * limit)
             .limit(parseInt(limit));
@@ -53,7 +53,7 @@ exports.createPost = async (req, res) => {
         });
 
         const savedPost = await newPost.save();
-        await savedPost.populate('author', 'username avatar');
+        await savedPost.populate('author', 'username profile');
 
         res.status(201).json(savedPost);
     } catch (error) {
@@ -65,8 +65,8 @@ exports.createPost = async (req, res) => {
 exports.getPostById = async (req, res) => {
     try {
         const post = await Post.findById(req.params.id)
-            .populate('author', 'username avatar')
-            .populate('replies.author', 'username avatar');
+            .populate('author', 'username profile')
+            .populate('replies.author', 'username profile');
 
         if (!post) {
             return res.status(404).json({ message: '帖子不存在' });
@@ -101,7 +101,7 @@ exports.addReply = async (req, res) => {
         await post.save();
 
         const updatedPost = await Post.findById(req.params.id)
-            .populate('replies.author', 'username avatar');
+            .populate('replies.author', 'username profile');
 
         const addedReply = updatedPost.replies[updatedPost.replies.length - 1];
 
@@ -207,7 +207,7 @@ exports.updatePost = async (req, res) => {
         post.tags = tags || post.tags;
 
         await post.save();
-        await post.populate('author', 'username avatar');
+        await post.populate('author', 'username profile');
 
         res.json(post);
     } catch (error) {
