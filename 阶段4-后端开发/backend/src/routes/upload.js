@@ -6,8 +6,8 @@ const COS = require('cos-nodejs-sdk-v5');
 
 // 腾讯云 COS 配置
 const cos = new COS({
-    SecretId: process.env.COS_SECRET_ID || 'AKIDDIIHlE3uSzObcS9eCwyukhtMvlVWROFvU5',
-    SecretKey: process.env.COS_SECRET_KEY || 'e7OUO8g6OTL0YzEMK6g3HUk3CJBuT4cv'
+    SecretId: process.env.COS_SECRET_ID || 'AKIDlPvKZdVBfw0rWxCKEvOegV7WZWKxrmdK',
+    SecretKey: process.env.COS_SECRET_KEY || 'Wv99xXw87xd9SegaUKza2JOGx2wcM2Ws'
 });
 
 const COS_BUCKET = process.env.COS_BUCKET || 'tcm-avatars-1393194029';
