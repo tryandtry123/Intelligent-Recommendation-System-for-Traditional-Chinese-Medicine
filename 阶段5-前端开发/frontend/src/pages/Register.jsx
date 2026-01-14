@@ -1,20 +1,24 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { User, Mail, Lock, UserPlus, AlertCircle, Loader, CheckCircle } from 'lucide-react';
+import { User, Phone, Lock, UserPlus, AlertCircle, Loader, Eye, EyeOff, Mail } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 
 const Register = () => {
     const navigate = useNavigate();
     const { register } = useAuth();
 
+    // 注册方式: 'phone' 或 'email'
+    const [registerType, setRegisterType] = useState('phone');
+
     const [formData, setFormData] = useState({
         username: '',
+        phone: '',
         email: '',
-        password: '',
-        confirmPassword: ''
+        password: ''
     });
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
 
     const handleChange = (e) => {
         setFormData({
@@ -24,17 +28,31 @@ const Register = () => {
         setError('');
     };
 
+    const handleTypeChange = (type) => {
+        setRegisterType(type);
+        setError('');
+    };
+
     const validateForm = () => {
         if (formData.username.length < 3) {
             setError('用户名至少需要3个字符');
             return false;
         }
+
+        if (registerType === 'phone') {
+            if (!/^1[3-9]\d{9}$/.test(formData.phone)) {
+                setError('请输入有效的手机号码');
+                return false;
+            }
+        } else {
+            if (!/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/.test(formData.email)) {
+                setError('请输入有效的邮箱地址');
+                return false;
+            }
+        }
+
         if (formData.password.length < 6) {
             setError('密码至少需要6个字符');
-            return false;
-        }
-        if (formData.password !== formData.confirmPassword) {
-            setError('两次输入的密码不一致');
             return false;
         }
         return true;
@@ -48,7 +66,12 @@ const Register = () => {
 
         setLoading(true);
         try {
-            await register(formData.username, formData.email, formData.password);
+            // 根据注册方式传递不同的参数
+            if (registerType === 'phone') {
+                await register(formData.username, formData.phone, formData.password, 'phone');
+            } else {
+                await register(formData.username, formData.email, formData.password, 'email');
+            }
             navigate('/');
         } catch (err) {
             setError(err.response?.data?.message || '注册失败，请稍后重试');
@@ -89,6 +112,32 @@ const Register = () => {
                     <p className="text-gray-600">加入中医智推，开启健康之旅</p>
                 </div>
 
+                {/* 注册方式切换 */}
+                <div className="flex mb-6 bg-gray-100 rounded-lg p-1">
+                    <button
+                        type="button"
+                        onClick={() => handleTypeChange('phone')}
+                        className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-md text-sm font-medium transition-all ${registerType === 'phone'
+                                ? 'bg-white text-primary shadow-sm'
+                                : 'text-gray-600 hover:text-gray-800'
+                            }`}
+                    >
+                        <Phone className="w-4 h-4" />
+                        手机号注册
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => handleTypeChange('email')}
+                        className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-md text-sm font-medium transition-all ${registerType === 'email'
+                                ? 'bg-white text-primary shadow-sm'
+                                : 'text-gray-600 hover:text-gray-800'
+                            }`}
+                    >
+                        <Mail className="w-4 h-4" />
+                        邮箱注册
+                    </button>
+                </div>
+
                 {/* Error Message */}
                 {error && (
                     <div className="flex items-center gap-2 p-4 mb-6 bg-red-50 border border-red-200 rounded-lg text-red-700">
@@ -119,23 +168,45 @@ const Register = () => {
                         </div>
                     </div>
 
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                            邮箱地址
-                        </label>
-                        <div className="relative">
-                            <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
-                            <input
-                                type="email"
-                                name="email"
-                                value={formData.email}
-                                onChange={handleChange}
-                                placeholder="请输入邮箱"
-                                required
-                                className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-colors"
-                            />
+                    {/* 手机号/邮箱输入框 - 根据类型显示 */}
+                    {registerType === 'phone' ? (
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                                手机号码
+                            </label>
+                            <div className="relative">
+                                <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+                                <input
+                                    type="tel"
+                                    name="phone"
+                                    value={formData.phone}
+                                    onChange={handleChange}
+                                    placeholder="请输入手机号"
+                                    required
+                                    maxLength={11}
+                                    className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-colors"
+                                />
+                            </div>
                         </div>
-                    </div>
+                    ) : (
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                                邮箱地址
+                            </label>
+                            <div className="relative">
+                                <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+                                <input
+                                    type="email"
+                                    name="email"
+                                    value={formData.email}
+                                    onChange={handleChange}
+                                    placeholder="请输入邮箱地址"
+                                    required
+                                    className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-colors"
+                                />
+                            </div>
+                        </div>
+                    )}
 
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -144,15 +215,26 @@ const Register = () => {
                         <div className="relative">
                             <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
                             <input
-                                type="password"
+                                type={showPassword ? "text" : "password"}
                                 name="password"
                                 value={formData.password}
                                 onChange={handleChange}
                                 placeholder="请输入密码（至少6个字符）"
                                 required
                                 minLength={6}
-                                className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-colors"
+                                className="w-full pl-10 pr-12 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-colors"
                             />
+                            <button
+                                type="button"
+                                onClick={() => setShowPassword(!showPassword)}
+                                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+                            >
+                                {showPassword ? (
+                                    <EyeOff className="w-5 h-5" />
+                                ) : (
+                                    <Eye className="w-5 h-5" />
+                                )}
+                            </button>
                         </div>
                         {formData.password && (
                             <div className="mt-2 flex items-center gap-2">
@@ -165,27 +247,6 @@ const Register = () => {
                                 <span className="text-xs text-gray-500">{passwordStrength.text}</span>
                             </div>
                         )}
-                    </div>
-
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                            确认密码
-                        </label>
-                        <div className="relative">
-                            <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
-                            <input
-                                type="password"
-                                name="confirmPassword"
-                                value={formData.confirmPassword}
-                                onChange={handleChange}
-                                placeholder="请再次输入密码"
-                                required
-                                className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-colors"
-                            />
-                            {formData.confirmPassword && formData.password === formData.confirmPassword && (
-                                <CheckCircle className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-green-500" />
-                            )}
-                        </div>
                     </div>
 
                     <button

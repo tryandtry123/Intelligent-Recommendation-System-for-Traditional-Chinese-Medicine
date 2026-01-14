@@ -32,8 +32,12 @@ export const AuthProvider = ({ children }) => {
     }, []);
 
     // 登录
-    const login = async (email, password) => {
-        const response = await authAPI.login(email, password);
+    const login = async (account, password) => {
+        // api.js 中的 login 方法需要更新以接收 account 对象或直接传参
+        // 这里假设 api.js 的 login 方法签名是 (account, password) 或者是 ({ account, password })
+        // 根据之前的 api.js 代码: login: (phone, password) => api.post('/auth/login', { phone, password }),
+        // 我们需要更新 api.js，或者在这里适配
+        const response = await authAPI.login(account, password);
         const { token, user: userData } = response.data;
 
         localStorage.setItem('token', token);
@@ -43,9 +47,9 @@ export const AuthProvider = ({ children }) => {
         return response.data;
     };
 
-    // 注册
-    const register = async (username, email, password) => {
-        const response = await authAPI.register(username, email, password);
+    // 注册 (支持手机号或邮箱)
+    const register = async (username, account, password, type = 'phone') => {
+        const response = await authAPI.register(username, account, password, type);
         const { token, user: userData } = response.data;
 
         localStorage.setItem('token', token);
@@ -61,6 +65,8 @@ export const AuthProvider = ({ children }) => {
         localStorage.removeItem('user');
         setUser(null);
     };
+
+
 
     // 更新个人资料
     const updateProfile = async (profileData) => {
@@ -79,6 +85,7 @@ export const AuthProvider = ({ children }) => {
         isAuthenticated: !!user,
         login,
         register,
+
         logout,
         updateProfile
     };

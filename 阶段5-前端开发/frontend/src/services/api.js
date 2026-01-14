@@ -4,19 +4,18 @@ import axios from 'axios';
 const PRODUCTION_API_URL = 'https://tcm-backend-211019-7-1393194029.sh.run.tcloudbase.com/api';
 
 // 获取 API URL
-// 获取 API URL
 const getApiUrl = () => {
     // 优先使用环境变量 VITE_API_URL
     const envUrl = import.meta.env.VITE_API_URL;
     if (envUrl) {
         return envUrl;
     }
-    // 本地开发环境回退
+    // 本地开发环境
     if (import.meta.env.DEV) {
         return 'http://localhost:5000/api';
     }
-    // 生产环境默认（建议通过环境变量配置）
-    return '/api';
+    // 生产环境使用腾讯云CloudBase后端地址
+    return PRODUCTION_API_URL;
 };
 
 const API_URL = getApiUrl();
@@ -59,11 +58,21 @@ api.interceptors.response.use(
 
 // Auth API
 export const authAPI = {
-    // 用户登录
-    login: (email, password) => api.post('/auth/login', { email, password }),
+    // 用户登录 (支持手机号或邮箱)
+    login: (account, password) => api.post('/auth/login', { account, password }),
 
-    // 用户注册
-    register: (username, email, password) => api.post('/auth/register', { username, email, password }),
+    // 用户注册 (支持手机号或邮箱)
+    register: (username, account, password, type = 'phone') => {
+        const data = { username, password };
+        if (type === 'phone') {
+            data.phone = account;
+        } else {
+            data.email = account;
+        }
+        return api.post('/auth/register', data);
+    },
+
+
 
     // 获取当前用户信息
     getMe: () => api.get('/auth/me'),
@@ -81,6 +90,12 @@ export const authAPI = {
             }
         });
     },
+
+    // 修改密码
+    changePassword: (data) => api.put('/auth/change-password', data),
+
+    // 获取登录历史记录
+    getLoginHistory: () => api.get('/auth/login-history'),
 
     // 获取用户统计数据
     getUserStats: () => api.get('/auth/stats'),
