@@ -6,6 +6,17 @@ const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 
 const userSchema = new mongoose.Schema({
+    // 微信OpenID（微信登录用户的唯一标识）
+    wechatOpenId: {
+        type: String,
+        unique: true,
+        sparse: true  // 允许多个null值
+    },
+    // 微信UnionID（跨应用统一标识，可选）
+    wechatUnionId: {
+        type: String,
+        sparse: true
+    },
     // 用户名：唯一，长度3-20字符
     username: {
         type: String,
@@ -15,18 +26,25 @@ const userSchema = new mongoose.Schema({
         minlength: [3, '用户名至少需要3个字符'],
         maxlength: [20, '用户名不能超过20个字符']
     },
-    // 电子邮箱：唯一，格式校验
+    // 手机号：唯一，11位数字
+    phone: {
+        type: String,
+        unique: true,
+        sparse: true,  // 允许多个null值（兼容微信登录用户）
+        match: [/^1[3-9]\d{9}$/, '请输入有效的手机号码']
+    },
+    // 电子邮箱：可选，唯一，格式校验
     email: {
         type: String,
-        required: [true, '请输入电子邮箱'],
         unique: true,
+        sparse: true,  // 允许多个null值
         lowercase: true,
         match: [/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/, '请输入有效的电子邮箱地址']
     },
-    // 密码：加密存储，查询时默认不返回
+    // 密码：加密存储，查询时默认不返回（微信登录用户可无密码）
     password: {
         type: String,
-        required: [true, '请输入密码'],
+        required: false,  // 微信登录用户无需密码
         minlength: [6, '密码至少需要6个字符'],
         select: false
     },
@@ -62,6 +80,21 @@ const userSchema = new mongoose.Schema({
     favorites: [{
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Prescription'
+    }],
+    // 最后登录时间
+    lastLoginAt: {
+        type: Date
+    },
+    // 登录历史记录
+    loginHistory: [{
+        ip: String,
+        userAgent: String,
+        device: String,
+        browser: String,
+        timestamp: {
+            type: Date,
+            default: Date.now
+        }
     }],
     // 创建时间
     createdAt: {

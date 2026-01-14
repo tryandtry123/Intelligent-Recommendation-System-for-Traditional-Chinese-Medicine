@@ -1,18 +1,36 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Mail, Lock, LogIn, AlertCircle, Loader } from 'lucide-react';
+import { Phone, Lock, LogIn, AlertCircle, Loader, Eye, EyeOff, User } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 
 const Login = () => {
     const navigate = useNavigate();
-    const { login } = useAuth();
+    const { login, isAuthenticated } = useAuth();
 
     const [formData, setFormData] = useState({
-        email: '',
+        account: '',
         password: ''
     });
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
+    const [rememberMe, setRememberMe] = useState(false);
+
+    // 从本地存储读取记住的账号
+    useEffect(() => {
+        const savedAccount = localStorage.getItem('rememberedAccount');
+        if (savedAccount) {
+            setFormData(prev => ({ ...prev, account: savedAccount }));
+            setRememberMe(true);
+        }
+    }, []);
+
+    // 如果已登录，跳转到首页
+    useEffect(() => {
+        if (isAuthenticated) {
+            navigate('/');
+        }
+    }, [isAuthenticated, navigate]);
 
     const handleChange = (e) => {
         setFormData({
@@ -25,10 +43,25 @@ const Login = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
+
+        // 简单验证：非空即可，具体格式由后端或更复杂的正则判断
+        if (!formData.account.trim()) {
+            setError('请输入手机号码或邮箱');
+            return;
+        }
+
         setLoading(true);
 
         try {
-            await login(formData.email, formData.password);
+            // 处理"记住我"功能
+            if (rememberMe) {
+                localStorage.setItem('rememberedAccount', formData.account);
+            } else {
+                localStorage.removeItem('rememberedAccount');
+            }
+
+            // 传入 account 字段，后端会自动识别是 phone 还是 email
+            await login(formData.account, formData.password);
             navigate('/');
         } catch (err) {
             setError(err.response?.data?.message || '登录失败，请稍后重试');
@@ -61,16 +94,16 @@ const Login = () => {
                 <form onSubmit={handleSubmit} className="space-y-5">
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-2">
-                            邮箱地址
+                            账号
                         </label>
                         <div className="relative">
-                            <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+                            <User className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
                             <input
-                                type="email"
-                                name="email"
-                                value={formData.email}
+                                type="text"
+                                name="account"
+                                value={formData.account}
                                 onChange={handleChange}
-                                placeholder="请输入邮箱"
+                                placeholder="请输入手机号或邮箱"
                                 required
                                 className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-colors"
                             />
@@ -84,16 +117,43 @@ const Login = () => {
                         <div className="relative">
                             <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
                             <input
-                                type="password"
+                                type={showPassword ? "text" : "password"}
                                 name="password"
                                 value={formData.password}
                                 onChange={handleChange}
                                 placeholder="请输入密码"
                                 required
                                 minLength={6}
-                                className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-colors"
+                                className="w-full pl-10 pr-12 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-colors"
                             />
+                            <button
+                                type="button"
+                                onClick={() => setShowPassword(!showPassword)}
+                                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+                            >
+                                {showPassword ? (
+                                    <EyeOff className="w-5 h-5" />
+                                ) : (
+                                    <Eye className="w-5 h-5" />
+                                )}
+                            </button>
                         </div>
+                    </div>
+
+                    {/* Remember Me & Forgot Password */}
+                    <div className="flex items-center justify-between text-sm">
+                        <label className="flex items-center gap-2 cursor-pointer">
+                            <input
+                                type="checkbox"
+                                checked={rememberMe}
+                                onChange={(e) => setRememberMe(e.target.checked)}
+                                className="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary/50"
+                            />
+                            <span className="text-gray-700">记住我</span>
+                        </label>
+                        <Link to="/forgot-password" className="text-primary hover:underline">
+                            忘记密码？
+                        </Link>
                     </div>
 
                     <button

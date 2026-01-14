@@ -1,0 +1,8 @@
+{
+  "version": "2.0",
+  "envId": "cloud1-6g2roefab312b424",
+  "$schema": "https://framework-1258016615.tcloudbaseapp.com/schema/latest.json",
+  "cloudrun": {
+    "name": "tcm-backend"
+  }
+}

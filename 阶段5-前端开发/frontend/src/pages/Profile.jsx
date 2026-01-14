@@ -1,13 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { authAPI } from '../services/api';
+import { useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-    User, Mail, Calendar, UserCircle, Save, AlertCircle, CheckCircle2,
+    User, Phone, Calendar, UserCircle, Save, AlertCircle, CheckCircle2,
     Heart, Sparkles, Camera, Activity, BookOpen, History,
-    ChevronRight, Shield, Star, TrendingUp, Stethoscope
+    ChevronRight, Shield, Star, TrendingUp, Stethoscope, LogOut
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
 
 // 体质描述和颜色映射
 const constitutionInfo = {
@@ -26,11 +26,13 @@ const constitutionInfo = {
 const quickActions = [
     { icon: Stethoscope, label: '智能辨证', path: '/recommend', color: 'from-primary to-emerald-500' },
     { icon: History, label: '诊断历史', path: '/history', color: 'from-amber-500 to-orange-500' },
-    { icon: BookOpen, label: '中医知识', path: '/knowledge', color: 'from-blue-500 to-cyan-500' }
+    { icon: BookOpen, label: '中医知识', path: '/knowledge', color: 'from-blue-500 to-cyan-500' },
+    { icon: Shield, label: '账号安全', path: '/account-security', color: 'from-indigo-500 to-purple-500' }
 ];
 
 const Profile = () => {
-    const { user, updateProfile } = useAuth();
+    const navigate = useNavigate();
+    const { user, updateProfile, logout } = useAuth();
     const [formData, setFormData] = useState({
         username: '',
         constitution: '',
@@ -269,7 +271,7 @@ const Profile = () => {
                             <h1 className="text-3xl md:text-4xl font-bold text-white mb-2">
                                 {formData.username || '用户'}
                             </h1>
-                            <p className="text-white/80 text-lg mb-4">{user?.email}</p>
+                            <p className="text-white/80 text-lg mb-4">{user?.phone || user?.email}</p>
 
                             {/* 体质标签 */}
                             {constitutionData && (
@@ -466,16 +468,16 @@ const Profile = () => {
 
                                     <div className="space-y-2">
                                         <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                                            <Mail className="w-4 h-4" />
-                                            电子邮箱
+                                            <Phone className="w-4 h-4" />
+                                            手机号码
                                         </label>
                                         <input
-                                            type="email"
-                                            value={user?.email}
+                                            type="tel"
+                                            value={user?.phone}
                                             disabled
                                             className="w-full px-4 py-3.5 rounded-xl border border-gray-100 bg-gray-100 text-gray-400 cursor-not-allowed outline-none"
                                         />
-                                        <p className="text-[10px] text-gray-400">邮箱地址暂不支持修改</p>
+                                        <p className="text-[10px] text-gray-400">手机号码暂不支持修改</p>
                                     </div>
                                 </div>
 
@@ -565,7 +567,22 @@ const Profile = () => {
                                         ) : (
                                             <Save className="w-5 h-5" />
                                         )}
-                                        保存修改
+                                    </motion.button>
+
+                                    <motion.button
+                                        type="button"
+                                        onClick={() => {
+                                            if (window.confirm('确定要退出登录吗？')) {
+                                                logout();
+                                                navigate('/login');
+                                            }
+                                        }}
+                                        whileHover={{ scale: 1.02 }}
+                                        whileTap={{ scale: 0.98 }}
+                                        className="w-full md:w-auto px-10 py-4 border-2 border-red-100 text-red-500 rounded-xl font-bold hover:bg-red-50 transition-all flex items-center justify-center gap-2"
+                                    >
+                                        <LogOut className="w-5 h-5" />
+                                        退出登录
                                     </motion.button>
                                 </div>
                             </form>

@@ -10,14 +10,17 @@ import Prescriptions from './pages/Prescriptions';
 import Recipes from './pages/Recipes';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import ForgotPassword from './pages/ForgotPassword';
 import History from './pages/History';
 import Profile from './pages/Profile';
+import AccountSecurity from './pages/AccountSecurity';
 import AdminPrescriptions from './pages/AdminPrescriptions';
 import AlgorithmDemo from './pages/AlgorithmDemo';
 import SeasonalHealth from './pages/SeasonalHealth';
 import KnowledgeBase from './pages/KnowledgeBase';
 import Community from './pages/Community';
 import PostDetail from './pages/PostDetail';
+
 
 import './index.css';
 
@@ -34,9 +37,12 @@ const App = () => {
                         <Route path="/prescriptions" element={<Prescriptions />} />
                         <Route path="/recipes" element={<Recipes />} />
                         <Route path="/login" element={<Login />} />
+
                         <Route path="/register" element={<Register />} />
+                        <Route path="/forgot-password" element={<ForgotPassword />} />
                         <Route path="/history" element={<History />} />
                         <Route path="/profile" element={<Profile />} />
+                        <Route path="/account-security" element={<AccountSecurity />} />
                         <Route path="/admin/prescriptions" element={<AdminPrescriptions />} />
                         <Route path="/seasonal" element={<SeasonalHealth />} />
                         <Route path="/knowledge" element={<KnowledgeBase />} />

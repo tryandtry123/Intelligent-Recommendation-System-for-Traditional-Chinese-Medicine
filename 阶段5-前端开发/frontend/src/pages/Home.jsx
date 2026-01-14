@@ -166,17 +166,27 @@ const Home = () => {
                     </div>
                 )}
 
+
                 <div className="hero-content container relative z-10">
-                    {/* Floating Seasonal Card - Top Right */}
+
+                    {/* Solar Term Picker Modal */}
+                    <SolarTermPicker
+                        isOpen={isPickerOpen}
+                        onClose={() => setIsPickerOpen(false)}
+                        currentTerm={displayTerm?.name}
+                        onSelectTerm={handleSelectTerm}
+                    />
+
+                    {/* Floating Seasonal Card - Top Right on Desktop, Top Center on Mobile */}
                     {displayTerm && (
                         <motion.div
                             initial={{ opacity: 0, y: -20 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.8, delay: 0.3 }}
-                            className="absolute top-2 right-2 md:top-6 md:right-6 z-20 w-72"
-                            style={{ maxWidth: '90vw' }}
+                            className="w-full md:absolute md:top-6 md:right-6 md:w-72 mb-4 md:mb-0 px-4 md:px-0"
+                            style={{ maxWidth: '100%' }}
                         >
-                            <div className="glass-card-float p-4 rounded-2xl border border-white/30">
+                            <div className="glass-card-float p-4 rounded-2xl border border-white/30 mx-auto md:mx-0" style={{ maxWidth: '320px' }}>
                                 {/* Preview Mode Badge */}
                                 {isPreviewMode && (
                                     <div className="mb-2 px-2 py-1 bg-amber-500/30 rounded-lg text-center">
@@ -235,16 +245,8 @@ const Home = () => {
                         </motion.div>
                     )}
 
-                    {/* Solar Term Picker Modal */}
-                    <SolarTermPicker
-                        isOpen={isPickerOpen}
-                        onClose={() => setIsPickerOpen(false)}
-                        currentTerm={displayTerm?.name}
-                        onSelectTerm={handleSelectTerm}
-                    />
-
                     {/* Centered Main Content */}
-                    <div className="flex items-center justify-center min-h-[75vh]">
+                    <div className="flex items-center justify-center min-h-[60vh] md:min-h-[75vh]">
                         <motion.div
                             initial={{ opacity: 0, y: 30 }}
                             animate={{ opacity: 1, y: 0 }}
