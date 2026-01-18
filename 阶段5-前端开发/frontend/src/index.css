@@ -19,12 +19,22 @@
   --color-surface: #FFFFFF;
   /* 纯白 - 卡片背景 */
 
-  --color-text-main: #1F2937;
-  /* 深灰 - 正文 */
-  --color-text-light: #6B7280;
-  /* 浅灰 - 辅助文字 */
+  /* 适老化增强对比度 */
+  --color-text-main: #1a1a1a;
+  /* 深黑 - 正文（增强对比度） */
+  --color-text-light: #4a5568;
+  /* 深灰 - 辅助文字（增强对比度） */
   --color-text-inverse: #FFFFFF;
   /* 反白文字 */
+
+  /* 适老化字体大小 */
+  --font-size-base: 18px;
+  --font-size-lg: 20px;
+  --font-size-xl: 24px;
+  --font-size-2xl: 28px;
+
+  /* 最小点击区域 - WCAG 标准 */
+  --min-touch-target: 48px;
 
   /* Shadows & Glassmorphism */
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
@@ -106,7 +116,9 @@ a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.75rem 1.5rem;
+  padding: 1rem 2rem;
+  min-height: var(--min-touch-target);
+  font-size: var(--font-size-base);
   border-radius: var(--radius-md);
   font-weight: 600;
   transition: var(--transition-base);
@@ -333,4 +345,111 @@ a {
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
+}
+
+/* ========================
+   适老化工具类
+   ======================== */
+
+/* 大字体文本 */
+.senior-text {
+  font-size: var(--font-size-base);
+  line-height: 1.8;
+  color: var(--color-text-main);
+}
+
+.senior-text-lg {
+  font-size: var(--font-size-lg);
+  line-height: 1.6;
+}
+
+.senior-heading {
+  font-size: var(--font-size-2xl);
+  line-height: 1.4;
+  font-weight: 700;
+}
+
+/* 触摸友好目标 */
+.touch-target {
+  min-width: var(--min-touch-target);
+  min-height: var(--min-touch-target);
+}
+
+/* 大型表单输入 */
+.input-senior {
+  padding: 1rem 1.25rem;
+  font-size: var(--font-size-base);
+  min-height: var(--min-touch-target);
+  border-radius: var(--radius-md);
+}
+
+/* 响应式大按钮 */
+.btn-senior {
+  padding: 1rem 2rem;
+  min-height: 56px;
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+}
+
+/* 移动端底部导航 */
+@media (max-width: 768px) {
+  .mobile-bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: white;
+    border-top: 1px solid #e5e7eb;
+    padding: 0.5rem;
+    z-index: 50;
+    display: flex;
+    justify-content: space-around;
+    box-shadow: 0 -4px 6px -1px rgba(0, 0, 0, 0.1);
+  }
+
+  .mobile-bottom-nav a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.5rem 1rem;
+    min-width: 64px;
+    font-size: 12px;
+    color: #6b7280;
+  }
+
+  .mobile-bottom-nav a.active {
+    color: var(--color-primary);
+  }
+
+  .mobile-bottom-nav svg {
+    width: 24px;
+    height: 24px;
+    margin-bottom: 4px;
+  }
+
+  /* 为底部导航预留空间 */
+  body {
+    padding-bottom: 80px;
+  }
+}
+
+/* 增大的卡片点击区域 */
+.card-touchable {
+  padding: 1.5rem;
+  cursor: pointer;
+  transition: var(--transition-base);
+}
+
+.card-touchable:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+/* 高对比度文字 */
+.text-high-contrast {
+  color: var(--color-text-main);
+}
+
+.text-secondary-contrast {
+  color: var(--color-text-light);
 }

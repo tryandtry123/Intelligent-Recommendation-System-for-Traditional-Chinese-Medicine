@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, Loader2, AlertCircle, CheckCircle2, ChevronRight, Sparkles, List, Tags, Heart, Activity, Zap, Brain, Stethoscope } from 'lucide-react';
+import { Search, Loader2, AlertCircle, CheckCircle2, ChevronRight, ChevronDown, Sparkles, List, Tags, Heart, Activity, Zap, Brain, Stethoscope, HelpCircle, ClipboardList, X, Info } from 'lucide-react';
 import ConstitutionQuestionnaire from '../components/ConstitutionQuestionnaire';
 import PrescriptionModal from '../components/PrescriptionModal';
 import RecommendationModal from '../components/RecommendationModal';
@@ -10,6 +10,7 @@ import SymptomSelector from '../components/SymptomSelector';
 
 const Recommendation = () => {
     const navigate = useNavigate();
+    const questionnaireRef = useRef(null);  // 问卷区域引用
     const [formData, setFormData] = useState({
         constitution: '',
         symptoms: ''
@@ -20,12 +21,28 @@ const Recommendation = () => {
     const [result, setResult] = useState(null);
     const [error, setError] = useState(null);
     const [showQuestionnaire, setShowQuestionnaire] = useState(false);
+    const [showConstitutionPicker, setShowConstitutionPicker] = useState(false);  // 体质选择器展开状态
     const [selectedPrescription, setSelectedPrescription] = useState(null);
     const [showResultModal, setShowResultModal] = useState(false);
+    const [showGuide, setShowGuide] = useState(true);  // 每次访问都显示引导
+
+    const closeGuide = () => {
+        setShowGuide(false);
+    };
 
     const handleConstitutionDetected = (constitution) => {
         setFormData({ ...formData, constitution });
         setShowQuestionnaire(false);
+        // 滚动到顶部显示结果
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    // 点击体质自测时滚动到问卷位置
+    const handleStartQuestionnaire = () => {
+        setShowQuestionnaire(true);
+        setTimeout(() => {
+            questionnaireRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 100);
     };
 
     const constitutions = [
@@ -84,13 +101,88 @@ const Recommendation = () => {
     const selectedConstitution = constitutions.find(c => c.name === formData.constitution);
 
     return (
-        <div className="min-h-screen">
+        <div className="min-h-screen w-full overflow-x-hidden">
+            {/* 首次访问引导弹窗 */}
+            <AnimatePresence>
+                {showGuide && (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+                        onClick={() => closeGuide(false)}
+                    >
+                        <motion.div
+                            initial={{ scale: 0.9, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            exit={{ scale: 0.9, opacity: 0 }}
+                            className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 relative"
+                            onClick={(e) => e.stopPropagation()}
+                        >
+                            {/* 关闭按钮 */}
+                            <button
+                                onClick={() => closeGuide(false)}
+                                className="absolute top-4 right-4 p-2 rounded-full hover:bg-gray-100 transition-colors"
+                            >
+                                <X className="w-5 h-5 text-gray-400" />
+                            </button>
+
+                            {/* 图标 */}
+                            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-primary to-emerald-500 flex items-center justify-center">
+                                <Stethoscope className="w-8 h-8 text-white" />
+                            </div>
+
+                            {/* 标题 */}
+                            <h2 className="text-2xl font-bold text-center text-gray-800 mb-2">
+                                欢迎使用智能辨证
+                            </h2>
+                            <p className="text-center text-gray-500 mb-6">
+                                只需3步，获取个性化方剂推荐
+                            </p>
+
+                            {/* 步骤说明 */}
+                            <div className="space-y-4 mb-6">
+                                <div className="flex items-start gap-4 p-3 bg-gray-50 rounded-xl">
+                                    <div className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center font-bold text-sm shrink-0">1</div>
+                                    <div>
+                                        <div className="font-bold text-gray-800">选择您的体质</div>
+                                        <div className="text-sm text-gray-500">不确定可点击"体质自测"</div>
+                                    </div>
+                                </div>
+                                <div className="flex items-start gap-4 p-3 bg-gray-50 rounded-xl">
+                                    <div className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center font-bold text-sm shrink-0">2</div>
+                                    <div>
+                                        <div className="font-bold text-gray-800">添加当前症状</div>
+                                        <div className="text-sm text-gray-500">选择或输入您的不适症状</div>
+                                    </div>
+                                </div>
+                                <div className="flex items-start gap-4 p-3 bg-gray-50 rounded-xl">
+                                    <div className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center font-bold text-sm shrink-0">3</div>
+                                    <div>
+                                        <div className="font-bold text-gray-800">获取推荐方剂</div>
+                                        <div className="text-sm text-gray-500">AI将为您匹配经典方剂</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* 按钮 */}
+                            <button
+                                onClick={closeGuide}
+                                className="w-full py-4 bg-gradient-to-r from-primary to-emerald-500 text-white rounded-xl font-bold text-lg hover:shadow-lg transition-all"
+                            >
+                                我知道了，开始使用
+                            </button>
+                        </motion.div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
             {/* 顶部标题区域 */}
-            <div className="text-center mb-10">
+            <div className="text-center mb-8 px-2">
                 <motion.div
                     initial={{ opacity: 0, y: -20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-primary/10 to-emerald-500/10 border border-primary/20 mb-4"
+                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-gradient-to-r from-primary/10 to-emerald-500/10 border border-primary/20 mb-3"
                 >
                     <Stethoscope className="w-4 h-4 text-primary" />
                     <span className="text-sm font-medium text-primary">AI 智能辨证系统</span>
@@ -99,7 +191,7 @@ const Recommendation = () => {
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.1 }}
-                    className="text-4xl font-bold mb-3 bg-gradient-to-r from-gray-800 via-primary to-emerald-600 bg-clip-text text-transparent"
+                    className="text-2xl sm:text-3xl md:text-4xl font-bold mb-2 bg-gradient-to-r from-gray-800 via-primary to-emerald-600 bg-clip-text text-transparent"
                 >
                     智能辨证推荐
                 </motion.h1>
@@ -107,13 +199,13 @@ const Recommendation = () => {
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={{ delay: 0.2 }}
-                    className="text-gray-500 max-w-xl mx-auto"
+                    className="text-sm sm:text-base text-gray-500 max-w-xl mx-auto px-4"
                 >
                     基于中医体质辨识理论，结合现代AI算法，为您匹配最适合的经典方剂
                 </motion.p>
             </div>
 
-            <div className="max-w-7xl mx-auto grid lg:grid-cols-5 gap-8">
+            <div className="w-full max-w-7xl mx-auto grid lg:grid-cols-5 gap-4 md:gap-6 lg:gap-8 px-0">
                 {/* 左侧：输入表单 */}
                 <motion.div
                     initial={{ opacity: 0, x: -20 }}
@@ -134,62 +226,109 @@ const Recommendation = () => {
                         </div>
 
                         <form onSubmit={handleSubmit} className="space-y-6">
-                            {/* 体质选择 */}
+                            {/* 体质选择 - 简化版 */}
                             <div>
-                                <div className="flex items-center justify-between mb-3">
-                                    <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                                        <Heart className="w-4 h-4 text-rose-500" />
-                                        体质类型 <span className="text-red-500">*</span>
-                                    </label>
-                                    <button
-                                        type="button"
-                                        onClick={() => setShowQuestionnaire(!showQuestionnaire)}
-                                        className="text-xs text-primary hover:text-primary-dark font-medium flex items-center gap-1 transition-colors"
-                                    >
-                                        <Activity className="w-3 h-3" />
-                                        {showQuestionnaire ? '收起问卷' : '体质自测'}
-                                    </button>
-                                </div>
+                                <label className="text-base font-semibold text-gray-700 flex items-center gap-2 mb-4">
+                                    <Heart className="w-5 h-5 text-rose-500" />
+                                    体质类型 <span className="text-red-500">*</span>
+                                </label>
 
-                                {/* 体质选择网格 */}
-                                <div className="grid grid-cols-3 gap-2 mb-3">
-                                    {constitutions.map(c => (
-                                        <button
-                                            key={c.name}
-                                            type="button"
-                                            onClick={() => setFormData({ ...formData, constitution: c.name })}
-                                            className={`relative p-3 rounded-xl border-2 transition-all duration-200 text-left group hover:shadow-md ${formData.constitution === c.name
-                                                    ? 'border-primary bg-gradient-to-br from-primary/5 to-emerald-50 shadow-md'
-                                                    : 'border-gray-100 hover:border-gray-200 bg-white'
-                                                }`}
-                                        >
-                                            <div className="text-xl mb-1">{c.emoji}</div>
-                                            <div className={`text-xs font-bold ${formData.constitution === c.name ? 'text-primary' : 'text-gray-700'}`}>
-                                                {c.name}
-                                            </div>
-                                            <div className="text-[10px] text-gray-400 mt-0.5">{c.desc}</div>
-                                            {formData.constitution === c.name && (
-                                                <div className="absolute top-1 right-1">
-                                                    <CheckCircle2 className="w-4 h-4 text-primary" />
-                                                </div>
-                                            )}
-                                        </button>
-                                    ))}
-                                </div>
-
-                                {/* 选中体质展示 */}
-                                {selectedConstitution && (
+                                {/* 已选择的体质展示 */}
+                                {selectedConstitution ? (
                                     <motion.div
                                         initial={{ opacity: 0, scale: 0.95 }}
                                         animate={{ opacity: 1, scale: 1 }}
-                                        className={`p-3 rounded-xl bg-gradient-to-r ${selectedConstitution.color} text-white flex items-center gap-3`}
+                                        className={`p-4 rounded-xl bg-gradient-to-r ${selectedConstitution.color} text-white mb-4`}
                                     >
-                                        <span className="text-2xl">{selectedConstitution.emoji}</span>
-                                        <div>
-                                            <div className="font-bold">{selectedConstitution.name}</div>
-                                            <div className="text-xs opacity-80">{selectedConstitution.desc}</div>
+                                        <div className="flex items-center justify-between">
+                                            <div className="flex items-center gap-3">
+                                                <span className="text-3xl">{selectedConstitution.emoji}</span>
+                                                <div>
+                                                    <div className="text-lg font-bold">{selectedConstitution.name}</div>
+                                                    <div className="text-sm opacity-80">{selectedConstitution.desc}</div>
+                                                </div>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={() => setFormData({ ...formData, constitution: '' })}
+                                                className="text-white/80 hover:text-white text-sm underline"
+                                            >
+                                                重新选择
+                                            </button>
                                         </div>
                                     </motion.div>
+                                ) : (
+                                    /* 两个入口卡片 */
+                                    <div className="space-y-3">
+                                        {/* 体质自测入口 */}
+                                        <button
+                                            type="button"
+                                            onClick={handleStartQuestionnaire}
+                                            className="w-full p-5 rounded-xl bg-gradient-to-r from-primary to-emerald-500 text-white text-left hover:shadow-lg transition-all group"
+                                        >
+                                            <div className="flex items-center justify-between">
+                                                <div className="flex items-center gap-4">
+                                                    <div className="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center">
+                                                        <ClipboardList className="w-6 h-6" />
+                                                    </div>
+                                                    <div>
+                                                        <div className="text-lg font-bold">体质自测</div>
+                                                        <div className="text-sm opacity-80">不确定体质？回答几个问题即可</div>
+                                                    </div>
+                                                </div>
+                                                <ChevronRight className="w-6 h-6 group-hover:translate-x-1 transition-transform" />
+                                            </div>
+                                        </button>
+
+                                        {/* 已知体质入口 */}
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowConstitutionPicker(!showConstitutionPicker)}
+                                            className="w-full p-5 rounded-xl bg-gray-50 border-2 border-gray-200 text-left hover:border-primary hover:bg-primary/5 transition-all group"
+                                        >
+                                            <div className="flex items-center justify-between">
+                                                <div className="flex items-center gap-4">
+                                                    <div className="w-12 h-12 rounded-full bg-gray-200 group-hover:bg-primary/20 flex items-center justify-center transition-colors">
+                                                        <HelpCircle className="w-6 h-6 text-gray-600 group-hover:text-primary" />
+                                                    </div>
+                                                    <div>
+                                                        <div className="text-lg font-bold text-gray-800">我已知道体质</div>
+                                                        <div className="text-sm text-gray-500">直接选择您的体质类型</div>
+                                                    </div>
+                                                </div>
+                                                <ChevronDown className={`w-6 h-6 text-gray-400 transition-transform ${showConstitutionPicker ? 'rotate-180' : ''}`} />
+                                            </div>
+                                        </button>
+
+                                        {/* 体质选择下拉 */}
+                                        <AnimatePresence>
+                                            {showConstitutionPicker && (
+                                                <motion.div
+                                                    initial={{ opacity: 0, height: 0 }}
+                                                    animate={{ opacity: 1, height: 'auto' }}
+                                                    exit={{ opacity: 0, height: 0 }}
+                                                    className="overflow-hidden"
+                                                >
+                                                    <div className="grid grid-cols-3 gap-2 p-3 bg-gray-50 rounded-xl">
+                                                        {constitutions.map(c => (
+                                                            <button
+                                                                key={c.name}
+                                                                type="button"
+                                                                onClick={() => {
+                                                                    setFormData({ ...formData, constitution: c.name });
+                                                                    setShowConstitutionPicker(false);
+                                                                }}
+                                                                className="p-3 rounded-lg bg-white border border-gray-200 hover:border-primary hover:shadow-md text-center transition-all"
+                                                            >
+                                                                <div className="text-2xl mb-1">{c.emoji}</div>
+                                                                <div className="text-sm font-medium text-gray-700">{c.name}</div>
+                                                            </button>
+                                                        ))}
+                                                    </div>
+                                                </motion.div>
+                                            )}
+                                        </AnimatePresence>
+                                    </div>
                                 )}
                             </div>
 
@@ -272,9 +411,9 @@ const Recommendation = () => {
                             <button
                                 type="submit"
                                 disabled={loading || !formData.constitution}
-                                className={`w-full py-4 rounded-xl font-bold text-white flex items-center justify-center gap-2 transition-all duration-300 shadow-lg ${loading || !formData.constitution
-                                        ? 'bg-gray-300 cursor-not-allowed shadow-none'
-                                        : 'bg-gradient-to-r from-primary to-emerald-500 hover:shadow-xl hover:shadow-primary/30 hover:-translate-y-0.5'
+                                className={`w-full py-5 rounded-xl font-bold text-lg text-white flex items-center justify-center gap-2 transition-all duration-300 shadow-lg min-h-[60px] ${loading || !formData.constitution
+                                    ? 'bg-gray-300 cursor-not-allowed shadow-none'
+                                    : 'bg-gradient-to-r from-primary to-emerald-500 hover:shadow-xl hover:shadow-primary/30 hover:-translate-y-0.5'
                                     }`}
                             >
                                 {loading ? (
@@ -300,10 +439,11 @@ const Recommendation = () => {
                     transition={{ delay: 0.4 }}
                     className="lg:col-span-3 space-y-6"
                 >
-                    {/* 问卷区域 */}
+                    {/* 问卷区域 - 添加ref */}
                     <AnimatePresence>
                         {showQuestionnaire && (
                             <motion.div
+                                ref={questionnaireRef}
                                 initial={{ opacity: 0, y: 20 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0, y: -20 }}
@@ -436,8 +576,8 @@ const Recommendation = () => {
                                                         <div
                                                             key={i}
                                                             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm ${herb.role === '君药'
-                                                                    ? 'bg-primary/10 border border-primary/20'
-                                                                    : 'bg-white border border-gray-100'
+                                                                ? 'bg-primary/10 border border-primary/20'
+                                                                : 'bg-white border border-gray-100'
                                                                 }`}
                                                         >
                                                             <span className={`font-medium ${herb.role === '君药' ? 'text-primary' : 'text-gray-700'}`}>

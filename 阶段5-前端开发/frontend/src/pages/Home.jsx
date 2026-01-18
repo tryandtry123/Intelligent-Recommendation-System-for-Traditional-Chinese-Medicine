@@ -258,7 +258,7 @@ const Home = () => {
                                 <span className="text-sm font-medium text-white">AI 驱动的中医健康顾问</span>
                             </div>
 
-                            <h1 className="text-6xl md:text-7xl lg:text-8xl font-bold mb-6 tracking-tight text-white drop-shadow-2xl">
+                            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold mb-6 tracking-tight text-white drop-shadow-2xl">
                                 岐黄薪火
                                 <br />
                                 <span className="bg-gradient-to-r from-green-300 via-emerald-400 to-teal-400 bg-clip-text text-transparent">
@@ -266,7 +266,7 @@ const Home = () => {
                                 </span>
                             </h1>
 
-                            <p className="text-xl md:text-2xl text-white/90 leading-relaxed mb-10 drop-shadow-lg max-w-2xl mx-auto">
+                            <p className="text-lg sm:text-xl md:text-2xl text-white/90 leading-relaxed mb-10 drop-shadow-lg max-w-2xl mx-auto">
                                 融合传统中医智慧与现代人工智能
                                 <br />
                                 为您提供个性化的健康调理方案
@@ -275,10 +275,10 @@ const Home = () => {
                             <div className="flex flex-col sm:flex-row justify-center gap-4">
                                 <Link
                                     to="/recommend"
-                                    className="btn btn-primary text-lg px-10 py-4 shadow-2xl hover:shadow-3xl transform hover:scale-105 transition-all"
+                                    className="btn btn-primary text-lg sm:text-xl px-8 sm:px-10 py-4 sm:py-5 shadow-2xl hover:shadow-3xl transform hover:scale-105 transition-all min-h-[56px]"
                                 >
                                     开始体质辨识
-                                    <ArrowRight className="ml-2 w-5 h-5" />
+                                    <ArrowRight className="ml-2 w-5 h-5 sm:w-6 sm:h-6" />
                                 </Link>
                                 <Link
                                     to="/herbs"
@@ -366,10 +366,10 @@ const Home = () => {
                                 viewport={{ once: true }}
                                 transition={{ duration: 0.5, delay: index * 0.1 }}
                             >
-                                <Link to={entry.path} className={`quick-entry-card bg-gradient-to-br ${entry.color}`}>
-                                    <div className="text-5xl mb-4">{entry.icon}</div>
-                                    <h3 className="text-2xl font-bold text-white mb-2">{entry.name}</h3>
-                                    <p className="text-white/90">{entry.desc}</p>
+                                <Link to={entry.path} className={`quick-entry-card bg-gradient-to-br ${entry.color} min-h-[200px]`}>
+                                    <div className="text-5xl sm:text-6xl mb-4">{entry.icon}</div>
+                                    <h3 className="text-2xl sm:text-3xl font-bold text-white mb-2">{entry.name}</h3>
+                                    <p className="text-white/90 text-base sm:text-lg">{entry.desc}</p>
                                 </Link>
                             </motion.div>
                         ))}

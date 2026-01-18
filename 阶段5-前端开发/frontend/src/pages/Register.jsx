@@ -118,8 +118,8 @@ const Register = () => {
                         type="button"
                         onClick={() => handleTypeChange('phone')}
                         className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-md text-sm font-medium transition-all ${registerType === 'phone'
-                                ? 'bg-white text-primary shadow-sm'
-                                : 'text-gray-600 hover:text-gray-800'
+                            ? 'bg-white text-primary shadow-sm'
+                            : 'text-gray-600 hover:text-gray-800'
                             }`}
                     >
                         <Phone className="w-4 h-4" />
@@ -129,8 +129,8 @@ const Register = () => {
                         type="button"
                         onClick={() => handleTypeChange('email')}
                         className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-md text-sm font-medium transition-all ${registerType === 'email'
-                                ? 'bg-white text-primary shadow-sm'
-                                : 'text-gray-600 hover:text-gray-800'
+                            ? 'bg-white text-primary shadow-sm'
+                            : 'text-gray-600 hover:text-gray-800'
                             }`}
                     >
                         <Mail className="w-4 h-4" />
@@ -149,7 +149,7 @@ const Register = () => {
                 {/* Form */}
                 <form onSubmit={handleSubmit} className="space-y-5">
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <label className="block text-base font-medium text-gray-700 mb-2">
                             用户名
                         </label>
                         <div className="relative">
@@ -163,7 +163,7 @@ const Register = () => {
                                 required
                                 minLength={3}
                                 maxLength={20}
-                                className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-colors"
+                                className="w-full pl-12 pr-4 py-4 text-lg border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-colors min-h-[56px]"
                             />
                         </div>
                     </div>
@@ -171,7 +171,7 @@ const Register = () => {
                     {/* 手机号/邮箱输入框 - 根据类型显示 */}
                     {registerType === 'phone' ? (
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                            <label className="block text-base font-medium text-gray-700 mb-2">
                                 手机号码
                             </label>
                             <div className="relative">
@@ -184,13 +184,13 @@ const Register = () => {
                                     placeholder="请输入手机号"
                                     required
                                     maxLength={11}
-                                    className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-colors"
+                                    className="w-full pl-12 pr-4 py-4 text-lg border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-colors min-h-[56px]"
                                 />
                             </div>
                         </div>
                     ) : (
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                            <label className="block text-base font-medium text-gray-700 mb-2">
                                 邮箱地址
                             </label>
                             <div className="relative">
@@ -202,14 +202,14 @@ const Register = () => {
                                     onChange={handleChange}
                                     placeholder="请输入邮箱地址"
                                     required
-                                    className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-colors"
+                                    className="w-full pl-12 pr-4 py-4 text-lg border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-colors min-h-[56px]"
                                 />
                             </div>
                         </div>
                     )}
 
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <label className="block text-base font-medium text-gray-700 mb-2">
                             密码
                         </label>
                         <div className="relative">
@@ -222,7 +222,7 @@ const Register = () => {
                                 placeholder="请输入密码（至少6个字符）"
                                 required
                                 minLength={6}
-                                className="w-full pl-10 pr-12 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-colors"
+                                className="w-full pl-12 pr-14 py-4 text-lg border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-colors min-h-[56px]"
                             />
                             <button
                                 type="button"
@@ -252,7 +252,7 @@ const Register = () => {
                     <button
                         type="submit"
                         disabled={loading}
-                        className="btn btn-primary w-full py-3 text-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="btn btn-primary w-full py-4 text-lg min-h-[56px] disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         {loading ? (
                             <>

@@ -97,14 +97,14 @@ const Navbar = () => {
                             <Link
                                 key={item.path}
                                 to={item.path}
-                                className={`relative px-4 py-2 rounded-full flex items-center gap-2 transition-all duration-300 group overflow-hidden
+                                className={`relative px-5 py-3 min-h-[48px] rounded-full flex items-center gap-2 transition-all duration-300 group overflow-hidden text-base
                                     ${location.pathname === item.path
                                         ? 'text-primary font-bold bg-primary/10 shadow-sm ring-1 ring-primary/20'
                                         : 'text-gray-600 hover:text-primary hover:bg-gray-50'
                                     }`}
                             >
                                 {item.icon && (
-                                    <item.icon className={`w-4 h-4 transition-transform duration-300 ${location.pathname === item.path ? 'scale-110' : 'group-hover:scale-110'}`} />
+                                    <item.icon className={`w-5 h-5 transition-transform duration-300 ${location.pathname === item.path ? 'scale-110' : 'group-hover:scale-110'}`} />
                                 )}
                                 <span className="relative z-10">{item.label}</span>
                             </Link>
@@ -113,9 +113,9 @@ const Navbar = () => {
                         {/* 更多菜单按钮 */}
                         <button
                             onClick={() => setIsMenuOpen(true)}
-                            className="px-4 py-2 rounded-full flex items-center gap-2 text-gray-600 hover:text-primary hover:bg-gray-50 transition-all"
+                            className="px-5 py-3 min-h-[48px] rounded-full flex items-center gap-2 text-gray-600 hover:text-primary hover:bg-gray-50 transition-all text-base"
                         >
-                            <Menu className="w-4 h-4" />
+                            <Menu className="w-5 h-5" />
                             <span>更多</span>
                         </button>
                     </div>
@@ -186,19 +186,19 @@ const Navbar = () => {
                                         {group.title}
                                     </div>
                                 )}
-                                <div className="space-y-1">
+                                <div className="space-y-2">
                                     {group.items.map((item) => (
                                         <Link
                                             key={item.path}
                                             to={item.path}
                                             onClick={() => setIsMenuOpen(false)}
-                                            className={`flex items-center gap-3 px-3 py-3 rounded-xl transition-all duration-200
+                                            className={`flex items-center gap-3 px-4 py-4 min-h-[56px] rounded-xl transition-all duration-200 text-lg
                                                 ${location.pathname === item.path
                                                     ? 'bg-primary/10 text-primary font-medium'
                                                     : 'text-gray-600 hover:bg-gray-50 hover:text-primary'
                                                 }`}
                                         >
-                                            <item.icon className="w-5 h-5" />
+                                            <item.icon className="w-6 h-6" />
                                             <span>{item.label}</span>
                                         </Link>
                                     ))}

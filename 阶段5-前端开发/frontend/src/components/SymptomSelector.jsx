@@ -1,77 +1,70 @@
 import React, { useState, useMemo } from 'react';
-import { X, Check, Search, ChevronRight, Trash2, Info } from 'lucide-react';
+import { X, Check, Search, ChevronRight, ChevronLeft, Trash2, Thermometer, Brain, Heart, UtensilsCrossed, Wind, Bone, FileText } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
-// 症状分类数据
+// 专业化的症状分类数据
 const symptomCategories = [
     {
         id: 'quanshen',
         name: '全身症状',
-        icon: '🌡️',
-        color: 'bg-blue-500',
-        symptoms: ['发热', '恶寒', '畏寒', '乏力', '疲劳', '消瘦', '自汗', '盗汗', '畏寒肢冷']
+        Icon: Thermometer,
+        color: 'from-slate-600 to-slate-800',
+        lightColor: 'bg-slate-100 text-slate-700',
+        symptoms: ['发热', '恶寒', '畏寒', '乏力', '疲劳', '消瘦', '自汗', '盗汗']
     },
     {
         id: 'toumian',
-        name: '头面部',
-        icon: '😵',
-        color: 'bg-purple-500',
-        symptoms: ['头痛', '头晕', '眩晕', '目眩', '耳鸣', '失眠', '多梦', '健忘']
+        name: '头面五官',
+        Icon: Brain,
+        color: 'from-slate-600 to-slate-800',
+        lightColor: 'bg-slate-100 text-slate-700',
+        symptoms: ['头痛', '头晕', '眩晕', '耳鸣', '失眠', '多梦', '健忘']
     },
     {
         id: 'xinshen',
         name: '心神症状',
-        icon: '💓',
-        color: 'bg-rose-500',
-        symptoms: ['心悸', '心烦', '心神不安', '烦躁', '精神萎靡', '神疲', '抑郁', '少气懒言']
+        Icon: Heart,
+        color: 'from-slate-600 to-slate-800',
+        lightColor: 'bg-slate-100 text-slate-700',
+        symptoms: ['心悸', '心烦', '烦躁', '精神萎靡', '抑郁', '少气懒言']
     },
     {
         id: 'xiaohua',
         name: '消化系统',
-        icon: '🍽️',
-        color: 'bg-orange-500',
-        symptoms: ['食欲不振', '食少', '纳呆', '腹胀', '腹痛', '腹泻', '便溏', '便秘', '恶心', '呕吐', '嗳气', '脘腹胀满']
+        Icon: UtensilsCrossed,
+        color: 'from-slate-600 to-slate-800',
+        lightColor: 'bg-slate-100 text-slate-700',
+        symptoms: ['食欲不振', '腹胀', '腹痛', '腹泻', '便秘', '恶心', '呕吐']
     },
     {
         id: 'huxi',
         name: '呼吸系统',
-        icon: '🌬️',
-        color: 'bg-sky-500',
-        symptoms: ['咳嗽', '咳痰', '气短', '气喘', '胸闷', '咽痛', '声音嘶哑', '胸膈痞闷']
+        Icon: Wind,
+        color: 'from-slate-600 to-slate-800',
+        lightColor: 'bg-slate-100 text-slate-700',
+        symptoms: ['咳嗽', '咳痰', '气短', '气喘', '胸闷', '咽痛']
     },
     {
         id: 'jingu',
         name: '筋骨关节',
-        icon: '🦴',
-        color: 'bg-amber-500',
-        symptoms: ['四肢乏力', '腰膝酸软', '肢体麻木', '关节疼痛', '筋骨痿软', '腰痛脚软']
-    },
-    {
-        id: 'kouqiang',
-        name: '口腔症状',
-        icon: '👄',
-        color: 'bg-pink-500',
-        symptoms: ['口干', '口苦', '口淡无味']
-    },
-    {
-        id: 'nvxing',
-        name: '女性症状',
-        icon: '👩',
-        color: 'bg-fuchsia-500',
-        symptoms: ['月经不调', '痛经']
+        Icon: Bone,
+        color: 'from-slate-600 to-slate-800',
+        lightColor: 'bg-slate-100 text-slate-700',
+        symptoms: ['四肢乏力', '腰膝酸软', '肢体麻木', '关节疼痛', '腰痛']
     },
     {
         id: 'qita',
         name: '其他症状',
-        icon: '📋',
-        color: 'bg-slate-500',
-        symptoms: ['面色萎黄', '气短乏力', '五心烦热', '潮热', '往来寒热', '尿频']
+        Icon: FileText,
+        color: 'from-slate-600 to-slate-800',
+        lightColor: 'bg-slate-100 text-slate-700',
+        symptoms: ['口干', '口苦', '月经不调', '痛经', '面色萎黄', '潮热', '尿频']
     }
 ];
 
 const SymptomSelector = ({ selectedSymptoms, onSymptomsChange }) => {
+    const [activeCategory, setActiveCategory] = useState(null);
     const [searchQuery, setSearchQuery] = useState('');
-    const [activeCategoryId, setActiveCategoryId] = useState(symptomCategories[0].id);
 
     const toggleSymptom = (symptom) => {
         if (selectedSymptoms.includes(symptom)) {
@@ -85,208 +78,221 @@ const SymptomSelector = ({ selectedSymptoms, onSymptomsChange }) => {
         onSymptomsChange([]);
     };
 
-    // 搜索过滤后的所有症状
+    // 搜索结果
     const searchResults = useMemo(() => {
         if (!searchQuery) return null;
         const results = [];
         symptomCategories.forEach(cat => {
             cat.symptoms.forEach(s => {
                 if (s.includes(searchQuery)) {
-                    results.push({ name: s, category: cat.name });
+                    results.push({ name: s, category: cat.name, Icon: cat.Icon });
                 }
             });
         });
         return results;
     }, [searchQuery]);
 
-    const activeCategory = symptomCategories.find(c => c.id === activeCategoryId);
-
     return (
-        <div className="flex flex-col h-[500px] bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm">
-            {/* 顶部搜索和已选统计 */}
-            <div className="p-4 border-b border-gray-50 bg-gray-50/30">
-                <div className="relative mb-3">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                    <input
-                        type="text"
-                        placeholder="搜索症状，如：乏力、头痛..."
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all shadow-sm"
-                    />
-                </div>
-
-                <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">已选症状</span>
-                        <span className="px-2 py-0.5 bg-primary/10 text-primary text-xs font-bold rounded-full">
-                            {selectedSymptoms.length}
+        <div className="space-y-4">
+            {/* 已选症状展示 */}
+            {selectedSymptoms.length > 0 && (
+                <div className="p-4 bg-primary/5 rounded-xl border border-primary/20">
+                    <div className="flex items-center justify-between mb-3">
+                        <span className="text-base font-bold text-primary">
+                            已选 {selectedSymptoms.length} 个症状
                         </span>
-                    </div>
-                    {selectedSymptoms.length > 0 && (
                         <button
                             type="button"
                             onClick={clearAll}
-                            className="text-xs text-gray-400 hover:text-red-500 flex items-center gap-1 transition-colors"
+                            className="text-sm text-gray-400 hover:text-red-500 flex items-center gap-1"
                         >
-                            <Trash2 size={12} />
+                            <Trash2 size={14} />
                             清空
                         </button>
-                    )}
-                </div>
-            </div>
-
-            {/* 主体区域：侧边分类 + 内容网格 */}
-            <div className="flex flex-1 overflow-hidden">
-                {/* 侧边分类栏 */}
-                <div className="w-32 bg-gray-50/50 border-r border-gray-50 overflow-y-auto py-2">
-                    {symptomCategories.map((category) => {
-                        const count = category.symptoms.filter(s => selectedSymptoms.includes(s)).length;
-                        const isActive = activeCategoryId === category.id;
-
-                        return (
-                            <button
-                                key={category.id}
-                                type="button"
-                                onClick={() => {
-                                    setActiveCategoryId(category.id);
-                                    setSearchQuery('');
-                                }}
-                                className={`w-full flex flex-col items-center py-4 px-2 transition-all relative ${isActive
-                                        ? 'bg-white text-primary'
-                                        : 'text-gray-500 hover:bg-white/50'
-                                    }`}
-                            >
-                                <span className="text-xl mb-1">{category.icon}</span>
-                                <span className={`text-[11px] font-bold ${isActive ? 'text-gray-800' : 'text-gray-500'}`}>
-                                    {category.name}
-                                </span>
-                                {count > 0 && (
-                                    <span className="absolute top-2 right-2 w-4 h-4 bg-primary text-white text-[10px] flex items-center justify-center rounded-full font-bold">
-                                        {count}
-                                    </span>
-                                )}
-                                {isActive && (
-                                    <motion.div
-                                        layoutId="activeCategory"
-                                        className="absolute left-0 top-2 bottom-2 w-1 bg-primary rounded-r-full"
-                                    />
-                                )}
-                            </button>
-                        );
-                    })}
-                </div>
-
-                {/* 内容网格 */}
-                <div className="flex-1 overflow-y-auto p-4 bg-white">
-                    <AnimatePresence mode="wait">
-                        {searchQuery ? (
-                            <motion.div
-                                key="search"
-                                initial={{ opacity: 0, y: 10 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: -10 }}
-                                className="space-y-4"
-                            >
-                                <div className="text-xs font-bold text-gray-400 mb-2">搜索结果 ({searchResults.length})</div>
-                                <div className="grid grid-cols-2 gap-2">
-                                    {searchResults.map((result) => (
-                                        <SymptomTag
-                                            key={result.name}
-                                            name={result.name}
-                                            category={result.category}
-                                            isSelected={selectedSymptoms.includes(result.name)}
-                                            onClick={() => toggleSymptom(result.name)}
-                                        />
-                                    ))}
-                                </div>
-                                {searchResults.length === 0 && (
-                                    <div className="py-10 text-center text-gray-400">
-                                        <Info className="w-8 h-8 mx-auto mb-2 opacity-20" />
-                                        <p className="text-sm">未找到相关症状</p>
-                                    </div>
-                                )}
-                            </motion.div>
-                        ) : (
-                            <motion.div
-                                key={activeCategoryId}
-                                initial={{ opacity: 0, x: 10 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                exit={{ opacity: 0, x: -10 }}
-                                className="space-y-4"
-                            >
-                                <div className="flex items-center gap-2 mb-4">
-                                    <span className="text-2xl">{activeCategory.icon}</span>
-                                    <div>
-                                        <h3 className="text-sm font-bold text-gray-800">{activeCategory.name}</h3>
-                                        <p className="text-[10px] text-gray-400">请选择符合您的症状</p>
-                                    </div>
-                                </div>
-                                <div className="grid grid-cols-2 gap-2">
-                                    {activeCategory.symptoms.map((symptom) => (
-                                        <SymptomTag
-                                            key={symptom}
-                                            name={symptom}
-                                            isSelected={selectedSymptoms.includes(symptom)}
-                                            onClick={() => toggleSymptom(symptom)}
-                                        />
-                                    ))}
-                                </div>
-                            </motion.div>
-                        )}
-                    </AnimatePresence>
-                </div>
-            </div>
-
-            {/* 底部已选展示区 */}
-            {selectedSymptoms.length > 0 && (
-                <div className="p-3 bg-gray-50 border-t border-gray-100">
-                    <div className="flex flex-wrap gap-1.5 max-h-20 overflow-y-auto">
+                    </div>
+                    <div className="flex flex-wrap gap-2">
                         {selectedSymptoms.map(symptom => (
                             <motion.span
                                 layout
                                 initial={{ scale: 0.8, opacity: 0 }}
                                 animate={{ scale: 1, opacity: 1 }}
                                 key={symptom}
-                                className="inline-flex items-center gap-1 px-2 py-1 bg-white border border-primary/20 text-primary text-[10px] font-bold rounded-lg shadow-sm"
+                                className="inline-flex items-center gap-2 px-3 py-2 bg-white border border-primary/30 text-primary text-sm font-medium rounded-lg shadow-sm"
                             >
                                 {symptom}
                                 <button
                                     type="button"
                                     onClick={() => toggleSymptom(symptom)}
-                                    className="hover:bg-primary/10 rounded-full p-0.5 transition-colors"
+                                    className="hover:bg-primary/10 rounded-full p-1 transition-colors"
                                 >
-                                    <X size={10} />
+                                    <X size={14} />
                                 </button>
                             </motion.span>
                         ))}
                     </div>
                 </div>
             )}
+
+            {/* 搜索框 */}
+            <div className="relative">
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <input
+                    type="text"
+                    placeholder="搜索症状..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full pl-12 pr-4 py-4 text-lg bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all"
+                />
+            </div>
+
+            {/* 搜索结果 */}
+            {searchQuery && searchResults && (
+                <div className="space-y-2">
+                    <div className="text-sm text-gray-500 px-1">
+                        找到 {searchResults.length} 个症状
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                        {searchResults.map((result) => (
+                            <button
+                                key={result.name}
+                                type="button"
+                                onClick={() => toggleSymptom(result.name)}
+                                className={`p-4 rounded-xl border-2 text-left transition-all ${selectedSymptoms.includes(result.name)
+                                    ? 'border-primary bg-primary/5'
+                                    : 'border-gray-200 hover:border-primary/50'
+                                    }`}
+                            >
+                                <div className="flex items-center justify-between">
+                                    <span className="text-base font-bold">{result.name}</span>
+                                    {selectedSymptoms.includes(result.name) && (
+                                        <Check className="w-5 h-5 text-primary" />
+                                    )}
+                                </div>
+                                <span className="text-xs text-gray-400 flex items-center gap-1">
+                                    <result.Icon className="w-3 h-3" />
+                                    {result.category}
+                                </span>
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            )}
+
+            {/* 分类卡片入口 - 替代侧边栏 */}
+            {!searchQuery && !activeCategory && (
+                <div className="space-y-2">
+                    <div className="text-base font-semibold text-gray-700 mb-3">
+                        选择症状类别
+                    </div>
+                    <div className="space-y-3">
+                        {symptomCategories.map((category) => {
+                            const count = category.symptoms.filter(s => selectedSymptoms.includes(s)).length;
+                            const CategoryIcon = category.Icon;
+
+                            return (
+                                <button
+                                    key={category.id}
+                                    type="button"
+                                    onClick={() => setActiveCategory(category)}
+                                    className={`w-full p-5 rounded-xl border-2 text-left transition-all group hover:shadow-md ${count > 0 ? 'border-primary bg-primary/5' : 'border-gray-200 hover:border-primary/50'
+                                        }`}
+                                >
+                                    <div className="flex items-center justify-between">
+                                        <div className="flex items-center gap-4">
+                                            <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${category.lightColor}`}>
+                                                <CategoryIcon className="w-6 h-6" />
+                                            </div>
+                                            <div>
+                                                <div className="text-lg font-bold text-gray-800">{category.name}</div>
+                                                <div className="text-sm text-gray-500">
+                                                    {category.symptoms.length} 个症状
+                                                    {count > 0 && (
+                                                        <span className="ml-2 text-primary font-medium">
+                                                            已选 {count} 个
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <ChevronRight className="w-6 h-6 text-gray-400 group-hover:text-primary group-hover:translate-x-1 transition-all" />
+                                    </div>
+                                </button>
+                            );
+                        })}
+                    </div>
+                </div>
+            )}
+
+            {/* 分类详情页 */}
+            <AnimatePresence>
+                {!searchQuery && activeCategory && (
+                    <motion.div
+                        initial={{ opacity: 0, x: 20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: -20 }}
+                        className="space-y-4"
+                    >
+                        {/* 返回按钮 */}
+                        <button
+                            type="button"
+                            onClick={() => setActiveCategory(null)}
+                            className="flex items-center gap-2 text-base text-primary font-medium hover:underline"
+                        >
+                            <ChevronLeft className="w-5 h-5" />
+                            返回全部类别
+                        </button>
+
+                        {/* 分类标题 */}
+                        <div className={`p-5 rounded-xl bg-gradient-to-r ${activeCategory.color} text-white`}>
+                            <div className="flex items-center gap-4">
+                                <div className="w-14 h-14 rounded-xl bg-white/20 flex items-center justify-center">
+                                    <activeCategory.Icon className="w-7 h-7" />
+                                </div>
+                                <div>
+                                    <div className="text-xl font-bold">{activeCategory.name}</div>
+                                    <div className="text-sm opacity-80">点击选择您的症状</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* 症状列表 - 大按钮 */}
+                        <div className="grid grid-cols-2 gap-3">
+                            {activeCategory.symptoms.map((symptom) => {
+                                const isSelected = selectedSymptoms.includes(symptom);
+                                return (
+                                    <button
+                                        key={symptom}
+                                        type="button"
+                                        onClick={() => toggleSymptom(symptom)}
+                                        className={`p-4 rounded-xl border-2 transition-all min-h-[70px] ${isSelected
+                                            ? 'border-primary bg-primary text-white shadow-lg'
+                                            : 'border-gray-200 bg-white hover:border-primary/50 hover:shadow-md'
+                                            }`}
+                                    >
+                                        <div className="flex items-center justify-between">
+                                            <span className={`text-lg font-bold ${isSelected ? 'text-white' : 'text-gray-800'}`}>
+                                                {symptom}
+                                            </span>
+                                            {isSelected && <Check className="w-6 h-6" />}
+                                        </div>
+                                    </button>
+                                );
+                            })}
+                        </div>
+
+                        {/* 完成选择按钮 */}
+                        <button
+                            type="button"
+                            onClick={() => setActiveCategory(null)}
+                            className="w-full py-4 bg-gray-100 text-gray-600 rounded-xl font-medium text-lg hover:bg-gray-200 transition-colors"
+                        >
+                            完成选择，返回
+                        </button>
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </div>
     );
 };
-
-// 内部组件：症状标签
-const SymptomTag = ({ name, category, isSelected, onClick }) => (
-    <button
-        type="button"
-        onClick={onClick}
-        className={`flex flex-col items-start p-3 rounded-xl border-2 transition-all duration-200 text-left ${isSelected
-                ? 'border-primary bg-primary/5 shadow-sm'
-                : 'border-gray-50 bg-gray-50/30 hover:border-gray-200 hover:bg-white'
-            }`}
-    >
-        <div className="flex items-center justify-between w-full mb-1">
-            <span className={`text-xs font-bold ${isSelected ? 'text-primary' : 'text-gray-700'}`}>
-                {name}
-            </span>
-            {isSelected && <Check size={12} className="text-primary" />}
-        </div>
-        {category && (
-            <span className="text-[9px] text-gray-400 font-medium">{category}</span>
-        )}
-    </button>
-);
 
 export default SymptomSelector;
