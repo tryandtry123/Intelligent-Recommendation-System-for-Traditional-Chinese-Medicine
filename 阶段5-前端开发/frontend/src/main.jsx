@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
@@ -20,11 +20,27 @@ import SeasonalHealth from './pages/SeasonalHealth';
 import KnowledgeBase from './pages/KnowledgeBase';
 import Community from './pages/Community';
 import PostDetail from './pages/PostDetail';
+import api from './services/api';
 
 
 import './index.css';
 
 const App = () => {
+    // 应用启动时预热后端 API，避免冷启动延迟
+    useEffect(() => {
+        const warmupBackend = async () => {
+            try {
+                // 静默调用 health 接口预热后端
+                await api.get('/health');
+                console.log('[Warmup] Backend API 预热成功');
+            } catch (error) {
+                // 预热失败不影响应用正常运行
+                console.log('[Warmup] Backend API 预热中...');
+            }
+        };
+        warmupBackend();
+    }, []);
+
     return (
         <AuthProvider>
             <BrowserRouter>
@@ -54,6 +70,7 @@ const App = () => {
         </AuthProvider>
     );
 };
+
 
 ReactDOM.createRoot(document.getElementById('root')).render(
     <React.StrictMode>

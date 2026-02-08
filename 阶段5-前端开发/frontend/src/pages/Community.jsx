@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { communityAPI } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 import { MessageSquare, ThumbsUp, Eye, Plus, Search, X, CheckCircle } from 'lucide-react';
+import { SkeletonPost } from '../components/SkeletonCard';
+
 
 const Community = () => {
     const navigate = useNavigate();
@@ -160,7 +162,11 @@ const Community = () => {
 
             {/* Posts List */}
             {loading ? (
-                <div className="text-center py-12">加载中...</div>
+                <div className="space-y-4">
+                    {Array.from({ length: 5 }).map((_, i) => (
+                        <SkeletonPost key={i} />
+                    ))}
+                </div>
             ) : posts.length === 0 ? (
                 <div className="text-center py-12 text-gray-500">
                     {searchQuery || selectedTag ? '没有找到相关帖子' : '暂无帖子，快来发布第一个问题吧！'}

@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import api from '../services/api';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, Filter, X } from 'lucide-react';
+import { SkeletonGrid } from '../components/SkeletonCard';
+
 
 const Herbs = () => {
     const [herbs, setHerbs] = useState([]);
@@ -93,7 +95,11 @@ const Herbs = () => {
             {/* 列表展示区 */}
             <div className="container">
                 {loading ? (
-                    <div className="text-center py-20 text-gray-500">加载中...</div>
+                    <SkeletonGrid
+                        count={12}
+                        type="horizontal"
+                        columns="grid-cols-2 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6"
+                    />
                 ) : (
                     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 gap-4">
                         {filteredHerbs.map((herb, index) => (
