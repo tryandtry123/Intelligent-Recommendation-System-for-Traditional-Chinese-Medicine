@@ -118,4 +118,32 @@ export const communityAPI = {
     toggleReplyLike: (id, replyId) => api.put(`/community/${id}/replies/${replyId}/like`)
 };
 
+// Doctors API (在线问诊)
+export const doctorsAPI = {
+    // 获取医生列表
+    getDoctors: (params) => api.get('/doctors', { params }),
+    // 获取医生详情
+    getDoctorById: (id) => api.get(`/doctors/${id}`),
+    // 发起问诊
+    createConsultation: (data) => api.post('/doctors/consultations', data),
+    // 获取我的问诊列表
+    getMyConsultations: () => api.get('/doctors/consultations/my'),
+    // 获取问诊详情
+    getConsultationById: (id) => api.get(`/doctors/consultations/${id}`),
+    // 发送消息
+    sendMessage: (id, content, type = 'text') => api.post(`/doctors/consultations/${id}/messages`, { content, type }),
+    // 结束问诊
+    completeConsultation: (id) => api.post(`/doctors/consultations/${id}/complete`),
+
+    // 医生入驻申请
+    applyDoctor: (data) => api.post('/doctors/apply', data),
+    // 查询申请状态
+    getApplicationStatus: (licenseNumber) => api.get(`/doctors/apply/status/${licenseNumber}`),
+    // 获取申请列表（管理员）
+    getApplications: (status = 'pending') => api.get('/doctors/applications', { params: { status } }),
+    // 审核申请（管理员）
+    reviewApplication: (id, data) => api.put(`/doctors/applications/${id}`, data)
+};
+
 export default api;
+

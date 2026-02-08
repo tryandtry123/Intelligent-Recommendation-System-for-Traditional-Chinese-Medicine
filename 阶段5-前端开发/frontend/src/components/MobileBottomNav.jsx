@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Home, Search, BookOpen, User } from 'lucide-react';
+import { Home, Search, BookOpen, User, Stethoscope } from 'lucide-react';
 
 /**
  * 移动端底部导航栏组件
@@ -12,6 +12,7 @@ const MobileBottomNav = () => {
     const navItems = [
         { path: '/', label: '首页', icon: Home },
         { path: '/recommend', label: '辨证', icon: Search },
+        { path: '/doctors', label: '问诊', icon: Stethoscope },
         { path: '/herbs', label: '百科', icon: BookOpen },
         { path: '/profile', label: '我的', icon: User },
     ];
@@ -28,8 +29,8 @@ const MobileBottomNav = () => {
                             key={item.path}
                             to={item.path}
                             className={`flex flex-col items-center justify-center w-full h-full py-2 transition-colors ${isActive
-                                    ? 'text-primary'
-                                    : 'text-gray-500 hover:text-primary'
+                                ? 'text-primary'
+                                : 'text-gray-500 hover:text-primary'
                                 }`}
                         >
                             <Icon className={`w-6 h-6 mb-1 ${isActive ? 'scale-110' : ''} transition-transform`} />

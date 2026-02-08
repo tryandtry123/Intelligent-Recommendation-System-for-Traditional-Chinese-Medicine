@@ -36,3 +36,8 @@ out/
 # 依赖锁文件（可选，根据团队协作需要）
 # package-lock.json
 # yarn.lock
+
+# Windows problematic files
+nul
+**/nul
+**/*nul*

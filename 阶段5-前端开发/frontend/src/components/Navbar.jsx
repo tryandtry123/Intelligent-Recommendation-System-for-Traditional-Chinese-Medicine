@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
     Sprout, Search, BookOpen, User, LogOut, History as HistoryIcon,
-    Settings, Calendar, Menu, X, MessageCircle, Home, Cpu, Utensils, Leaf
+    Settings, Calendar, Menu, X, MessageCircle, Home, Cpu, Utensils, Leaf, Stethoscope
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -30,6 +30,7 @@ const Navbar = () => {
             title: '智能工具',
             items: [
                 { path: '/recommend', label: '智能辨证', icon: Search },
+                { path: '/doctors', label: '名医问诊', icon: Stethoscope },
                 { path: '/algorithm', label: '算法演示', icon: Cpu }
             ]
         },
@@ -58,7 +59,8 @@ const Navbar = () => {
         ...(user?.role === 'admin' ? [{
             title: '管理',
             items: [
-                { path: '/admin/prescriptions', label: '管理后台', icon: Settings }
+                { path: '/admin/prescriptions', label: '方剂管理', icon: Settings },
+                { path: '/admin/doctors', label: '医生审核', icon: Stethoscope }
             ]
         }] : [])
     ];
@@ -67,6 +69,7 @@ const Navbar = () => {
     const topNavItems = [
         { path: '/', label: '首页', icon: Home },
         { path: '/recommend', label: '智能辨证', icon: Search },
+        { path: '/doctors', label: '名医问诊', icon: Stethoscope },
         { path: '/herbs', label: '本草百科', icon: Leaf },
         { path: '/community', label: '社区', icon: MessageCircle }
     ];

@@ -20,6 +20,11 @@ import SeasonalHealth from './pages/SeasonalHealth';
 import KnowledgeBase from './pages/KnowledgeBase';
 import Community from './pages/Community';
 import PostDetail from './pages/PostDetail';
+import Doctors from './pages/Doctors';
+import Consultation from './pages/Consultation';
+import MyConsultations from './pages/MyConsultations';
+import DoctorApply from './pages/DoctorApply';
+import AdminDoctors from './pages/AdminDoctors';
 import api from './services/api';
 
 
@@ -60,10 +65,15 @@ const App = () => {
                         <Route path="/profile" element={<Profile />} />
                         <Route path="/account-security" element={<AccountSecurity />} />
                         <Route path="/admin/prescriptions" element={<AdminPrescriptions />} />
+                        <Route path="/admin/doctors" element={<AdminDoctors />} />
                         <Route path="/seasonal" element={<SeasonalHealth />} />
                         <Route path="/knowledge" element={<KnowledgeBase />} />
                         <Route path="/community" element={<Community />} />
                         <Route path="/community/:id" element={<PostDetail />} />
+                        <Route path="/doctors" element={<Doctors />} />
+                        <Route path="/consultation/:id" element={<Consultation />} />
+                        <Route path="/my-consultations" element={<MyConsultations />} />
+                        <Route path="/doctor-apply" element={<DoctorApply />} />
                     </Routes>
                 </Layout>
             </BrowserRouter>
