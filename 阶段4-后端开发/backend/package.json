@@ -21,12 +21,15 @@
     "cos-nodejs-sdk-v5": "^2.15.4",
     "dotenv": "^17.2.3",
     "express": "^5.1.0",
+    "express-rate-limit": "^8.2.1",
     "form-data": "^4.0.5",
+    "helmet": "^8.1.0",
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^9.0.0",
     "multer": "^2.0.2"
   },
   "devDependencies": {
+    "@cloudbase/framework-plugin-node": "^1.9.7",
     "nodemon": "^3.1.11"
   }
 }

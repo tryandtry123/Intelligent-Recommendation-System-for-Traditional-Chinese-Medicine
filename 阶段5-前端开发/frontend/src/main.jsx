@@ -1,34 +1,44 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, Suspense } from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import Layout from './components/Layout';
-import Home from './pages/Home';
-import Recommendation from './pages/Recommendation';
-import Herbs from './pages/Herbs';
-import Prescriptions from './pages/Prescriptions';
-import Recipes from './pages/Recipes';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import ForgotPassword from './pages/ForgotPassword';
-import History from './pages/History';
-import Profile from './pages/Profile';
-import AccountSecurity from './pages/AccountSecurity';
-import AdminPrescriptions from './pages/AdminPrescriptions';
-import AlgorithmDemo from './pages/AlgorithmDemo';
-import SeasonalHealth from './pages/SeasonalHealth';
-import KnowledgeBase from './pages/KnowledgeBase';
-import Community from './pages/Community';
-import PostDetail from './pages/PostDetail';
-import Doctors from './pages/Doctors';
-import Consultation from './pages/Consultation';
-import MyConsultations from './pages/MyConsultations';
-import DoctorApply from './pages/DoctorApply';
-import AdminDoctors from './pages/AdminDoctors';
 import api from './services/api';
 
-
 import './index.css';
+
+// Lazy load page components for code splitting
+const Home = React.lazy(() => import('./pages/Home'));
+const Recommendation = React.lazy(() => import('./pages/Recommendation'));
+const Herbs = React.lazy(() => import('./pages/Herbs'));
+const Prescriptions = React.lazy(() => import('./pages/Prescriptions'));
+const Recipes = React.lazy(() => import('./pages/Recipes'));
+const Login = React.lazy(() => import('./pages/Login'));
+const Register = React.lazy(() => import('./pages/Register'));
+const ForgotPassword = React.lazy(() => import('./pages/ForgotPassword'));
+const History = React.lazy(() => import('./pages/History'));
+const Profile = React.lazy(() => import('./pages/Profile'));
+const AccountSecurity = React.lazy(() => import('./pages/AccountSecurity'));
+const AdminPrescriptions = React.lazy(() => import('./pages/AdminPrescriptions'));
+const AlgorithmDemo = React.lazy(() => import('./pages/AlgorithmDemo'));
+const SeasonalHealth = React.lazy(() => import('./pages/SeasonalHealth'));
+const KnowledgeBase = React.lazy(() => import('./pages/KnowledgeBase'));
+const Community = React.lazy(() => import('./pages/Community'));
+const PostDetail = React.lazy(() => import('./pages/PostDetail'));
+const Doctors = React.lazy(() => import('./pages/Doctors'));
+const Consultation = React.lazy(() => import('./pages/Consultation'));
+const MyConsultations = React.lazy(() => import('./pages/MyConsultations'));
+const DoctorApply = React.lazy(() => import('./pages/DoctorApply'));
+const AdminDoctors = React.lazy(() => import('./pages/AdminDoctors'));
+
+const LoadingFallback = () => (
+    <div className="flex h-screen items-center justify-center bg-gray-50 text-emerald-600">
+        <div className="flex flex-col items-center">
+            <div className="w-12 h-12 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
+            <p className="mt-4 text-emerald-700 font-medium">加载中...</p>
+        </div>
+    </div>
+);
 
 const App = () => {
     // 应用启动时预热后端 API，避免冷启动延迟
@@ -50,37 +60,37 @@ const App = () => {
         <AuthProvider>
             <BrowserRouter>
                 <Layout>
-                    <Routes>
-                        <Route path="/" element={<Home />} />
-                        <Route path="/recommend" element={<Recommendation />} />
-                        <Route path="/algorithm" element={<AlgorithmDemo />} />
-                        <Route path="/herbs" element={<Herbs />} />
-                        <Route path="/prescriptions" element={<Prescriptions />} />
-                        <Route path="/recipes" element={<Recipes />} />
-                        <Route path="/login" element={<Login />} />
-
-                        <Route path="/register" element={<Register />} />
-                        <Route path="/forgot-password" element={<ForgotPassword />} />
-                        <Route path="/history" element={<History />} />
-                        <Route path="/profile" element={<Profile />} />
-                        <Route path="/account-security" element={<AccountSecurity />} />
-                        <Route path="/admin/prescriptions" element={<AdminPrescriptions />} />
-                        <Route path="/admin/doctors" element={<AdminDoctors />} />
-                        <Route path="/seasonal" element={<SeasonalHealth />} />
-                        <Route path="/knowledge" element={<KnowledgeBase />} />
-                        <Route path="/community" element={<Community />} />
-                        <Route path="/community/:id" element={<PostDetail />} />
-                        <Route path="/doctors" element={<Doctors />} />
-                        <Route path="/consultation/:id" element={<Consultation />} />
-                        <Route path="/my-consultations" element={<MyConsultations />} />
-                        <Route path="/doctor-apply" element={<DoctorApply />} />
-                    </Routes>
+                    <Suspense fallback={<LoadingFallback />}>
+                        <Routes>
+                            <Route path="/" element={<Home />} />
+                            <Route path="/recommend" element={<Recommendation />} />
+                            <Route path="/algorithm" element={<AlgorithmDemo />} />
+                            <Route path="/herbs" element={<Herbs />} />
+                            <Route path="/prescriptions" element={<Prescriptions />} />
+                            <Route path="/recipes" element={<Recipes />} />
+                            <Route path="/login" element={<Login />} />
+                            <Route path="/register" element={<Register />} />
+                            <Route path="/forgot-password" element={<ForgotPassword />} />
+                            <Route path="/history" element={<History />} />
+                            <Route path="/profile" element={<Profile />} />
+                            <Route path="/account-security" element={<AccountSecurity />} />
+                            <Route path="/admin/prescriptions" element={<AdminPrescriptions />} />
+                            <Route path="/admin/doctors" element={<AdminDoctors />} />
+                            <Route path="/seasonal" element={<SeasonalHealth />} />
+                            <Route path="/knowledge" element={<KnowledgeBase />} />
+                            <Route path="/community" element={<Community />} />
+                            <Route path="/community/:id" element={<PostDetail />} />
+                            <Route path="/doctors" element={<Doctors />} />
+                            <Route path="/consultation/:id" element={<Consultation />} />
+                            <Route path="/my-consultations" element={<MyConsultations />} />
+                            <Route path="/doctor-apply" element={<DoctorApply />} />
+                        </Routes>
+                    </Suspense>
                 </Layout>
             </BrowserRouter>
         </AuthProvider>
     );
 };
-
 
 ReactDOM.createRoot(document.getElementById('root')).render(
     <React.StrictMode>

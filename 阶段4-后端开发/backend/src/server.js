@@ -2,6 +2,8 @@
 require('dotenv').config({ override: false });
 const express = require('express');
 const cors = require('cors');
+const helmet = require('helmet');
+const rateLimit = require('express-rate-limit');
 const connectDB = require('./config/db');
 
 const app = express();
@@ -9,9 +11,54 @@ const app = express();
 // 连接 MongoDB 数据库
 connectDB();
 
+// --- 安全增强中间件 ---
+// 1. 使用 Helmet 设置安全的 HTTP 响应头
+app.use(helmet());
+
+// 2. 限流中间件配置 (防爬虫/暴力破解)
+// 适用于全局的通用限流器
+const apiLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000, // 15分钟
+    max: 500, // 限制每个IP每15分钟最多500个请求
+    message: { success: false, message: '请求过于频繁，请稍后再试' }
+});
+
+// 专门用于认证路由的严格限流器
+const authLimiter = rateLimit({
+    windowMs: 60 * 60 * 1000, // 1小时
+    max: 50, // 限制每个IP每1小时内最多50次认证请求
+    message: { success: false, message: '尝试次数过多，请稍后再试' }
+});
+
+// 将通用限流器应用于所有 /api 请求
+app.use('/api', apiLimiter);
+
+// --- 结束安全增强中间件 ---
+
 // 中间件配置 - 允许跨域资源共享 (CORS)
+const allowedOrigins = [
+    'http://localhost:5173', // 本地 Vite 默认端口
+    'http://localhost:3000', // 其他常见本地端口
+    'https://tcm-backend-211019-7-1393194029.sh.run.tcloudbase.com', // 生产环境
+    'https://aizhongyi.dpdns.org' // 如果有其他自定义域名一并加这
+];
+
 app.use(cors({
-    origin: '*',
+    origin: function (origin, callback) {
+        // 允许没有 origin 的请求 (如 mobile apps, curl requests)
+        if (!origin) return callback(null, true);
+
+        // 也可以选择在开发环境始终允许跨域
+        if (process.env.NODE_ENV !== 'production') {
+            return callback(null, true);
+        }
+
+        if (allowedOrigins.indexOf(origin) === -1) {
+            const msg = 'CORS policy does not allow access from the specified Origin.';
+            return callback(new Error(msg), false);
+        }
+        return callback(null, true);
+    },
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization']
 }));
@@ -39,7 +86,7 @@ app.get('/api/health', (req, res) => {
 });
 
 // 注册业务模块路由
-app.use('/api/auth', require('./routes/auth')); // 用户认证
+app.use('/api/auth', authLimiter, require('./routes/auth')); // 用户认证应用严格限流
 app.use('/api/recommend', require('./routes/recommendations')); // 智能推荐
 app.use('/api/herbs', require('./routes/herbs')); // 中药数据
 app.use('/api/prescriptions', require('./routes/prescriptions')); // 方剂数据
@@ -55,11 +102,30 @@ app.use('/api/upload', require('./routes/upload')); // 文件上传
 const path = require('path');
 app.use('/uploads', express.static(path.join(__dirname, '../public/uploads')));
 
+// --- 全局错误处理中间件 ---
+// 应始终放在所有路由定义的最后
+app.use((err, req, res, next) => {
+    const statusCode = res.statusCode === 200 ? 500 : res.statusCode;
+    console.error(`[Error] - ${req.method} ${req.originalUrl} - ${err.message}`);
+
+    // 开发环境输出堆栈信息，生产环境隐藏
+    res.status(statusCode).json({
+        success: false,
+        message: err.message || '服务器内部错误',
+        stack: process.env.NODE_ENV === 'production' ? '🥞' : err.stack
+    });
+});
+// --- 结束全局错误处理 ---
+
 // 配置服务器监听端口
 const PORT = process.env.PORT || 5000;
 
 // 启动 Express 服务器
-app.listen(PORT, () => {
-    console.log(`服务器已启动，监听端口: ${PORT}`);
-    console.log(`当前运行环境: ${process.env.NODE_ENV || 'development'}`);
-});
+if (require.main === module) {
+    app.listen(PORT, () => {
+        console.log(`服务器已启动，监听端口: ${PORT}`);
+        console.log(`当前运行环境: ${process.env.NODE_ENV || 'development'}`);
+    });
+}
+
+module.exports = app;
