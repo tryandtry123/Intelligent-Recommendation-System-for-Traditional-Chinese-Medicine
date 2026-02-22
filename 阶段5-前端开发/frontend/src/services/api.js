@@ -19,7 +19,6 @@ const getApiUrl = () => {
 };
 
 const API_URL = getApiUrl();
-console.log('Current API URL:', API_URL);
 
 // 创建 axios 实例
 const api = axios.create({
@@ -56,7 +55,7 @@ api.interceptors.response.use(
     }
 );
 
-// Auth API
+// Auth API (认证相关)
 export const authAPI = {
     // 用户登录 (支持手机号或邮箱)
     login: (account, password) => api.post('/auth/login', { account, password }),
@@ -72,14 +71,24 @@ export const authAPI = {
         return api.post('/auth/register', data);
     },
 
-
-
+    // --- 用户信息 (Users) ---
     // 获取当前用户信息
-    getMe: () => api.get('/auth/me'),
+    getMe: () => api.get('/users/me'),
 
     // 更新用户个人资料
-    updateProfile: (data) => api.put('/auth/profile', data),
+    updateProfile: (data) => api.put('/users/profile', data),
 
+    // 获取用户统计数据
+    getUserStats: () => api.get('/users/stats'),
+
+    // --- 账户安全 (Account) ---
+    // 修改密码
+    changePassword: (data) => api.put('/account/change-password', data),
+
+    // 获取登录历史记录
+    getLoginHistory: () => api.get('/account/login-history'),
+
+    // --- 文件上传 ---
     // 上传头像
     uploadAvatar: (file) => {
         const formData = new FormData();
@@ -91,17 +100,12 @@ export const authAPI = {
         });
     },
 
-    // 修改密码
-    changePassword: (data) => api.put('/auth/change-password', data),
-
-    // 获取登录历史记录
-    getLoginHistory: () => api.get('/auth/login-history'),
-
-    // 获取用户统计数据
-    getUserStats: () => api.get('/auth/stats'),
+    // --- 收藏管理 (Favorites) ---
+    // 获取收藏列表（含方剂详情）
+    getFavorites: () => api.get('/favorites'),
 
     // 切换收藏状态
-    toggleFavorite: (id) => api.put(`/auth/favorites/${id}`)
+    toggleFavorite: (id) => api.put(`/favorites/${id}`)
 };
 
 // Community API

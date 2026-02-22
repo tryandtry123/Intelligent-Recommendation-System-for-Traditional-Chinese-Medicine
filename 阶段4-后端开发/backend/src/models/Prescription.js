@@ -81,17 +81,7 @@ const prescriptionSchema = new mongoose.Schema({
     modifications: [{
         condition: String, // 症状变化
         herbs: String      // 药材调整
-    }],
-    // 创建时间
-    createdAt: {
-        type: Date,
-        default: Date.now
-    },
-    // 更新时间
-    updatedAt: {
-        type: Date,
-        default: Date.now
-    }
+    }]
 }, {
     // 自动管理 createdAt 和 updatedAt
     timestamps: true

@@ -37,7 +37,7 @@ exports.getPosts = async (req, res) => {
             allTags
         });
     } catch (error) {
-        res.status(500).json({ message: '获取帖子失败', error: error.message });
+        res.status(500).json({ message: '获取帖子失败', ...(process.env.NODE_ENV !== 'production' && { error: error.message }) });
     }
 };
 
@@ -57,7 +57,7 @@ exports.createPost = async (req, res) => {
 
         res.status(201).json(savedPost);
     } catch (error) {
-        res.status(500).json({ message: '发布帖子失败', error: error.message });
+        res.status(500).json({ message: '发布帖子失败', ...(process.env.NODE_ENV !== 'production' && { error: error.message }) });
     }
 };
 
@@ -78,7 +78,7 @@ exports.getPostById = async (req, res) => {
 
         res.json(post);
     } catch (error) {
-        res.status(500).json({ message: '获取帖子详情失败', error: error.message });
+        res.status(500).json({ message: '获取帖子详情失败', ...(process.env.NODE_ENV !== 'production' && { error: error.message }) });
     }
 };
 
@@ -107,7 +107,7 @@ exports.addReply = async (req, res) => {
 
         res.status(201).json(addedReply);
     } catch (error) {
-        res.status(500).json({ message: '回复失败', error: error.message });
+        res.status(500).json({ message: '回复失败', ...(process.env.NODE_ENV !== 'production' && { error: error.message }) });
     }
 };
 
@@ -129,7 +129,7 @@ exports.toggleLike = async (req, res) => {
         await post.save();
         res.json(post.likes);
     } catch (error) {
-        res.status(500).json({ message: '操作失败', error: error.message });
+        res.status(500).json({ message: '操作失败', ...(process.env.NODE_ENV !== 'production' && { error: error.message }) });
     }
 };
 
@@ -163,7 +163,7 @@ exports.acceptReply = async (req, res) => {
         await post.save();
         res.json({ message: '已采纳该回答', acceptedReplyId: replyId });
     } catch (error) {
-        res.status(500).json({ message: '采纳失败', error: error.message });
+        res.status(500).json({ message: '采纳失败', ...(process.env.NODE_ENV !== 'production' && { error: error.message }) });
     }
 };
 
@@ -184,7 +184,7 @@ exports.deletePost = async (req, res) => {
         await Post.findByIdAndDelete(req.params.id);
         res.json({ message: '帖子已删除' });
     } catch (error) {
-        res.status(500).json({ message: '删除失败', error: error.message });
+        res.status(500).json({ message: '删除失败', ...(process.env.NODE_ENV !== 'production' && { error: error.message }) });
     }
 };
 
@@ -211,7 +211,7 @@ exports.updatePost = async (req, res) => {
 
         res.json(post);
     } catch (error) {
-        res.status(500).json({ message: '编辑失败', error: error.message });
+        res.status(500).json({ message: '编辑失败', ...(process.env.NODE_ENV !== 'production' && { error: error.message }) });
     }
 };
 
@@ -240,7 +240,7 @@ exports.deleteReply = async (req, res) => {
 
         res.json({ message: '回复已删除' });
     } catch (error) {
-        res.status(500).json({ message: '删除失败', error: error.message });
+        res.status(500).json({ message: '删除失败', ...(process.env.NODE_ENV !== 'production' && { error: error.message }) });
     }
 };
 
@@ -269,6 +269,6 @@ exports.toggleReplyLike = async (req, res) => {
         await post.save();
         res.json(reply.likes);
     } catch (error) {
-        res.status(500).json({ message: '操作失败', error: error.message });
+        res.status(500).json({ message: '操作失败', ...(process.env.NODE_ENV !== 'production' && { error: error.message }) });
     }
 };

@@ -95,17 +95,7 @@ const userSchema = new mongoose.Schema({
             type: Date,
             default: Date.now
         }
-    }],
-    // 创建时间
-    createdAt: {
-        type: Date,
-        default: Date.now
-    },
-    // 更新时间
-    updatedAt: {
-        type: Date,
-        default: Date.now
-    }
+    }]
 }, {
     // 自动管理 createdAt 和 updatedAt
     timestamps: true

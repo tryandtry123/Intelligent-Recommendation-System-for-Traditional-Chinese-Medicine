@@ -49,6 +49,9 @@ const Profile = () => {
     const [loading, setLoading] = useState(false);
     const [uploading, setUploading] = useState(false);
     const [message, setMessage] = useState({ type: '', text: '' });
+    const [showFavorites, setShowFavorites] = useState(false);
+    const [favoritePrescriptions, setFavoritePrescriptions] = useState([]);
+    const [loadingFavorites, setLoadingFavorites] = useState(false);
     const fileInputRef = useRef(null);
 
     useEffect(() => {
@@ -74,6 +77,31 @@ const Profile = () => {
             }
         } catch (error) {
             console.error('获取统计数据失败:', error);
+        }
+    };
+
+    const handleShowFavorites = async () => {
+        setShowFavorites(true);
+        setLoadingFavorites(true);
+        try {
+            const res = await authAPI.getFavorites();
+            if (res.data.success) {
+                setFavoritePrescriptions(res.data.data);
+            }
+        } catch (error) {
+            console.error('获取收藏列表失败:', error);
+        } finally {
+            setLoadingFavorites(false);
+        }
+    };
+
+    const handleRemoveFavorite = async (id) => {
+        try {
+            await authAPI.toggleFavorite(id);
+            setFavoritePrescriptions(prev => prev.filter(p => p._id !== id));
+            setStats(prev => ({ ...prev, favoriteCount: prev.favoriteCount - 1 }));
+        } catch (error) {
+            console.error('取消收藏失败:', error);
         }
     };
 
@@ -292,7 +320,11 @@ const Profile = () => {
                                 <div className="text-3xl font-bold text-white">{stats.diagnosisCount}</div>
                                 <div className="text-white/70 text-sm">诊断记录</div>
                             </div>
-                            <div className="text-center">
+                            <div
+                                className="text-center cursor-pointer hover:bg-white/10 rounded-xl px-4 py-2 transition-colors"
+                                onClick={handleShowFavorites}
+                                title="点击查看收藏列表"
+                            >
                                 <div className="text-3xl font-bold text-white">{stats.favoriteCount}</div>
                                 <div className="text-white/70 text-sm">收藏方剂</div>
                             </div>
@@ -590,6 +622,83 @@ const Profile = () => {
                     </motion.div>
                 </div>
             </motion.div>
+
+            {/* 收藏方剂弹窗 */}
+            <AnimatePresence>
+                {showFavorites && (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
+                        onClick={() => setShowFavorites(false)}
+                    >
+                        <motion.div
+                            initial={{ opacity: 0, scale: 0.95, y: 20 }}
+                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                            exit={{ opacity: 0, scale: 0.95, y: 20 }}
+                            className="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[80vh] overflow-hidden"
+                            onClick={(e) => e.stopPropagation()}
+                        >
+                            <div className="p-6 border-b border-gray-100 flex items-center justify-between">
+                                <div className="flex items-center gap-3">
+                                    <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                                        <Heart className="w-5 h-5 text-primary" />
+                                    </div>
+                                    <div>
+                                        <h2 className="text-lg font-bold text-gray-800">我的收藏</h2>
+                                        <p className="text-xs text-gray-400">共 {favoritePrescriptions.length} 个方剂</p>
+                                    </div>
+                                </div>
+                                <button onClick={() => setShowFavorites(false)} className="text-gray-400 hover:text-gray-600 text-2xl font-light">&times;</button>
+                            </div>
+
+                            <div className="overflow-y-auto max-h-[60vh] p-6">
+                                {loadingFavorites ? (
+                                    <div className="flex justify-center py-12">
+                                        <div className="w-8 h-8 border-3 border-primary border-t-transparent rounded-full animate-spin"></div>
+                                    </div>
+                                ) : favoritePrescriptions.length === 0 ? (
+                                    <div className="text-center py-12 text-gray-400">
+                                        <Heart className="w-12 h-12 mx-auto mb-3 text-gray-200" />
+                                        <p>还没有收藏任何方剂</p>
+                                        <p className="text-sm mt-1">在「智能辨证」推荐结果中可以收藏方剂</p>
+                                    </div>
+                                ) : (
+                                    <div className="space-y-4">
+                                        {favoritePrescriptions.map((p) => (
+                                            <div key={p._id} className="bg-gray-50 rounded-2xl p-5 border border-gray-100 hover:shadow-md transition-shadow">
+                                                <div className="flex items-start justify-between mb-3">
+                                                    <div>
+                                                        <h3 className="text-lg font-bold text-gray-800">{p.name}</h3>
+                                                        <span className="inline-block px-2 py-0.5 bg-primary/10 text-primary text-xs rounded-full mt-1">{p.category || '经典方'}</span>
+                                                    </div>
+                                                    <button
+                                                        onClick={() => handleRemoveFavorite(p._id)}
+                                                        className="text-red-400 hover:text-red-600 transition-colors p-1"
+                                                        title="取消收藏"
+                                                    >
+                                                        <Heart className="w-5 h-5 fill-current" />
+                                                    </button>
+                                                </div>
+                                                {p.functions && (
+                                                    <p className="text-sm text-gray-600 mb-2"><span className="font-medium text-gray-700">功效：</span>{p.functions}</p>
+                                                )}
+                                                {p.indications && (
+                                                    <p className="text-sm text-gray-500"><span className="font-medium text-gray-600">主治：</span>{Array.isArray(p.indications) ? p.indications.join('、') : p.indications}</p>
+                                                )}
+                                                {p.composition && p.composition.length > 0 && (
+                                                    <p className="text-sm text-gray-500 mt-1"><span className="font-medium text-gray-600">组成：</span>{p.composition.map(c => c.herbName ? `${c.herbName} ${c.dosage || ''}`.trim() : String(c)).join('、')}</p>
+                                                )}
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        </motion.div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </div>
     );
 };

@@ -36,12 +36,12 @@ app.use('/api', apiLimiter);
 // --- 结束安全增强中间件 ---
 
 // 中间件配置 - 允许跨域资源共享 (CORS)
-const allowedOrigins = [
-    'http://localhost:5173', // 本地 Vite 默认端口
-    'http://localhost:3000', // 其他常见本地端口
-    'https://tcm-backend-211019-7-1393194029.sh.run.tcloudbase.com', // 生产环境
-    'https://aizhongyi.dpdns.org' // 如果有其他自定义域名一并加这
-];
+const allowedOrigins = process.env.CORS_ORIGINS
+    ? process.env.CORS_ORIGINS.split(',').map(s => s.trim())
+    : [
+        'http://localhost:5173',
+        'http://localhost:3000'
+    ];
 
 app.use(cors({
     origin: function (origin, callback) {
@@ -78,15 +78,23 @@ app.get('/', (req, res) => {
 
 // 健康检查接口：用于监控系统运行状况
 app.get('/api/health', (req, res) => {
-    res.json({
-        status: 'OK',
+    const mongoose = require('mongoose');
+    const dbStates = ['disconnected', 'connected', 'connecting', 'disconnecting'];
+    const dbState = dbStates[mongoose.connection.readyState] || 'unknown';
+    const isHealthy = mongoose.connection.readyState === 1;
+
+    res.status(isHealthy ? 200 : 503).json({
+        status: isHealthy ? 'OK' : 'DEGRADED',
         timestamp: new Date().toISOString(),
-        database: 'Connected'
+        database: dbState
     });
 });
 
 // 注册业务模块路由
 app.use('/api/auth', authLimiter, require('./routes/auth')); // 用户认证应用严格限流
+app.use('/api/users', require('./routes/users')); // 用户信息
+app.use('/api/account', require('./routes/account')); // 账户安全
+app.use('/api/favorites', require('./routes/favorites')); // 收藏管理
 app.use('/api/recommend', require('./routes/recommendations')); // 智能推荐
 app.use('/api/herbs', require('./routes/herbs')); // 中药数据
 app.use('/api/prescriptions', require('./routes/prescriptions')); // 方剂数据

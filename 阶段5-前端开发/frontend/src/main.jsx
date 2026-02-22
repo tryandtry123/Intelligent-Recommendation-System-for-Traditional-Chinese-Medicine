@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import Layout from './components/Layout';
+import ProtectedRoute from './components/ProtectedRoute';
 import api from './services/api';
 
 import './index.css';
@@ -62,6 +63,7 @@ const App = () => {
                 <Layout>
                     <Suspense fallback={<LoadingFallback />}>
                         <Routes>
+                            {/* 公开路由 */}
                             <Route path="/" element={<Home />} />
                             <Route path="/recommend" element={<Recommendation />} />
                             <Route path="/algorithm" element={<AlgorithmDemo />} />
@@ -71,19 +73,23 @@ const App = () => {
                             <Route path="/login" element={<Login />} />
                             <Route path="/register" element={<Register />} />
                             <Route path="/forgot-password" element={<ForgotPassword />} />
-                            <Route path="/history" element={<History />} />
-                            <Route path="/profile" element={<Profile />} />
-                            <Route path="/account-security" element={<AccountSecurity />} />
-                            <Route path="/admin/prescriptions" element={<AdminPrescriptions />} />
-                            <Route path="/admin/doctors" element={<AdminDoctors />} />
                             <Route path="/seasonal" element={<SeasonalHealth />} />
                             <Route path="/knowledge" element={<KnowledgeBase />} />
                             <Route path="/community" element={<Community />} />
                             <Route path="/community/:id" element={<PostDetail />} />
                             <Route path="/doctors" element={<Doctors />} />
-                            <Route path="/consultation/:id" element={<Consultation />} />
-                            <Route path="/my-consultations" element={<MyConsultations />} />
                             <Route path="/doctor-apply" element={<DoctorApply />} />
+
+                            {/* 需要登录的路由 */}
+                            <Route path="/history" element={<ProtectedRoute><History /></ProtectedRoute>} />
+                            <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+                            <Route path="/account-security" element={<ProtectedRoute><AccountSecurity /></ProtectedRoute>} />
+                            <Route path="/consultation/:id" element={<ProtectedRoute><Consultation /></ProtectedRoute>} />
+                            <Route path="/my-consultations" element={<ProtectedRoute><MyConsultations /></ProtectedRoute>} />
+
+                            {/* 管理员路由 */}
+                            <Route path="/admin/prescriptions" element={<ProtectedRoute roles={['admin']}><AdminPrescriptions /></ProtectedRoute>} />
+                            <Route path="/admin/doctors" element={<ProtectedRoute roles={['admin']}><AdminDoctors /></ProtectedRoute>} />
                         </Routes>
                     </Suspense>
                 </Layout>

@@ -15,20 +15,34 @@ export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
 
-    // 初始化时从 localStorage 恢复状态
+    // 初始化时从 localStorage 恢复状态并验证 Token
     useEffect(() => {
-        const token = localStorage.getItem('token');
-        const savedUser = localStorage.getItem('user');
+        const initAuth = async () => {
+            const token = localStorage.getItem('token');
+            const savedUser = localStorage.getItem('user');
 
-        if (token && savedUser) {
-            try {
-                setUser(JSON.parse(savedUser));
-            } catch (e) {
-                localStorage.removeItem('token');
-                localStorage.removeItem('user');
+            if (token && savedUser) {
+                try {
+                    // 先恢复本地状态（避免闪烁）
+                    setUser(JSON.parse(savedUser));
+                    // 异步验证 Token 有效性
+                    const response = await authAPI.getMe();
+                    if (response.data?.data) {
+                        const freshUser = response.data.data;
+                        localStorage.setItem('user', JSON.stringify(freshUser));
+                        setUser(freshUser);
+                    }
+                } catch (e) {
+                    // Token 无效或过期，清除登录状态
+                    console.warn('Token 已失效，自动登出');
+                    localStorage.removeItem('token');
+                    localStorage.removeItem('user');
+                    setUser(null);
+                }
             }
-        }
-        setLoading(false);
+            setLoading(false);
+        };
+        initAuth();
     }, []);
 
     // 登录

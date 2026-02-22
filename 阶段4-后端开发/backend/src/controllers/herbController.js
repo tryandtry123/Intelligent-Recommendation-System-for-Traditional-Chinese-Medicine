@@ -54,7 +54,7 @@ exports.getAllHerbs = async (req, res) => {
         res.status(500).json({
             success: false,
             message: '获取中药材列表失败',
-            error: error.message
+            ...(process.env.NODE_ENV !== 'production' && { error: error.message })
         });
     }
 };
@@ -83,7 +83,7 @@ exports.getHerbById = async (req, res) => {
         res.status(500).json({
             success: false,
             message: '获取中药材详情失败',
-            error: error.message
+            ...(process.env.NODE_ENV !== 'production' && { error: error.message })
         });
     }
 };
@@ -111,7 +111,7 @@ exports.searchHerbByName = async (req, res) => {
         res.status(500).json({
             success: false,
             message: '搜索中药材失败',
-            error: error.message
+            ...(process.env.NODE_ENV !== 'production' && { error: error.message })
         });
     }
 };

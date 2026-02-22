@@ -17,7 +17,7 @@ exports.protect = async (req, res, next) => {
             token = req.headers.authorization.split(' ')[1];
 
             // 验证Token
-            const decoded = jwt.verify(token, process.env.JWT_SECRET || 'secret_key_fallback_do_not_use_in_production');
+            const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
             // 获取用户并挂载到req对象
             req.user = await User.findById(decoded.id);
@@ -52,7 +52,7 @@ exports.optionalProtect = async (req, res, next) => {
     ) {
         try {
             token = req.headers.authorization.split(' ')[1];
-            const decoded = jwt.verify(token, process.env.JWT_SECRET || 'secret_key_fallback_do_not_use_in_production');
+            const decoded = jwt.verify(token, process.env.JWT_SECRET);
             req.user = await User.findById(decoded.id);
         } catch (error) {
             console.error('可选Token验证失败:', error);

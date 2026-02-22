@@ -3,21 +3,17 @@ const mongoose = require('mongoose');
 const connectDB = async () => {
   const mongoUri = process.env.MONGODB_URI;
 
-  console.log('MONGODB_URI exists:', !!mongoUri);
-  console.log('MONGODB_URI starts with:', mongoUri ? mongoUri.substring(0, 30) + '...' : 'undefined');
-
   if (!mongoUri) {
-    console.error('MONGODB_URI environment variable is not set!');
-    console.log('Available env vars:', Object.keys(process.env).filter(k => k.includes('MONGO') || k.includes('NODE')));
-    return; // Don't exit, let the server run for debugging
+    console.error('[DB] MONGODB_URI 环境变量未设置');
+    return;
   }
 
   try {
     const conn = await mongoose.connect(mongoUri);
-    console.log(`MongoDB Connected: ${conn.connection.host}`);
+    console.log(`[DB] MongoDB 已连接: ${conn.connection.host}`);
   } catch (error) {
-    console.error(`MongoDB Connection Error: ${error.message}`);
-    // Don't exit immediately, allow retries
+    console.error(`[DB] MongoDB 连接失败: ${error.message}`);
+    // 5秒后自动重连
     setTimeout(() => connectDB(), 5000);
   }
 };

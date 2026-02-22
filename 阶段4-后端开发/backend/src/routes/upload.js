@@ -5,9 +5,13 @@ const path = require('path');
 const COS = require('cos-nodejs-sdk-v5');
 
 // 腾讯云 COS 配置
+if (!process.env.COS_SECRET_ID || !process.env.COS_SECRET_KEY) {
+    console.warn('[COS] 未配置 COS_SECRET_ID/COS_SECRET_KEY，文件上传功能将不可用');
+}
+
 const cos = new COS({
-    SecretId: process.env.COS_SECRET_ID || 'AKIDlPvKZdVBfw0rWxCKEvOegV7WZWKxrmdK',
-    SecretKey: process.env.COS_SECRET_KEY || 'Wv99xXw87xd9SegaUKza2JOGx2wcM2Ws'
+    SecretId: process.env.COS_SECRET_ID,
+    SecretKey: process.env.COS_SECRET_KEY
 });
 
 const COS_BUCKET = process.env.COS_BUCKET || 'tcm-avatars-1393194029';

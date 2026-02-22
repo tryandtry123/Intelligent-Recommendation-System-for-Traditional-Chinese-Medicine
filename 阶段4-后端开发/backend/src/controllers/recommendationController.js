@@ -30,11 +30,10 @@ exports.generateRecommendation = async (req, res) => {
         }
         symptoms = symptoms || [];
 
-        console.log('推荐请求:', { constitution, symptoms, useEmbedding, userId });
+
 
         // 优先使用知识图谱嵌入算法
         if (useEmbedding && isEmbeddingAvailable()) {
-            console.log('使用知识图谱嵌入算法');
             const embeddingResult = generateEmbeddingRecommendation(
                 constitution,
                 symptoms,
@@ -66,11 +65,9 @@ exports.generateRecommendation = async (req, res) => {
                 });
             }
             // 如果嵌入推荐失败，回退到规则匹配
-            console.log('嵌入推荐失败，回退到规则匹配:', embeddingResult.message);
         }
 
         // 回退方案：基于规则的匹配算法
-        console.log('使用规则匹配算法');
         return await ruleBasedRecommendation(req, res, symptoms, constitution, userId);
 
     } catch (error) {
@@ -78,7 +75,7 @@ exports.generateRecommendation = async (req, res) => {
         res.status(500).json({
             success: false,
             message: '生成推荐失败',
-            error: error.message
+            ...(process.env.NODE_ENV !== 'production' && { error: error.message })
         });
     }
 };
@@ -90,8 +87,15 @@ exports.generateRecommendation = async (req, res) => {
 exports.getHistory = async (req, res) => {
     try {
         const userId = req.user.id;
+        const page = parseInt(req.query.page) || 1;
+        const limit = parseInt(req.query.limit) || 10;
+        const skip = (page - 1) * limit;
+
+        const total = await Recommendation.countDocuments({ userId });
         const history = await Recommendation.find({ userId })
             .sort({ createdAt: -1 })
+            .skip(skip)
+            .limit(limit)
             .populate({
                 path: 'recommendations.prescription',
                 select: 'name category functions indications targetConstitution composition source usage cautions'
@@ -100,6 +104,9 @@ exports.getHistory = async (req, res) => {
         res.json({
             success: true,
             count: history.length,
+            total,
+            page,
+            totalPages: Math.ceil(total / limit),
             data: history
         });
     } catch (error) {
@@ -107,7 +114,7 @@ exports.getHistory = async (req, res) => {
         res.status(500).json({
             success: false,
             message: '获取历史记录失败',
-            error: error.message
+            ...(process.env.NODE_ENV !== 'production' && { error: error.message })
         });
     }
 };
@@ -127,7 +134,7 @@ exports.getSymptomsList = async (req, res) => {
         res.status(500).json({
             success: false,
             message: '获取症状列表失败',
-            error: error.message
+            ...(process.env.NODE_ENV !== 'production' && { error: error.message })
         });
     }
 };

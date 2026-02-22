@@ -54,7 +54,7 @@ exports.getAllPrescriptions = async (req, res) => {
         res.status(500).json({
             success: false,
             message: '获取方剂列表失败',
-            error: error.message
+            ...(process.env.NODE_ENV !== 'production' && { error: error.message })
         });
     }
 };
@@ -84,7 +84,7 @@ exports.getPrescriptionById = async (req, res) => {
         res.status(500).json({
             success: false,
             message: '获取方剂详情失败',
-            error: error.message
+            ...(process.env.NODE_ENV !== 'production' && { error: error.message })
         });
     }
 };
@@ -114,7 +114,7 @@ exports.searchPrescriptionByName = async (req, res) => {
         res.status(500).json({
             success: false,
             message: '搜索方剂失败',
-            error: error.message
+            ...(process.env.NODE_ENV !== 'production' && { error: error.message })
         });
     }
 };
@@ -135,7 +135,7 @@ exports.createPrescription = async (req, res) => {
         res.status(400).json({
             success: false,
             message: '创建方剂失败',
-            error: error.message
+            ...(process.env.NODE_ENV !== 'production' && { error: error.message })
         });
     }
 };
@@ -167,7 +167,7 @@ exports.updatePrescription = async (req, res) => {
         res.status(400).json({
             success: false,
             message: '更新方剂失败',
-            error: error.message
+            ...(process.env.NODE_ENV !== 'production' && { error: error.message })
         });
     }
 };
@@ -196,7 +196,7 @@ exports.deletePrescription = async (req, res) => {
         res.status(500).json({
             success: false,
             message: '删除方剂失败',
-            error: error.message
+            ...(process.env.NODE_ENV !== 'production' && { error: error.message })
         });
     }
 };

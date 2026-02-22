@@ -9,17 +9,23 @@ const History = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [selectedPrescription, setSelectedPrescription] = useState(null);
+    const [page, setPage] = useState(1);
+    const [totalPages, setTotalPages] = useState(1);
+    const [total, setTotal] = useState(0);
+    const PAGE_SIZE = 10;
 
     useEffect(() => {
-        fetchHistory();
-    }, []);
+        fetchHistory(page);
+    }, [page]);
 
-    const fetchHistory = async () => {
+    const fetchHistory = async (currentPage) => {
         try {
             setLoading(true);
-            const response = await api.get('/recommend/history');
+            const response = await api.get(`/recommend/history?page=${currentPage}&limit=${PAGE_SIZE}`);
             if (response.data.success) {
                 setHistory(response.data.data);
+                setTotalPages(response.data.totalPages || 1);
+                setTotal(response.data.total || 0);
             } else {
                 setError(response.data.message || '获取历史记录失败');
             }
@@ -62,7 +68,7 @@ const History = () => {
                     <p className="text-gray-500 mt-2">查看您过去的智能辨证分析与方剂推荐记录</p>
                 </div>
                 <div className="bg-primary/10 px-4 py-2 rounded-full text-primary font-medium text-sm">
-                    共 {history.length} 条记录
+                    共 {total} 条记录
                 </div>
             </div>
 
@@ -151,6 +157,29 @@ const History = () => {
                             </div>
                         </motion.div>
                     ))}
+                </div>
+            )}
+
+            {/* 分页导航 */}
+            {totalPages > 1 && (
+                <div className="flex justify-center items-center gap-4 mt-8">
+                    <button
+                        onClick={() => setPage(p => Math.max(1, p - 1))}
+                        disabled={page === 1}
+                        className="px-4 py-2 rounded-lg bg-gray-100 text-gray-600 hover:bg-primary/10 hover:text-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors text-sm font-medium"
+                    >
+                        上一页
+                    </button>
+                    <span className="text-sm text-gray-500">
+                        第 <strong className="text-primary">{page}</strong> / {totalPages} 页
+                    </span>
+                    <button
+                        onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+                        disabled={page === totalPages}
+                        className="px-4 py-2 rounded-lg bg-gray-100 text-gray-600 hover:bg-primary/10 hover:text-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors text-sm font-medium"
+                    >
+                        下一页
+                    </button>
                 </div>
             )}
 

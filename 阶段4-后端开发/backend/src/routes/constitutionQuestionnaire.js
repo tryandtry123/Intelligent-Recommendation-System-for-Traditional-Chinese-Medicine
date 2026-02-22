@@ -44,11 +44,8 @@ router.post('/evaluate', optionalProtect, async (req, res) => {
             });
         }
 
-        console.log('收到体质问卷评估请求，答案数量:', answers.length, '用户ID:', userId);
 
         const result = await constitutionService.evaluateQuestionnaire(answers, userId);
-
-        console.log('体质评估结果:', result.primaryConstitution, '置信度:', result.confidence);
 
         res.json({
             success: true,
@@ -58,7 +55,7 @@ router.post('/evaluate', optionalProtect, async (req, res) => {
         console.error('评估问卷失败:', error);
         res.status(400).json({
             success: false,
-            message: error.message || '评估失败，请检查答案格式'
+            message: process.env.NODE_ENV !== 'production' ? (error.message || '评估失败') : '评估失败，请检查答案格式'
         });
     }
 });
