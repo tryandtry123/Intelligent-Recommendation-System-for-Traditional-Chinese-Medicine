@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import api from '../services/api';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, X, ChefHat, Clock, Flame, Heart, Leaf } from 'lucide-react';
+import { SkeletonGrid } from '../components/SkeletonCard';
 
 // 体质类型列表
 const CONSTITUTIONS = [
@@ -120,8 +121,8 @@ const Recipes = () => {
                                     whileTap={{ scale: 0.95 }}
                                     onClick={() => setSelectedConstitution(constitution)}
                                     className={`px-4 py-2 rounded-full text-sm font-medium transition-all border ${selectedConstitution === constitution
-                                            ? 'bg-amber-500 text-white border-amber-500 shadow-md'
-                                            : 'bg-white text-gray-600 border-gray-200 hover:border-amber-300'
+                                        ? 'bg-amber-500 text-white border-amber-500 shadow-md'
+                                        : 'bg-white text-gray-600 border-gray-200 hover:border-amber-300'
                                         }`}
                                 >
                                     {constitution}
@@ -141,8 +142,8 @@ const Recipes = () => {
                                     whileTap={{ scale: 0.95 }}
                                     onClick={() => setSelectedCategory(category)}
                                     className={`px-4 py-2 rounded-full text-sm font-medium transition-all border ${selectedCategory === category
-                                            ? 'bg-orange-500 text-white border-orange-500 shadow-md'
-                                            : 'bg-white text-gray-600 border-gray-200 hover:border-orange-300'
+                                        ? 'bg-orange-500 text-white border-orange-500 shadow-md'
+                                        : 'bg-white text-gray-600 border-gray-200 hover:border-orange-300'
                                         }`}
                                 >
                                     {category !== '全部' && getCategoryIcon(category)} {category}
@@ -156,10 +157,12 @@ const Recipes = () => {
             {/* 药膳列表 */}
             <div className="container">
                 {loading ? (
-                    <div className="text-center py-20 text-gray-500">加载中...</div>
+                    <SkeletonGrid count={6} type="card" columns="grid-cols-1 md:grid-cols-2 lg:grid-cols-3" gap="gap-6" />
                 ) : filteredRecipes.length === 0 ? (
-                    <div className="text-center py-20 text-gray-500">
-                        暂无符合条件的药膳
+                    <div className="text-center py-20">
+                        <ChefHat className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                        <h3 className="text-xl font-bold text-gray-400 mb-2">暂无符合条件的药膳</h3>
+                        <p className="text-gray-400">试试调整筛选条件或搜索关键词</p>
                     </div>
                 ) : (
                     <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">

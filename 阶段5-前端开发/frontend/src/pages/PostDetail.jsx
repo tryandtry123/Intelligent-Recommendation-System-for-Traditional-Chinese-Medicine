@@ -136,8 +136,21 @@ const PostDetail = () => {
 
     const isAuthor = user && post?.author?._id === user.id;
 
-    if (loading) return <div className="text-center py-12">加载中...</div>;
-    if (!post) return <div className="text-center py-12">帖子不存在</div>;
+    if (loading) return (
+        <div className="flex justify-center items-center py-20">
+            <div className="relative">
+                <div className="animate-spin rounded-full h-12 w-12 border-t-4 border-b-4 border-emerald-600"></div>
+                <MessageSquare className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-emerald-500 w-5 h-5" />
+            </div>
+        </div>
+    );
+    if (!post) return (
+        <div className="text-center py-20">
+            <MessageSquare className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+            <h3 className="text-xl font-bold text-gray-400 mb-2">帖子不存在</h3>
+            <p className="text-gray-400">可能已被删除或链接有误</p>
+        </div>
+    );
 
     return (
         <div className="container mx-auto px-4 py-8 max-w-4xl">

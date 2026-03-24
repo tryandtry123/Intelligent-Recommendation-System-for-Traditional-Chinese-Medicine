@@ -1,0 +1,501 @@
+/* =========================================================================
+ *  AgentChat — 中医药智能助手悬浮对话组件样式
+ * ========================================================================= */
+
+/* 悬浮按钮包装器 */
+.agent-fab-wrapper {
+    position: fixed;
+    bottom: 90px;
+    right: 24px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    animation: agent-fab-entrance 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* 悬浮按钮 */
+.agent-fab {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    border: 2.5px solid rgba(212, 175, 55, 0.7);
+    cursor: pointer;
+    background: linear-gradient(135deg, #065f46 0%, #047857 40%, #059669 100%);
+    box-shadow:
+        0 6px 24px rgba(5, 150, 105, 0.5),
+        0 2px 8px rgba(0, 0, 0, 0.2),
+        inset 0 1px 1px rgba(255, 255, 255, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s;
+    position: relative;
+    padding: 0;
+}
+
+.agent-fab:hover {
+    transform: scale(1.12);
+    box-shadow:
+        0 8px 32px rgba(5, 150, 105, 0.6),
+        0 4px 12px rgba(0, 0, 0, 0.25),
+        0 0 20px rgba(212, 175, 55, 0.3);
+    border-color: rgba(212, 175, 55, 1);
+}
+
+.agent-fab:active {
+    transform: scale(0.95);
+}
+
+/* 阴阳图标慢速旋转 */
+.agent-yinyang-spin {
+    animation: yinyang-rotate 12s linear infinite;
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.3));
+}
+
+@keyframes yinyang-rotate {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* "中医助手" 文字标签 */
+.agent-fab-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #065f46;
+    background: rgba(255, 255, 255, 0.92);
+    padding: 3px 10px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    white-space: nowrap;
+    letter-spacing: 0.5px;
+    pointer-events: none;
+    backdrop-filter: blur(8px);
+}
+
+/* 脉冲动画 */
+.agent-fab::before {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: rgba(5, 150, 105, 0.25);
+    animation: agent-pulse 2.5s ease-in-out infinite;
+}
+
+@keyframes agent-pulse {
+
+    0%,
+    100% {
+        transform: scale(1);
+        opacity: 0.5;
+    }
+
+    50% {
+        transform: scale(1.5);
+        opacity: 0;
+    }
+}
+
+@keyframes agent-fab-entrance {
+    from {
+        transform: scale(0) translateY(20px);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1) translateY(0);
+        opacity: 1;
+    }
+}
+
+/* 聊天面板 */
+.agent-panel {
+    position: fixed;
+    bottom: 90px;
+    right: 24px;
+    z-index: 10000;
+    width: 400px;
+    max-width: calc(100vw - 32px);
+    height: 560px;
+    max-height: calc(100vh - 140px);
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.97);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15), 0 8px 24px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(5, 150, 105, 0.1);
+    animation: agent-panel-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    transform-origin: bottom right;
+}
+
+.agent-panel.closing {
+    animation: agent-panel-out 0.25s ease-in both;
+}
+
+@keyframes agent-panel-in {
+    from {
+        transform: scale(0.4) translateY(20px);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1) translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes agent-panel-out {
+    from {
+        transform: scale(1) translateY(0);
+        opacity: 1;
+    }
+
+    to {
+        transform: scale(0.4) translateY(20px);
+        opacity: 0;
+    }
+}
+
+/* 面板头部 */
+.agent-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    background: linear-gradient(135deg, #059669, #047857);
+    color: white;
+    flex-shrink: 0;
+}
+
+.agent-header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.agent-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+}
+
+.agent-header-info h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.agent-header-info p {
+    margin: 2px 0 0;
+    font-size: 12px;
+    opacity: 0.85;
+}
+
+.agent-close-btn {
+    background: rgba(255, 255, 255, 0.15);
+    border: none;
+    color: white;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+}
+
+.agent-close-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+/* 消息容器 */
+.agent-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    scroll-behavior: smooth;
+}
+
+.agent-messages::-webkit-scrollbar {
+    width: 4px;
+}
+
+.agent-messages::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.12);
+    border-radius: 2px;
+}
+
+/* 消息气泡 */
+.agent-msg {
+    display: flex;
+    gap: 8px;
+    animation: agent-msg-in 0.3s ease both;
+}
+
+@keyframes agent-msg-in {
+    from {
+        transform: translateY(10px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.agent-msg.user {
+    flex-direction: row-reverse;
+}
+
+.agent-msg-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+}
+
+.agent-msg.bot .agent-msg-avatar {
+    background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+}
+
+.agent-msg.user .agent-msg-avatar {
+    background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+}
+
+.agent-msg-bubble {
+    max-width: 80%;
+    padding: 10px 14px;
+    border-radius: 16px;
+    font-size: 14px;
+    line-height: 1.6;
+    word-break: break-word;
+}
+
+.agent-msg.bot .agent-msg-bubble {
+    background: #f0fdf4;
+    color: #1a1a1a;
+    border-bottom-left-radius: 4px;
+    border: 1px solid #d1fae5;
+}
+
+.agent-msg.user .agent-msg-bubble {
+    background: linear-gradient(135deg, #059669, #047857);
+    color: white;
+    border-bottom-right-radius: 4px;
+}
+
+.agent-msg-bubble strong,
+.agent-msg-bubble b {
+    color: #047857;
+    font-weight: 600;
+}
+
+.agent-msg.user .agent-msg-bubble strong,
+.agent-msg.user .agent-msg-bubble b {
+    color: #d1fae5;
+}
+
+/* 快捷建议按钮 */
+.agent-suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.agent-suggestion-btn {
+    background: white;
+    border: 1px solid #d1fae5;
+    color: #059669;
+    padding: 4px 12px;
+    border-radius: 14px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+
+.agent-suggestion-btn:hover {
+    background: #059669;
+    color: white;
+    border-color: #059669;
+}
+
+/* 输入区域 */
+.agent-input-area {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    border-top: 1px solid #e5e7eb;
+    background: white;
+    flex-shrink: 0;
+}
+
+.agent-input {
+    flex: 1;
+    border: 1px solid #d1d5db;
+    border-radius: 20px;
+    padding: 8px 16px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    background: #f9fafb;
+}
+
+.agent-input:focus {
+    border-color: #059669;
+    box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.12);
+    background: white;
+}
+
+.agent-input::placeholder {
+    color: #9ca3af;
+}
+
+.agent-send-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(135deg, #059669, #047857);
+    color: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    transition: transform 0.2s, box-shadow 0.2s;
+    flex-shrink: 0;
+}
+
+.agent-send-btn:hover:not(:disabled) {
+    transform: scale(1.08);
+    box-shadow: 0 4px 12px rgba(5, 150, 105, 0.4);
+}
+
+.agent-send-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* 打字指示器 */
+.agent-typing {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 14px;
+}
+
+.agent-typing-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #059669;
+    animation: agent-typing-bounce 1.4s infinite ease-in-out;
+}
+
+.agent-typing-dot:nth-child(1) {
+    animation-delay: 0s;
+}
+
+.agent-typing-dot:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.agent-typing-dot:nth-child(3) {
+    animation-delay: 0.4s;
+}
+
+@keyframes agent-typing-bounce {
+
+    0%,
+    80%,
+    100% {
+        transform: scale(0.6);
+        opacity: 0.4;
+    }
+
+    40% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+/* 移动端适配 */
+@media (max-width: 480px) {
+    .agent-fab-wrapper {
+        bottom: 80px;
+        right: 16px;
+    }
+
+    .agent-fab {
+        width: 56px;
+        height: 56px;
+    }
+
+    .agent-yinyang-spin {
+        width: 28px !important;
+        height: 28px !important;
+    }
+
+    .agent-panel {
+        bottom: 0;
+        right: 0;
+        width: 100vw;
+        max-width: 100vw;
+        height: 100vh;
+        max-height: 100vh;
+        border-radius: 0;
+        animation: agent-panel-mobile-in 0.3s ease both;
+    }
+
+    .agent-panel.closing {
+        animation: agent-panel-mobile-out 0.2s ease both;
+    }
+
+    @keyframes agent-panel-mobile-in {
+        from {
+            transform: translateY(100%);
+        }
+
+        to {
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes agent-panel-mobile-out {
+        from {
+            transform: translateY(0);
+        }
+
+        to {
+            transform: translateY(100%);
+        }
+    }
+}

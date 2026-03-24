@@ -202,9 +202,9 @@ a {
   position: absolute;
   inset: 0;
   background: linear-gradient(135deg,
-      rgba(253, 252, 245, 0.5) 0%,
-      rgba(253, 252, 245, 0.4) 50%,
-      rgba(253, 252, 245, 0.3) 100%);
+      rgba(20, 40, 20, 0.45) 0%,
+      rgba(20, 40, 20, 0.35) 50%,
+      rgba(20, 40, 20, 0.50) 100%);
 }
 
 .hero-content {

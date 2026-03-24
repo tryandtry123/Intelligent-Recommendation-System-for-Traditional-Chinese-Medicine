@@ -5,6 +5,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, BookOpen, ChevronRight, X, Tag, Heart } from 'lucide-react';
 import PrescriptionModal from '../components/PrescriptionModal';
+import { SkeletonGrid } from '../components/SkeletonCard';
 
 const Prescriptions = () => {
     const [searchParams] = useSearchParams();
@@ -136,7 +137,13 @@ const Prescriptions = () => {
             {/* 列表展示区 */}
             <div className="container">
                 {loading ? (
-                    <div className="text-center py-20 text-gray-500">加载中...</div>
+                    <SkeletonGrid count={9} type="card" columns="grid-cols-1 md:grid-cols-2 lg:grid-cols-3" gap="gap-6" />
+                ) : filteredPrescriptions.length === 0 ? (
+                    <div className="text-center py-20">
+                        <BookOpen className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                        <h3 className="text-xl font-bold text-gray-400 mb-2">未找到相关方剂</h3>
+                        <p className="text-gray-400">试试其他关键词或切换分类</p>
+                    </div>
                 ) : (
                     <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                         {filteredPrescriptions.map((prescription, index) => {

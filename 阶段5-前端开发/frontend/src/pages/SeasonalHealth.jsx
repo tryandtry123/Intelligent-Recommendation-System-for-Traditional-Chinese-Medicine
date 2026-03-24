@@ -93,7 +93,7 @@ const SeasonalHealth = () => {
                         solarTermName={selectedTerm?.name || '立春'}
                         particleCount={40}
                     />
-                    <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-[#fcfaf2]"></div>
+                    <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/20 to-[#fcfaf2]"></div>
                 </div>
 
                 <div className="container relative z-10 text-center">
@@ -106,7 +106,7 @@ const SeasonalHealth = () => {
                         <span className="inline-block px-4 py-1 bg-white/20 backdrop-blur-md rounded-full text-white text-sm mb-4 border border-white/30">
                             {selectedTerm?.name === currentTerm?.name ? '✨ 今日节气' : '🔍 节气预览'}
                         </span>
-                        <h1 className="text-8xl md:text-9xl font-bold text-white drop-shadow-2xl mb-4 tracking-widest">
+                        <h1 className="text-8xl md:text-9xl font-bold text-white mb-4 tracking-widest" style={{ textShadow: '0 4px 20px rgba(0,0,0,0.5), 0 2px 6px rgba(0,0,0,0.3)' }}>
                             {selectedTerm?.name}
                         </h1>
                         <p className="text-xl md:text-2xl text-white/90 max-w-2xl mx-auto drop-shadow-lg italic">

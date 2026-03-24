@@ -71,8 +71,18 @@ const Login = () => {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center px-4" style={{ paddingTop: '80px' }}>
-            <div className="glass-card w-full max-w-md p-8 animate-fade-in">
+        <div className="min-h-screen flex flex-col items-center justify-center px-4 relative overflow-hidden" style={{ paddingTop: '20px', paddingBottom: '40px' }}>
+            {/* Background decorative elements */}
+            <div className="absolute top-0 left-0 w-64 h-64 bg-primary/5 rounded-full -ml-32 -mt-32 blur-3xl"></div>
+            <div className="absolute bottom-0 right-0 w-64 h-64 bg-primary/5 rounded-full -mr-32 -mb-32 blur-3xl"></div>
+
+            {/* Branded header */}
+            <div className="text-center mb-6 relative z-10">
+                <div className="text-5xl mb-2">🌿</div>
+                <h2 className="text-lg font-medium text-primary/70">中医智推 · TCM AI</h2>
+            </div>
+
+            <div className="glass-card w-full max-w-md p-8 animate-fade-in relative z-10">
                 {/* Header */}
                 <div className="text-center mb-8">
                     <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">

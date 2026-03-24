@@ -125,9 +125,9 @@ const Community = () => {
                         <button
                             key={idx}
                             onClick={(e) => handleTagClick(tag, e)}
-                            className={`px-3 py-1 rounded-full text-sm transition ${selectedTag === tag
-                                ? 'bg-emerald-600 text-white'
-                                : 'bg-gray-100 text-gray-600 hover:bg-emerald-100'
+                            className={`px-3 py-1 rounded-full text-sm transition font-medium ${selectedTag === tag
+                                ? 'bg-emerald-600 text-white shadow-md shadow-emerald-200'
+                                : 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
                                 }`}
                         >
                             #{tag}
@@ -168,13 +168,19 @@ const Community = () => {
                     ))}
                 </div>
             ) : posts.length === 0 ? (
-                <div className="text-center py-12 text-gray-500">
-                    {searchQuery || selectedTag ? '没有找到相关帖子' : '暂无帖子，快来发布第一个问题吧！'}
+                <div className="text-center py-20">
+                    <MessageSquare className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                    <h3 className="text-xl font-bold text-gray-400 mb-2">
+                        {searchQuery || selectedTag ? '没有找到相关帖子' : '还没有帖子'}
+                    </h3>
+                    <p className="text-gray-400">
+                        {searchQuery || selectedTag ? '试试其他关键词或清除筛选' : '快来发布第一个问题吧！'}
+                    </p>
                 </div>
             ) : (
                 <div className="space-y-4">
                     {posts.map(post => (
-                        <Link to={`/community/${post._id}`} key={post._id} className="block bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition border border-gray-100">
+                        <Link to={`/community/${post._id}`} key={post._id} className="block bg-white p-6 rounded-xl shadow-sm hover:shadow-lg transition-all border border-gray-100 border-l-4 border-l-transparent hover:border-l-emerald-500">
                             <div className="flex justify-between items-start">
                                 <div className="flex-1">
                                     <div className="flex items-center gap-2 mb-2">
@@ -198,7 +204,7 @@ const Community = () => {
                                                 <button
                                                     key={idx}
                                                     onClick={(e) => handleTagClick(tag, e)}
-                                                    className="bg-gray-100 px-2 py-0.5 rounded text-xs text-gray-600 hover:bg-emerald-100"
+                                                    className="bg-emerald-50 px-2 py-0.5 rounded text-xs text-emerald-700 border border-emerald-100 hover:bg-emerald-100 font-medium"
                                                 >
                                                     #{tag}
                                                 </button>

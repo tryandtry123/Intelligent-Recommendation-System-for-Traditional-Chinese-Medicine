@@ -113,11 +113,12 @@ const Herbs = () => {
                                 className="glass-card overflow-hidden cursor-pointer group flex flex-row items-center p-2 gap-2"
                             >
                                 {/* 左侧图片 - 小尺寸 */}
-                                <div className="w-16 h-16 flex-shrink-0 bg-gray-100 rounded-lg overflow-hidden relative">
+                                <div className="w-16 h-16 flex-shrink-0 bg-gradient-to-br from-green-50 to-emerald-100 rounded-lg overflow-hidden relative">
                                     <img
                                         src={getHerbImage(herb)}
                                         alt={herb.name}
                                         className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
+                                        loading="lazy"
                                         onError={(e) => {
                                             e.target.onerror = null;
                                             // 使用更美观的占位图方案：显示草药名称首字

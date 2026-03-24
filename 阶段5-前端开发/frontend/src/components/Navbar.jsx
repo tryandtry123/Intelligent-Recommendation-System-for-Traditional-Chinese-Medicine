@@ -107,9 +107,12 @@ const Navbar = () => {
                                     }`}
                             >
                                 {item.icon && (
-                                    <item.icon className={`w-5 h-5 transition-transform duration-300 ${location.pathname === item.path ? 'scale-110' : 'group-hover:scale-110'}`} />
+                                    <item.icon className={`w-5 h-5 transition-all duration-300 ${location.pathname === item.path ? 'scale-110' : 'group-hover:scale-110 group-hover:rotate-6'}`} />
                                 )}
                                 <span className="relative z-10">{item.label}</span>
+                                {location.pathname === item.path && (
+                                    <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-6 h-0.5 bg-primary rounded-full" />
+                                )}
                             </Link>
                         ))}
 
