@@ -4,13 +4,40 @@ import { Calendar, Leaf } from 'lucide-react';
 import SeasonalAnimation from './SeasonalAnimation';
 
 /**
- * 季节养生卡片组件 - 显示当前节气信息和养生建议
+ * SeasonalHealthCard - 节气养生信息卡组件
+ *
+ * 功能说明：
+ * - 拉取“当前节气”数据并展示节气名称、养生建议、宜吃食物
+ * - 叠加 SeasonalAnimation 粒子背景增强节气氛围
+ * - 提供加载骨架态与静默失败策略，避免页面噪音
+ * - 使用内联样式定义卡片视觉风格与响应式布局
+ *
+ * 数据流：
+ * 1. 组件挂载后请求 /seasonal/current
+ * 2. 成功时写入 seasonalData 并渲染内容
+ * 3. 失败时记录 error，并静默不展示卡片
+ * 4. loading 状态下展示骨架占位
+ *
+ * 依赖：
+ * - SeasonalAnimation: 节气粒子背景组件
+ * - framer-motion: 卡片入场与食物标签 hover 动效
+ * - lucide-react: 图标
  */
 const SeasonalHealthCard = () => {
+    /**
+     * 组件核心状态
+     * - seasonalData: 当前节气接口返回数据
+     * - loading: 数据请求加载状态
+     * - error: 请求失败信息（当前策略为静默失败）
+     */
     const [seasonalData, setSeasonalData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
+    /**
+     * 副作用：拉取当前节气数据。
+     * 接口：GET /seasonal/current
+     */
     useEffect(() => {
         const fetchSeasonalData = async () => {
             try {
@@ -31,6 +58,7 @@ const SeasonalHealthCard = () => {
         fetchSeasonalData();
     }, []);
 
+    // 加载态：显示骨架屏占位
     if (loading) {
         return (
             <div className="seasonal-health-card loading">
@@ -43,10 +71,12 @@ const SeasonalHealthCard = () => {
         );
     }
 
+    // 异常或无数据：静默失败，不渲染卡片
     if (error || !seasonalData) {
         return null; // 静默失败，不显示错误信息
     }
 
+    // 解构当前节气对象，供模板渲染使用
     const { solarTerm } = seasonalData;
 
     return (
@@ -57,14 +87,14 @@ const SeasonalHealthCard = () => {
             transition={{ duration: 0.6 }}
             className="seasonal-health-card"
         >
-            {/* 背景动画层 */}
+            {/* 背景动画层：节气粒子动画 */}
             <div className="seasonal-health-card-bg">
                 <SeasonalAnimation solarTermName={solarTerm.name} particleCount={15} />
             </div>
 
-            {/* 内容层 */}
+            {/* 内容层：节气信息、建议、食物推荐 */}
             <div className="seasonal-health-card-content">
-                {/* 标题区域 */}
+                {/* 标题区域：节气名与日期 */}
                 <div className="seasonal-health-header">
                     <div className="flex items-center gap-3 mb-2">
                         <Calendar className="w-6 h-6 text-primary" />
@@ -76,7 +106,7 @@ const SeasonalHealthCard = () => {
                     </p>
                 </div>
 
-                {/* 养生建议 */}
+                {/* 养生建议区 */}
                 <div className="seasonal-health-advice">
                     <div className="flex items-center gap-2 mb-3">
                         <Leaf className="w-5 h-5 text-green-600" />
@@ -85,7 +115,7 @@ const SeasonalHealthCard = () => {
                     <p className="seasonal-advice-text">{solarTerm.advice}</p>
                 </div>
 
-                {/* 推荐食物 */}
+                {/* 宜吃食物推荐（最多展示 3 项） */}
                 <div className="seasonal-foods">
                     <h5 className="seasonal-foods-title">宜吃食物</h5>
                     <div className="seasonal-foods-grid">
@@ -102,6 +132,7 @@ const SeasonalHealthCard = () => {
                 </div>
             </div>
 
+            {/* 组件内联样式：卡片结构、色彩层次与响应式规则 */}
             <style jsx>{`
                 .seasonal-health-card {
                     position: relative;

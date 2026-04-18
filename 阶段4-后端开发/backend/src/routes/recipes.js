@@ -1,6 +1,9 @@
 /**
- * 药膳食疗路由
- * 提供药膳食谱的查询接口
+ * 药膳食疗路由模块 (Medicated Diet/Recipes Routes)
+ * 
+ * 功能描述：
+ * 该模块将中医“药食同源”理论转化为具体的食谱推荐。
+ * 支持根据用户的健康状态（体质）匹配最适合的药膳方案，包含汤、粥、茶等分类。
  */
 
 const express = require('express');
@@ -8,11 +11,12 @@ const router = express.Router();
 const path = require('path');
 const fs = require('fs');
 
-// 加载药膳数据
+// --- 静态初始化：从本地 JSON 加载药膳知识库 ---
 const recipesPath = path.join(__dirname, '../data/recipes.json');
 let recipes = [];
 
 try {
+    // 同步读取药膳数据，确保服务启动时数据可用
     recipes = JSON.parse(fs.readFileSync(recipesPath, 'utf8'));
 } catch (error) {
     console.error('加载药膳数据失败:', error.message);
@@ -20,12 +24,12 @@ try {
 
 /**
  * @route   GET /api/recipes
- * @desc    获取所有药膳（支持分页和筛选）
- * @query   page - 页码（默认1）
- * @query   limit - 每页数量（默认20）
- * @query   category - 分类筛选（汤品/粥品/菜肴/茶饮/甜品）
- * @query   constitution - 体质筛选
- * @query   search - 搜索关键词
+ * @desc    多功能检索接口：支持分页、关键词搜索及双维度（分类+体质）混合筛选
+ * @access  Public
+ * @query   {number} page - 当前页码
+ * @query   {string} category - 药膳分类（汤品/粥品等）
+ * @query   {string} constitution - 目标改善体质
+ * @query   {string} search - 全文搜索关键词
  */
 router.get('/', (req, res) => {
     try {
@@ -35,19 +39,19 @@ router.get('/', (req, res) => {
 
         let filteredRecipes = [...recipes];
 
-        // 按分类筛选
+        // 逻辑1：执行分类过滤
         if (category && category !== '全部') {
             filteredRecipes = filteredRecipes.filter(r => r.category === category);
         }
 
-        // 按体质筛选
+        // 逻辑2：执行体质匹配过滤
         if (constitution && constitution !== '全部') {
             filteredRecipes = filteredRecipes.filter(r =>
                 r.targetConstitution && r.targetConstitution.includes(constitution)
             );
         }
 
-        // 搜索
+        // 逻辑3：执行全文搜索（包含名称、拼音及主治功效）
         if (search) {
             const searchLower = search.toLowerCase();
             filteredRecipes = filteredRecipes.filter(r =>
@@ -57,7 +61,7 @@ router.get('/', (req, res) => {
             );
         }
 
-        // 分页
+        // 逻辑4：基于分页参数切片
         const total = filteredRecipes.length;
         const startIndex = (page - 1) * limit;
         const endIndex = startIndex + limit;
@@ -84,7 +88,7 @@ router.get('/', (req, res) => {
 
 /**
  * @route   GET /api/recipes/categories
- * @desc    获取所有药膳分类
+ * @desc    提取并获取数据库中存在的所有药膳分类列表
  */
 router.get('/categories', (req, res) => {
     try {
@@ -104,8 +108,8 @@ router.get('/categories', (req, res) => {
 
 /**
  * @route   GET /api/recipes/constitution/:type
- * @desc    按体质获取推荐药膳
- * @param   type - 体质类型（如：气虚质、阳虚质等）
+ * @desc    特定体质专项推荐：快速获取适合某一体质的所有药膳
+ * @param   {string} type - 体质名称（如：平和质、阴虚质）
  */
 router.get('/constitution/:type', (req, res) => {
     try {
@@ -131,8 +135,8 @@ router.get('/constitution/:type', (req, res) => {
 
 /**
  * @route   GET /api/recipes/category/:category
- * @desc    按分类获取药膳
- * @param   category - 分类名称（汤品/粥品/菜肴/茶饮/甜品）
+ * @desc    按烹饪分类获取药膳列表
+ * @param   {string} category - 如：汤品
  */
 router.get('/category/:category', (req, res) => {
     try {
@@ -156,8 +160,7 @@ router.get('/category/:category', (req, res) => {
 
 /**
  * @route   GET /api/recipes/:id
- * @desc    获取单个药膳详情（通过拼音）
- * @param   id - 药膳拼音
+ * @desc    根据拼音 ID 获取药膳的详细做法、核心配方及注意事项
  */
 router.get('/:id', (req, res) => {
     try {

@@ -1,13 +1,21 @@
 /**
  * =========================================================================
- *           中医药智能体服务 (TCM AI Agent Service)
+ *              中医药智能体服务 (TCM AI Agent Service)
  * =========================================================================
- *
- * 对话式智能体核心模块：
- * 1. 意图分类 — 通过关键词规则识别用户提问类型
- * 2. 实体提取 — 利用症状归一化模块和数据库匹配提取实体
- * 3. 服务调用 — 复用现有的推荐服务、体质服务、数据模型
- * 4. 响应生成 — 组装自然语言回复
+ * 
+ * 【模块职责】
+ * 本模块是系统的“对外交互门户”，负责将用户的自然语言输入转化为结构化的服务请求。
+ * 它模拟了一个具备中医专业知识的“数字医师”，能够进行多轮对话并提供专业建议。
+ * 
+ * 【架构流程 - 三阶处理管线】
+ * 1. 【意图识别 (Intent Classification)】：
+ *    利用基于词权的启发式算法（Heuristic Matching），结合意图词库进行特征提取。
+ * 
+ * 2. 【实体提取与槽位填充 (Entity Extraction & Slot Filling)】：
+ *    从消息中剥离出关键实体（症状、体质、药名等），并调用标准化模块进行对齐。
+ * 
+ * 3. 【意图分发与响应合成 (Dispatch & Synthesis)】：
+ *    根据意图路由至相应的处理器，并将结果包装成具亲和力的 Markdown 对话内容。
  */
 
 const Herb = require('../models/Herb');
@@ -40,6 +48,7 @@ const INTENTS = {
     SEASONAL_HEALTH: 'seasonal_health',       // 节气养生
     RECIPE_QUERY: 'recipe_query',             // 药膳食疗
     KNOWLEDGE_QUERY: 'knowledge_query',       // 知识库查询
+    NAVIGATION_GUIDE: 'navigation_guide',     // 网站功能导航指引
     GENERAL: 'general'                        // 通用问候/闲聊
 };
 
@@ -103,6 +112,19 @@ const intentPatterns = {
             '阴阳', '五行', '经络', '穴位', '针灸',
             '学习', '入门'],
         priority: 5
+    },
+    [INTENTS.NAVIGATION_GUIDE]: {
+        keywords: ['怎么找', '在哪里', '在哪儿', '哪里有', '哪个页面', '怎么去',
+            '怎么用', '怎么操作', '怎么进入', '怎么打开', '怎么看',
+            '找不到', '去哪里', '帮我找', '带我去', '跳转', '导航',
+            '哪里可以', '怎么查', '想看', '想去', '想找',
+            '功能在哪', '页面在哪', '入口在哪', '按钮在哪',
+            '在哪查', '在哪看', '去哪查', '去哪看',
+            '有没有', '有什么功能', '网站怎么用', '不会用',
+            '看不懂', '不知道怎么', '教我', '指导',
+            '首页', '个人中心', '历史记录', '收藏',
+            '登录', '注册', '修改密码', '社区', '问诊', '找医生'],
+        priority: 11
     },
     [INTENTS.GENERAL]: {
         keywords: ['你好', 'hello', 'hi', '在吗', '你是谁', '能做什么',
@@ -701,6 +723,270 @@ async function handleKnowledgeQuery(message) {
     }
 }
 
+// =========================================================================
+//                    网站导航路由映射表
+// =========================================================================
+
+/**
+ * 网站功能导航映射表
+ *
+ * 将用户可能提到的功能关键词映射到具体的页面路由。
+ * 每个条目包含：
+ * - route: 前端路由路径
+ * - name: 页面/功能中文名称
+ * - description: 功能说明文字
+ * - icon: 展示图标
+ * - keywords: 触发该导航的关键词列表
+ * - needLogin: 是否需要登录才能访问
+ */
+const navigationMap = [
+    {
+        route: '/',
+        name: '首页',
+        description: '网站首页，可以查看系统概览和快捷入口',
+        icon: '🏠',
+        keywords: ['首页', '主页', '回到首页', '返回首页', '主界面', '回首页'],
+        needLogin: false
+    },
+    {
+        route: '/recommend',
+        name: '智能推荐',
+        description: '根据您的体质和症状，智能推荐适合的中药方剂',
+        icon: '🔍',
+        keywords: ['智能推荐', '推荐', '推荐方剂', '症状推荐', '对症推荐', '推荐药', '找方子'],
+        needLogin: false
+    },
+    {
+        route: '/herbs',
+        name: '中药材大全',
+        description: '浏览和搜索各类中药材的功效、性味、归经等信息',
+        icon: '🌿',
+        keywords: ['中药材', '药材', '查药', '药材大全', '中药', '看药', '找药', '药材查询', '草药', '中草药'],
+        needLogin: false
+    },
+    {
+        route: '/prescriptions',
+        name: '经典方剂',
+        description: '查看经典中医方剂的组成、功效和用法',
+        icon: '📋',
+        keywords: ['方剂', '药方', '经典方', '方剂查询', '查方子', '看方剂', '找方剂', '处方', '开方', '方子'],
+        needLogin: false
+    },
+    {
+        route: '/recipes',
+        name: '药膳食疗',
+        description: '查看适合您的养生药膳食谱和食疗方案',
+        icon: '🍲',
+        keywords: ['药膳', '食疗', '食谱', '养生食谱', '煲汤', '药膳食疗', '食补', '养生粥', '养生茶'],
+        needLogin: false
+    },
+    {
+        route: '/seasonal',
+        name: '节气养生',
+        description: '了解当前节气的养生建议和时令保健知识',
+        icon: '🌸',
+        keywords: ['节气', '节气养生', '当季', '时令', '季节养生', '四季', '二十四节气'],
+        needLogin: false
+    },
+    {
+        route: '/knowledge',
+        name: '知识库',
+        description: '浏览中医药科普文章、养生知识和健康常识',
+        icon: '📚',
+        keywords: ['知识库', '科普', '文章', '知识', '学习', '中医知识', '养生知识', '健康知识', '看文章', '学中医'],
+        needLogin: false
+    },
+    {
+        route: '/community',
+        name: '健康社区',
+        description: '与其他用户交流养生经验、分享健康心得',
+        icon: '👥',
+        keywords: ['社区', '论坛', '交流', '讨论', '发帖', '帖子', '健康社区', '经验分享', '聊天', '问答'],
+        needLogin: false
+    },
+    {
+        route: '/doctors',
+        name: '名医咨询',
+        description: '查看平台入驻医师，可以在线向医生咨询健康问题',
+        icon: '👨‍⚕️',
+        keywords: ['医生', '名医', '找医生', '问医生', '咨询医生', '看医生', '在线问诊', '问诊', '找大夫', '看大夫', '挂号'],
+        needLogin: false
+    },
+    {
+        route: '/algorithm',
+        name: '算法演示',
+        description: '了解系统背后的推荐算法原理和知识图谱技术',
+        icon: '🧪',
+        keywords: ['算法', '演示', '算法演示', '技术', '知识图谱', '原理'],
+        needLogin: false
+    },
+    {
+        route: '/profile',
+        name: '个人中心',
+        description: '查看和修改您的个人资料、头像等信息',
+        icon: '👤',
+        keywords: ['个人中心', '个人信息', '我的', '资料', '头像', '修改资料', '编辑资料', '个人主页', '个人'],
+        needLogin: true
+    },
+    {
+        route: '/history',
+        name: '推荐历史',
+        description: '查看您过去的推荐记录和方剂收藏',
+        icon: '📜',
+        keywords: ['历史', '历史记录', '推荐历史', '记录', '以前的', '之前的', '过去的', '收藏', '我的收藏', '收藏夹'],
+        needLogin: true
+    },
+    {
+        route: '/account-security',
+        name: '账号安全',
+        description: '修改登录密码和管理账号安全设置',
+        icon: '🔒',
+        keywords: ['密码', '修改密码', '改密码', '账号安全', '安全设置', '账号', '换密码'],
+        needLogin: true
+    },
+    {
+        route: '/my-consultations',
+        name: '我的问诊',
+        description: '查看您的在线问诊记录和医生回复',
+        icon: '💬',
+        keywords: ['我的问诊', '问诊记录', '咨询记录', '医生回复'],
+        needLogin: true
+    },
+    {
+        route: '/login',
+        name: '登录',
+        description: '登录您的账号，享受更多个性化服务',
+        icon: '🔑',
+        keywords: ['登录', '登陆', '登入', '怎么登录', '进入账号'],
+        needLogin: false
+    },
+    {
+        route: '/register',
+        name: '注册',
+        description: '注册一个新账号，开始您的中医健康之旅',
+        icon: '📝',
+        keywords: ['注册', '创建账号', '开号', '新用户', '怎么注册'],
+        needLogin: false
+    }
+];
+
+// =========================================================================
+//                      导航指引处理器
+// =========================================================================
+
+/**
+ * 处理网站功能导航指引请求
+ *
+ * 根据用户的自然语言描述，智能匹配最相关的页面/功能，
+ * 返回导航卡片列表，前端可渲染为可点击的跳转按钮。
+ *
+ * @param {string} message 用户输入的消息
+ * @returns {Object} 包含导航信息的响应对象
+ */
+function handleNavigationGuide(message) {
+    const msg = message.trim().toLowerCase();
+
+    // 如果用户只是问"有什么功能"/"网站怎么用"，返回功能总览
+    const overviewKeywords = ['有什么功能', '怎么用', '不会用', '看不懂', '教我用',
+        '指导', '帮助', '有哪些功能', '功能介绍', '网站介绍',
+        '都能干什么', '全部功能'];
+    if (overviewKeywords.some(k => msg.includes(k))) {
+        return buildNavigationOverview();
+    }
+
+    // 逐一匹配导航条目，收集所有匹配项及其匹配得分
+    const matches = [];
+    for (const nav of navigationMap) {
+        let score = 0;
+        for (const keyword of nav.keywords) {
+            if (msg.includes(keyword.toLowerCase())) {
+                score += keyword.length; // 越长的关键词匹配权重越高
+            }
+        }
+        if (score > 0) {
+            matches.push({ ...nav, score });
+        }
+    }
+
+    // 按得分降序排序
+    matches.sort((a, b) => b.score - a.score);
+
+    if (matches.length === 0) {
+        // 未匹配到任何页面，返回功能总览引导
+        return buildNavigationOverview();
+    }
+
+    if (matches.length === 1 || matches[0].score > (matches[1]?.score || 0) * 1.5) {
+        // 只有一个匹配项，或第一项远超第二项，直接导航
+        const target = matches[0];
+        const loginTip = target.needLogin
+            ? '\n\n🔐 **温馨提示**：该功能需要登录后使用，如未登录请先登录。'
+            : '';
+
+        return {
+            type: 'navigation',
+            content: `好的，为您找到了 **${target.name}** 页面！${target.icon}\n\n${target.description}${loginTip}\n\n👇 点击下方按钮即可直接前往：`,
+            navigations: [{
+                route: target.route,
+                name: target.name,
+                icon: target.icon,
+                description: target.description,
+                needLogin: target.needLogin
+            }],
+            suggestions: ['还有什么功能', '返回首页', '查看中药材']
+        };
+    }
+
+    // 多个匹配项，列出前 3 个供选择
+    const topMatches = matches.slice(0, 3);
+    const navList = topMatches.map(m =>
+        `${m.icon} **${m.name}**：${m.description}`
+    ).join('\n\n');
+
+    return {
+        type: 'navigation',
+        content: `我找到了以下相关功能，您想去哪个页面呢？\n\n${navList}\n\n👇 点击下方按钮直接前往：`,
+        navigations: topMatches.map(m => ({
+            route: m.route,
+            name: m.name,
+            icon: m.icon,
+            description: m.description,
+            needLogin: m.needLogin
+        })),
+        suggestions: ['还有什么功能', '返回首页']
+    };
+}
+
+/**
+ * 构建网站功能总览响应
+ *
+ * 当用户泛泛地问"有什么功能"或未匹配到具体页面时，
+ * 返回所有主要功能的概览导航卡片。
+ */
+function buildNavigationOverview() {
+    // 选取核心功能页面（排除登录/注册等辅助页面）
+    const corePages = navigationMap.filter(n =>
+        !['登录', '注册', '算法演示', '账号安全', '我的问诊'].includes(n.name)
+    );
+
+    const overview = corePages.map(p =>
+        `${p.icon} **${p.name}**：${p.description}`
+    ).join('\n\n');
+
+    return {
+        type: 'navigation',
+        content: `🗺️ 这是我们网站的主要功能，您可以点击按钮直接前往：\n\n${overview}`,
+        navigations: corePages.map(p => ({
+            route: p.route,
+            name: p.name,
+            icon: p.icon,
+            description: p.description,
+            needLogin: p.needLogin
+        })),
+        suggestions: ['我最近头痛', '人参有什么功效', '气虚怎么调理']
+    };
+}
+
 function handleGeneral(message) {
     const greetings = ['你好', 'hello', 'hi', '在吗', '嗨'];
     const whoAre = ['你是谁', '你叫什么', '你会什么', '能做什么', '你能干什么'];
@@ -728,33 +1014,39 @@ function handleGeneral(message) {
     if (whoAre.some(w => msg.includes(w))) {
         return {
             type: 'text',
-            content: '您好！我是**中医药智能助手** 🌿\n\n我可以帮您：\n\n🔍 **症状分析** — 告诉我您的症状，如"头痛、失眠"，我为您推荐合适的方剂\n💊 **中药材查询** — 输入药材名称了解功效、性味、归经\n📋 **方剂查询** — 查询经典方剂的组成和功效\n🧬 **体质咨询** — 了解九种中医体质类型和调理建议\n🍲 **药膳推荐** — 获取养生食疗方案\n🌸 **节气养生** — 了解当前节气的养生之道\n📚 **中医知识** — 浏览中医药科普内容\n\n试试直接问我问题吧！',
-            suggestions: ['我最近头痛', '人参有什么功效', '我是什么体质', '当季养生建议']
+            content: '您好！我是**中医药智能助手** 🌿\n\n我可以帮您：\n\n🔍 **症状分析** — 告诉我您的症状，如"头痛、失眠"，我为您推荐合适的方剂\n💊 **中药材查询** — 输入药材名称了解功效、性味、归经\n📋 **方剂查询** — 查询经典方剂的组成和功效\n🧬 **体质咨询** — 了解九种中医体质类型和调理建议\n🍲 **药膳推荐** — 获取养生食疗方案\n🌸 **节气养生** — 了解当前节气的养生之道\n📚 **中医知识** — 浏览中医药科普内容\n🗺️ **功能导航** — 不知道怎么用？告诉我您想做什么，我带您去\n\n试试直接问我问题吧！',
+            suggestions: ['我最近头痛', '人参有什么功效', '我是什么体质', '网站有什么功能']
         };
     }
 
     // 默认欢迎语
     return {
         type: 'text',
-        content: '您好！我是您的**中医药智能助手** 🌿\n\n有什么我可以帮您的吗？您可以直接描述症状、询问中药材或方剂信息。',
-        suggestions: ['我最近失眠', '人参的功效', '气虚怎么调理', '当季养生建议']
+        content: '您好！我是您的**中医药智能助手** 🌿\n\n有什么我可以帮您的吗？您可以直接描述症状、询问中药材或方剂信息。\n\n🗺️ 如果不知道网站怎么用，也可以问我哦！',
+        suggestions: ['我最近失眠', '人参的功效', '气虚怎么调理', '网站有什么功能']
     };
 }
 
-// =========================================================================
-//                       主入口：处理用户消息
-// =========================================================================
-
+/**
+ * 对话主线程：消息路由总线
+ * 
+ * 接收用户原始消息，执行完整的“分类-提取-执行-反馈”闭环。
+ * 
+ * @param {string} message 用户输入的文本
+ * @param {string} userId 用户ID（可选，用于个性化增强）
+ * @returns {Promise<Object>} 包含意图类型、Markdown内容及建议选项的响应包
+ */
 async function processMessage(message, userId = null) {
     if (!message || message.trim().length === 0) {
         return handleGeneral('你好');
     }
 
     const intent = classifyIntent(message);
-    console.log(`[Agent] 用户消息: "${message}" -> 意图: ${intent}`);
+    console.log(`[Agent] 用户消息: "${message}" -> 命中意图: ${intent}`);
 
     let response;
 
+    // 意图路由分发
     switch (intent) {
         case INTENTS.SYMPTOM_RECOMMEND:
             response = await handleSymptomRecommend(message);
@@ -777,12 +1069,16 @@ async function processMessage(message, userId = null) {
         case INTENTS.KNOWLEDGE_QUERY:
             response = await handleKnowledgeQuery(message);
             break;
+        case INTENTS.NAVIGATION_GUIDE:
+            response = handleNavigationGuide(message);
+            break;
         case INTENTS.GENERAL:
         default:
             response = handleGeneral(message);
             break;
     }
 
+    // 包装元数据并返回
     return {
         ...response,
         intent,

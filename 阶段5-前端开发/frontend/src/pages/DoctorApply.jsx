@@ -1,3 +1,25 @@
+/**
+ * DoctorApply - 医生入驻申请表单页面
+ *
+ * 功能说明：
+ * - 面向有意入驻平台的医生，提供完整的入驻申请表单
+ * - 支持动态添加/删除擅长领域（预设标签 + 自定义输入）
+ * - 提交前做业务校验：简介至少 50 字、至少添加一个擅长领域
+ * - 提交成功后显示申请已受理提示页
+ * - 申请提交至后端后由管理员在 AdminDoctors 页面审核
+ *
+ * 数据流：
+ * 1. 用户填写表单各字段（基本信息、工作信息、擅长领域、简介、联系方式、问诊设置）
+ * 2. 点击提交按钮后进行前端校验（简介字数 + 擅长领域数量）
+ * 3. 校验通过后调用 doctorsAPI.applyDoctor 提交申请
+ * 4. 成功后切换至 success 状态，显示受理成功提示页
+ * 5. 用户可点击"返回医生列表"跳转
+ *
+ * 依赖：
+ * - doctorsAPI: 来自 ../services/api，封装了医生入驻申请接口
+ * - framer-motion: 用于错误提示的淡入淡出动画和成功页的缩放入场动画
+ */
+
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -8,6 +30,20 @@ import {
     CheckCircle, AlertCircle, Loader2, Plus, X
 } from 'lucide-react';
 
+/**
+ * 医生入驻申请表单组件
+ *
+ * 状态说明：
+ * - formData: 表单数据对象，包含 name/title/hospital/department/specialties 等所有字段
+ * - loading: 提交中状态，控制按钮禁用和加载动画
+ * - success: 提交成功状态，为 true 时显示成功提示页面
+ * - error: 错误提示文案，为空字符串时隐藏错误提示
+ * - newSpecialty: 自定义擅长领域输入框的临时值
+ *
+ * 预设数据：
+ * - titles: 职称下拉选项数组
+ * - commonSpecialties: 预设擅长领域快速标签数组
+ */
 const DoctorApply = () => {
     const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
@@ -28,16 +64,31 @@ const DoctorApply = () => {
         consultationFee: 0
     });
 
+    /** 自定义擅长领域的输入框临时值 */
     const [newSpecialty, setNewSpecialty] = useState('');
 
+    /** 职称选项：主任医师 → 住院医师，由高到低排列 */
     const titles = ['主任医师', '副主任医师', '主治医师', '住院医师', '中医师'];
+    /** 预设擅长领域快速标签，减少用户输入成本 */
     const commonSpecialties = ['脾胃病', '月经不调', '失眠', '颈椎病', '体质调理', '湿疹', '痤疮', '糖尿病'];
 
+    /**
+     * 通用表单字段变化处理
+     * @param {Event} e - 原生 change 事件对象
+     */
     const handleChange = (e) => {
         const { name, value } = e.target;
         setFormData(prev => ({ ...prev, [name]: value }));
     };
 
+    /**
+     * 添加擅长领域
+     *
+     * @param {string} specialty - 要添加的擅长领域名称
+     *
+     * 去重逻辑：已存在则不重复添加
+     * 添加后清空 newSpecialty 输入框
+     */
     const addSpecialty = (specialty) => {
         if (specialty && !formData.specialties.includes(specialty)) {
             setFormData(prev => ({
@@ -48,6 +99,10 @@ const DoctorApply = () => {
         setNewSpecialty('');
     };
 
+    /**
+     * 移除擅长领域
+     * @param {string} specialty - 要移除的擅长领域名称
+     */
     const removeSpecialty = (specialty) => {
         setFormData(prev => ({
             ...prev,
@@ -55,11 +110,22 @@ const DoctorApply = () => {
         }));
     };
 
+    /**
+     * 提交申请表单
+     *
+     * 校验规则：
+     * 1. 个人简介至少 50 字
+     * 2. 至少添加一个擅长领域
+     *
+     * 调用接口：POST /api/doctors/apply
+     * 请求体：formData（experience 和 consultationFee 转为数字类型）
+     *
+     * 成功后切换 success 状态显示受理成功页
+     */
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
 
-        // 验证
         if (formData.introduction.length < 50) {
             setError('个人简介至少需要50字');
             return;
@@ -88,36 +154,48 @@ const DoctorApply = () => {
         }
     };
 
+    /** 提交成功后的受理成功提示页面 */
     if (success) {
         return (
             <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
-                <motion.div
-                    initial={{ scale: 0.9, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    className="bg-white rounded-3xl p-8 max-w-md w-full text-center shadow-xl"
+            <motion.div
+                initial={{ scale: 0.9, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                className="bg-white rounded-3xl p-8 max-w-md w-full text-center shadow-xl"
+            >
+                <div className="w-20 h-20 mx-auto mb-4 bg-green-100 rounded-full flex items-center justify-center">
+                    <CheckCircle className="w-10 h-10 text-green-600" />
+                </div>
+                <h2 className="text-2xl font-bold mb-2">申请已提交</h2>
+                <p className="text-gray-600 mb-6">
+                    我们将在 1-3 个工作日内审核您的申请，<br />
+                    审核结果将通过邮件/短信通知您。
+                </p>
+                <button
+                    onClick={() => navigate('/doctors')}
+                    className="w-full py-3 bg-emerald-600 text-white rounded-xl font-bold hover:bg-emerald-700 transition"
                 >
-                    <div className="w-20 h-20 mx-auto mb-4 bg-green-100 rounded-full flex items-center justify-center">
-                        <CheckCircle className="w-10 h-10 text-green-600" />
-                    </div>
-                    <h2 className="text-2xl font-bold mb-2">申请已提交</h2>
-                    <p className="text-gray-600 mb-6">
-                        我们将在 1-3 个工作日内审核您的申请，<br />
-                        审核结果将通过邮件/短信通知您。
-                    </p>
-                    <button
-                        onClick={() => navigate('/doctors')}
-                        className="w-full py-3 bg-emerald-600 text-white rounded-xl font-bold hover:bg-emerald-700 transition"
-                    >
-                        返回医生列表
-                    </button>
-                </motion.div>
-            </div>
+                    返回医生列表
+                </button>
+            </motion.div>
+        </div>
         );
     }
 
+    /**
+     * 申请表单主体
+     *
+     * 表单分区：
+     * 1. 基本信息：姓名 + 职称
+     * 2. 工作信息：医院 + 科室 + 从业年限 + 执业证号
+     * 3. 擅长领域：预设标签（可点选）+ 自定义输入
+     * 4. 个人简介：多行文本，最少 50 字
+     * 5. 联系方式：手机号 + 邮箱
+     * 6. 问诊设置：问诊费用（0 为免费）
+     */
     return (
         <div className="min-h-screen pb-20 bg-gray-50">
-            {/* 顶部 */}
+            {/* 页面顶部渐变背景 Banner */}
             <div className="bg-gradient-to-r from-emerald-600 to-teal-600 text-white py-8 px-4">
                 <div className="container mx-auto">
                     <button
@@ -139,10 +217,10 @@ const DoctorApply = () => {
                 </div>
             </div>
 
-            {/* 表单 */}
+            {/* 表单主体 */}
             <div className="container mx-auto px-4 -mt-4">
                 <form onSubmit={handleSubmit} className="bg-white rounded-2xl shadow-lg p-6">
-                    {/* 错误提示 */}
+                    {/* 错误提示区：AnimatePresence 实现淡入淡出 */}
                     <AnimatePresence>
                         {error && (
                             <motion.div
@@ -157,7 +235,7 @@ const DoctorApply = () => {
                         )}
                     </AnimatePresence>
 
-                    {/* 基本信息 */}
+                    {/* 分区一：基本信息 */}
                     <div className="mb-6">
                         <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
                             <User className="w-5 h-5 text-emerald-600" />
@@ -192,7 +270,7 @@ const DoctorApply = () => {
                         </div>
                     </div>
 
-                    {/* 工作信息 */}
+                    {/* 分区二：工作信息 */}
                     <div className="mb-6">
                         <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
                             <Building2 className="w-5 h-5 text-emerald-600" />
@@ -252,12 +330,13 @@ const DoctorApply = () => {
                         </div>
                     </div>
 
-                    {/* 擅长领域 */}
+                    {/* 分区三：擅长领域 */}
                     <div className="mb-6">
                         <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
                             <Award className="w-5 h-5 text-emerald-600" />
                             擅长领域 *
                         </h3>
+                        {/* 预设标签快速选择区 */}
                         <div className="flex flex-wrap gap-2 mb-3">
                             {commonSpecialties.map(s => (
                                 <button
@@ -265,15 +344,17 @@ const DoctorApply = () => {
                                     type="button"
                                     onClick={() => addSpecialty(s)}
                                     disabled={formData.specialties.includes(s)}
-                                    className={`px-3 py-1.5 rounded-lg text-sm transition ${formData.specialties.includes(s)
+                                    className={`px-3 py-1.5 rounded-lg text-sm transition ${
+                                        formData.specialties.includes(s)
                                             ? 'bg-emerald-100 text-emerald-700'
                                             : 'bg-gray-100 text-gray-600 hover:bg-emerald-50'
-                                        }`}
+                                    }`}
                                 >
                                     {s}
                                 </button>
                             ))}
                         </div>
+                        {/* 自定义擅长领域输入行 */}
                         <div className="flex gap-2 mb-3">
                             <input
                                 type="text"
@@ -290,6 +371,7 @@ const DoctorApply = () => {
                                 <Plus className="w-5 h-5" />
                             </button>
                         </div>
+                        {/* 已选擅长领域标签（可删除） */}
                         <div className="flex flex-wrap gap-2">
                             {formData.specialties.map(s => (
                                 <span
@@ -309,7 +391,7 @@ const DoctorApply = () => {
                         </div>
                     </div>
 
-                    {/* 个人简介 */}
+                    {/* 分区四：个人简介 */}
                     <div className="mb-6">
                         <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
                             <BookOpen className="w-5 h-5 text-emerald-600" />
@@ -327,7 +409,7 @@ const DoctorApply = () => {
                         <p className="text-sm text-gray-400 mt-1">{formData.introduction.length}/50 字</p>
                     </div>
 
-                    {/* 联系方式 */}
+                    {/* 分区五：联系方式 */}
                     <div className="mb-6">
                         <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
                             <Phone className="w-5 h-5 text-emerald-600" />
@@ -361,7 +443,7 @@ const DoctorApply = () => {
                         </div>
                     </div>
 
-                    {/* 问诊设置 */}
+                    {/* 分区六：问诊设置 */}
                     <div className="mb-6">
                         <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
                             <DollarSign className="w-5 h-5 text-emerald-600" />
@@ -381,7 +463,7 @@ const DoctorApply = () => {
                         </div>
                     </div>
 
-                    {/* 提交 */}
+                    {/* 提交按钮 */}
                     <button
                         type="submit"
                         disabled={loading}

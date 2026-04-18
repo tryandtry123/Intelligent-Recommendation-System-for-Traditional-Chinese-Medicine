@@ -2,12 +2,29 @@ import React, { useMemo } from 'react';
 import { motion } from 'framer-motion';
 
 /**
- * 季节性动画组件 - 根据节气类型显示不同的粒子动画效果
- * @param {string} solarTermName - 节气名称
- * @param {number} particleCount - 粒子数量（默认20）
+ * SeasonalAnimation - 节气动态粒子背景组件
+ *
+ * 功能说明：
+ * - 根据节气名称自动切换粒子类型（雪花、花瓣、雨滴、光点、落叶等）
+ * - 支持通过粒子数量控制动画密度
+ * - 使用 framer-motion 实现持续下落与旋转动画
+ * - 内置移动端性能优化（小屏减少粒子数量）
+ *
+ * 数据流：
+ * 1. 接收 solarTermName，匹配对应 animationConfig
+ * 2. 基于 animationConfig 与 particleCount 生成粒子数组 particles
+ * 3. 遍历 particles 渲染 motion.div 并应用随机参数
+ * 4. 内联样式区按粒子类型补充视觉特效
+ *
+ * @param {Object} props 组件参数
+ * @param {string} props.solarTermName 节气名称
+ * @param {number} [props.particleCount=20] 粒子数量
  */
 const SeasonalAnimation = ({ solarTermName, particleCount = 20 }) => {
-    // 根据节气确定动画类型和样式
+    /**
+     * 根据节气名称计算动画配置。
+     * 包含粒子类型、emoji、主色和时长范围。
+     */
     const animationConfig = useMemo(() => {
         const configs = {
             // 冬季 - 雪花效果
@@ -46,7 +63,10 @@ const SeasonalAnimation = ({ solarTermName, particleCount = 20 }) => {
         return configs[solarTermName] || configs['小寒']; // 默认使用小寒效果
     }, [solarTermName]);
 
-    // 生成粒子数组
+    /**
+     * 生成粒子随机参数数组。
+     * 每个粒子包含位置、延迟、时长、尺寸、初始旋转角度。
+     */
     const particles = useMemo(() => {
         return Array.from({ length: particleCount }, (_, i) => ({
             id: i,
@@ -60,6 +80,7 @@ const SeasonalAnimation = ({ solarTermName, particleCount = 20 }) => {
 
     return (
         <div className="seasonal-animation-container">
+            {/* 粒子层：遍历渲染节气粒子动画 */}
             {particles.map((particle) => (
                 <motion.div
                     key={particle.id}
@@ -94,6 +115,7 @@ const SeasonalAnimation = ({ solarTermName, particleCount = 20 }) => {
                 </motion.div>
             ))}
 
+            {/* 组件内联样式：容器层、类型特效、移动端优化 */}
             <style jsx>{`
                 .seasonal-animation-container {
                     position: absolute;

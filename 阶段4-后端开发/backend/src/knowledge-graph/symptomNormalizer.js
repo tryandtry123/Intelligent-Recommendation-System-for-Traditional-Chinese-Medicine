@@ -1,9 +1,28 @@
 /**
- * 症状归一化模块
- * 将口语化的症状描述映射到标准中医术语
+ * =========================================================================
+ *              症状归一化模块 (Symptom Normalization Module)
+ * =========================================================================
+ * 
+ * 【模块职责】
+ * 本模块是连接“用户自然语言”与“系统医学逻辑”的桥梁。
+ * 在中医诊断中，用户描述（如“头疼”）与标准术语（如“头痛”）往往存在差异。
+ * 本模块通过三阶处理策略，将口语化的症状描述映射到知识图谱的标准节点上。
+ * 
+ * 【处理策略】
+ * 1. 【精准映射】：利用 synonymMap 映射高频同义词（如“拉肚子” -> “腹泻”）。
+ * 2. 【标准对齐】：验证输入是否已属于 standardSymptoms 标准库。
+ * 3. 【模糊匹配】：利用 Jaccard 相似度算法寻找字符特征最接近的标准术语（兜底方案）。
+ * 
+ * 【应用场景】
+ * - 智能对话系统的输入解析。
+ * - 推荐系统的查询特征提取。
+ * - 知识图谱构建时的实体融合。
  */
 
-// 同义词映射表：口语化表达 -> 标准中医术语
+// =========================================================================
+//                        同义词映射表 (Synonym Map)
+// =========================================================================
+// 核心逻辑：口语化表达 -> 标准中医术语
 const synonymMap = {
     // ============ 头部症状 ============
     "头疼": "头痛",
@@ -121,76 +140,75 @@ const synonymMap = {
     "来月经肚子疼": "痛经"
 };
 
-// 标准症状列表（从数据库/知识图谱中提取）
+// =========================================================================
+//                        标准症状库 (Standard Symptoms List)
+// =========================================================================
 const standardSymptoms = [
-    // 全身症状
+    // 全身/体质共性症状
     "发热", "恶寒", "畏寒", "乏力", "疲劳", "消瘦", "自汗", "盗汗", "畏寒肢冷",
-    // 头面部
+    // 头面与五官
     "头痛", "头晕", "眩晕", "目眩", "耳鸣", "失眠", "多梦", "健忘", "心悸", "心烦",
-    // 消化系统
+    // 脾胃与消化
     "食欲不振", "食少", "纳呆", "腹胀", "腹痛", "腹泻", "便溏", "便秘", "恶心", "呕吐", "嗳气",
     "消化不良", "大便不成形", "大便黏滞",
-    // 呼吸系统
+    // 肺系与呼吸
     "咳嗽", "咳痰", "气短", "气喘", "胸闷", "咽痛", "声音嘶哑", "胸膈痞闷", "痰多",
-    // 运动系统
+    // 骨骼与运动系统
     "四肢乏力", "腰膝酸软", "肢体麻木", "关节疼痛", "筋骨痿软", "手足发麻",
     // 精神神志
     "精神萎靡", "神疲", "少气懒言", "语声低微", "心神不安", "烦躁", "抑郁",
     "情志抑郁", "多愁善感", "易紧张焦虑", "情绪波动",
-    // 口腔症状
+    // 牙膏与口腔
     "口干", "口苦", "口淡无味", "口臭", "口黏腻",
-    // 泌尿生殖
+    // 泌尿与生殖
     "尿频", "尿少", "月经不调", "痛经", "经期延后", "月经量少", "带下色黄",
-    // 皮肤症状
+    // 皮肤与外部特征
     "皮肤瘙痒", "皮肤干燥", "面部油腻", "易生痤疮", "湿疹", "荨麻疹", "皮肤过敏",
-    // 方剂indications中常见
+    // 典型中医证型语义
     "面色萎黄", "气短乏力", "食少便溏", "脾胃气虚", "腰痛脚软",
     "心悸失眠", "头晕目眩", "五心烦热", "潮热", "盗汗遗精",
-    "胸胁胀痛", "脘腹胀满", "恶寒发热", "往来寒热",
-    // 体质特征症状
-    "手脚冰凉", "怕冷", "喜热饮食", "面色苍白", "浮肿",
-    "颧红", "口渴喜冷饮", "形体消瘦", "舌红少苔",
-    "体形肥胖", "腹部肥满", "头重如裹", "身重", "舌苔厚腻",
-    "肤色晦暗", "易现瘀斑", "舌质紫暗", "刺痛固定不移",
-    "善太息", "郁郁寡欢", "咽中如有物阻", "梅核气", "乳房胀痛",
-    "过敏性鼻炎", "鼻塞流涕", "打喷嚏", "哮喘", "眼痒",
-    "唇甲色淡", "头晕眼花", "视物模糊", "失血过多"
+    "胸胁胀痛", "脘腹胀满", "恶寒发热", "往来寒热", "唇甲色淡"
 ];
 
+// =========================================================================
+//                        核心算法函数
+// =========================================================================
+
 /**
- * 计算两个字符串的相似度（简化版Jaccard相似度）
+ * 计算两个字符串的 Jaccard 相似度
+ * 公式：交集字符数 / 并集字符数
+ * @param {string} str1 字符串A
+ * @param {string} str2 字符串B
+ * @returns {number} 相似度得分 (0-1)
  */
 function stringSimilarity(str1, str2) {
     if (!str1 || !str2) return 0;
     if (str1 === str2) return 1;
 
-    // 转换为字符集合
     const set1 = new Set(str1.split(''));
     const set2 = new Set(str2.split(''));
 
-    // 计算交集
     const intersection = new Set([...set1].filter(x => set2.has(x)));
-
-    // 计算并集
     const union = new Set([...set1, ...set2]);
 
     return intersection.size / union.size;
 }
 
 /**
- * 在标准症状列表中找到最匹配的症状
+ * 在标准库中寻找亲缘性最高的症状
+ * @param {string} input 输入串
+ * @param {number} threshold 匹配阈值 (越低越模糊)
  */
 function findClosestSymptom(input, threshold = 0.5) {
     let bestMatch = null;
     let bestScore = 0;
 
     for (const symptom of standardSymptoms) {
-        // 完全包含判断
+        // 短路逻辑：若包含或被包含，视为高度匹配
         if (symptom.includes(input) || input.includes(symptom)) {
             return symptom;
         }
 
-        // 相似度计算
         const score = stringSimilarity(input, symptom);
         if (score > bestScore && score >= threshold) {
             bestScore = score;
@@ -202,43 +220,30 @@ function findClosestSymptom(input, threshold = 0.5) {
 }
 
 /**
- * 归一化单个症状
- * @param {string} symptom - 用户输入的症状
- * @returns {string|null} - 标准化后的症状，如果无法识别则返回null
+ * 归一化单一路径入口
+ * 流程：查表 -> 比对 -> 模糊匹配
  */
 function normalizeSymptom(symptom) {
-    if (!symptom || typeof symptom !== 'string') {
-        return null;
-    }
+    if (!symptom || typeof symptom !== 'string') return null;
 
-    // 去除空白字符
     const cleaned = symptom.trim();
     if (!cleaned) return null;
 
-    // 1. 直接匹配同义词映射表
-    if (synonymMap[cleaned]) {
-        return synonymMap[cleaned];
-    }
+    // 1. 同义词映射（速度最快，精度最高）
+    if (synonymMap[cleaned]) return synonymMap[cleaned];
 
-    // 2. 检查是否已经是标准症状
-    if (standardSymptoms.includes(cleaned)) {
-        return cleaned;
-    }
+    // 2. 标准库直接命中
+    if (standardSymptoms.includes(cleaned)) return cleaned;
 
-    // 3. 模糊匹配兜底
+    // 3. 相似度计算（兜底逻辑）
     const closest = findClosestSymptom(cleaned);
-    if (closest) {
-        return closest;
-    }
+    if (closest) return closest;
 
-    // 4. 无法识别，返回原始输入（让后续流程处理）
     return cleaned;
 }
 
 /**
- * 归一化症状列表
- * @param {string[]} symptoms - 用户输入的症状数组
- * @returns {Object} - 包含标准化症状和未识别症状的对象
+ * 批量归一化及溯源记录
  */
 function normalizeSymptoms(symptoms) {
     if (!Array.isArray(symptoms)) {
@@ -247,7 +252,7 @@ function normalizeSymptoms(symptoms) {
 
     const normalized = [];
     const unrecognized = [];
-    const mapping = {}; // 记录映射关系，用于可解释性
+    const mapping = {}; 
 
     for (const symptom of symptoms) {
         const result = normalizeSymptom(symptom);
@@ -255,35 +260,26 @@ function normalizeSymptoms(symptoms) {
             normalized.push(result);
             mapping[symptom] = result;
         } else if (result) {
-            // 无法匹配到标准症状，但有值
             unrecognized.push(symptom);
             mapping[symptom] = null;
         }
     }
 
-    // 去重
-    const uniqueNormalized = [...new Set(normalized)];
-
     return {
-        normalized: uniqueNormalized,
+        normalized: [...new Set(normalized)], // 去重
         unrecognized,
         mapping
     };
 }
 
 /**
- * 解析用户输入的症状字符串
- * 支持逗号、顿号、空格分隔
- * @param {string} input - 用户输入的症状字符串
- * @returns {string[]} - 症状数组
+ * 用户输入解析器
+ * 支持多种中文常用分隔符分割输入串
  */
 function parseSymptomInput(input) {
-    if (!input || typeof input !== 'string') {
-        return [];
-    }
+    if (!input || typeof input !== 'string') return [];
 
-    // 支持多种分隔符
-    const separators = /[,，、;；\s]+/;
+    const separators = /[,，、;；\s]+/; // 定义分隔符正则
     const parts = input.split(separators).filter(s => s.trim());
 
     return parts.map(s => s.trim());

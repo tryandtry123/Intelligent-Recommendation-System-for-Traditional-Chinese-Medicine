@@ -1,3 +1,24 @@
+/**
+ * AlgorithmDemo - 智能推荐算法详解页面
+ *
+ * 功能说明：
+ * - 向普通用户科普中医知识图谱推荐系统的基本原理
+ * - 提供三个 Tab 页面：为什么可信（intro）、算法流程（algorithm）、推荐演示（recommend）
+ * - 算法流程以分步动画形式展示 TransE 的六步工作原理
+ * - 推荐演示模拟用户从选择体质到获取推荐结果的全流程
+ *
+ * 数据流：
+ * 1. 用户点击 Tab 切换展示不同内容（无网络请求，纯前端状态驱动）
+ * 2. 算法流程 Tab：currentStep 状态控制当前步骤（0-5），支持手动切换和自动播放
+ * 3. 推荐演示 Tab：recommendStep 状态控制四步演示流程（选择体质→填写症状→AI分析→推荐结果）
+ * 4. 各步骤配合 motion 动画和可视化子组件展示对应的图示说明
+ *
+ * 依赖：
+ * - framer-motion: 用于所有页面切换、步骤切换的入场/退场动画
+ * - lucide-react: 提供 Shield/Brain/Network 等科普图标
+ * - TransE 算法知识：页面内容需要有一定算法背景才能完全理解
+ */
+
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -8,18 +29,38 @@ import {
     GitBranch, Cpu, BarChart3, Search, ThumbsUp, Lock, Eye
 } from 'lucide-react';
 
-// ========================================
-//     TransE 算法演示组件 - 科普版
-//     面向普通用户的通俗易懂说明
-// ========================================
+/* ========================================
+ *      TransE 算法演示组件 - 科普版
+ *      面向普通用户的通俗易懂说明
+ * ======================================== */
 
+/**
+ * 算法演示主组件
+ *
+ * 状态说明：
+ * - activeTab: 当前 Tab 页，可选值为 'intro' | 'algorithm' | 'recommend'
+ * - currentStep: 算法流程当前步骤索引（0-5）
+ * - isAutoPlay: 是否开启自动播放模式
+ * - recommendStep: 推荐演示当前步骤索引（0-3）
+ *
+ * 自动播放逻辑：
+ * - 当 isAutoPlay 为 true 且未到最终步骤时，每 3 秒自动步进
+ * - 到达最终步骤（>=5）后自动停止
+ */
 const AlgorithmDemo = () => {
     const [activeTab, setActiveTab] = useState('intro');
     const [currentStep, setCurrentStep] = useState(0);
     const [isAutoPlay, setIsAutoPlay] = useState(false);
     const [recommendStep, setRecommendStep] = useState(0);
 
-    // 自动播放
+    /**
+     * 自动播放副作用
+     *
+     * 触发逻辑：
+     * - 每当 isAutoPlay 或 currentStep 变化时重新计算
+     * - 如果开启了自动播放且未到最后一步，3 秒后步进
+     * - 到达最后一步时强制停止自动播放
+     */
     useEffect(() => {
         if (isAutoPlay && currentStep < 5) {
             const timer = setTimeout(() => setCurrentStep(prev => prev + 1), 3000);
@@ -29,12 +70,15 @@ const AlgorithmDemo = () => {
         }
     }, [isAutoPlay, currentStep]);
 
-    // ========================================
-    //          介绍页面 - 为什么可信赖
-    // ========================================
+    /**
+     * ========================================
+     *          介绍页面 - 为什么可信赖
+     *  renderIntroTab 返回科普宣传内容
+     * ========================================
+     */
     const renderIntroTab = () => (
         <div className="space-y-8">
-            {/* 信任徽章 */}
+            {/* 信任徽章区：四个核心指标卡片 */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {[
                     { icon: Shield, label: '科学依据', desc: '基于中医经典理论', color: 'emerald' },
@@ -58,7 +102,7 @@ const AlgorithmDemo = () => {
                 ))}
             </div>
 
-            {/* 核心问题解答 */}
+            {/* 核心问题解答区：四个 Q&A 卡片 */}
             <div className="bg-white rounded-3xl p-8 shadow-xl border border-gray-100">
                 <div className="text-center mb-8">
                     <motion.div
@@ -72,41 +116,36 @@ const AlgorithmDemo = () => {
                     <p className="text-gray-500">我们用通俗的语言，为您解释智能推荐背后的科学原理</p>
                 </div>
 
+                {/* 四个问答网格 */}
                 <div className="grid md:grid-cols-2 gap-6">
-                    {/* 问题1 */}
+                    {/* Q1：系统如何理解中医知识 */}
                     <div className="bg-gradient-to-br from-blue-50 to-indigo-50/50 rounded-2xl p-6 border border-blue-100">
                         <div className="flex items-center gap-3 mb-4">
-                            <div className="w-10 h-10 bg-blue-500 rounded-xl flex items-center justify-center text-white font-bold">
-                                Q1
-                            </div>
+                            <div className="w-10 h-10 bg-blue-500 rounded-xl flex items-center justify-center text-white font-bold">Q1</div>
                             <h3 className="font-bold text-gray-800">系统是如何"理解"中医知识的？</h3>
                         </div>
                         <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                             <p>
                                 <span className="font-bold text-blue-600">简单来说：</span>
-                                我们把中医知识整理成一个巨大的"关系网"——就像
-                                <span className="bg-blue-100 px-1.5 py-0.5 rounded mx-1">人参 → 归入 → 脾经</span>，
+                                我们把中医知识整理成一个巨大的"关系网"——
+                                如 <span className="bg-blue-100 px-1.5 py-0.5 rounded mx-1">人参 → 归入 → 脾经</span>，
                                 <span className="bg-green-100 px-1.5 py-0.5 rounded mx-1">四君子汤 → 适合 → 气虚质</span>。
                             </p>
                             <p>
-                                然后，我们用一种名为 <span className="font-bold text-purple-600">TransE</span> 的人工智能算法，
+                                然后用名为 <span className="font-bold text-purple-600">TransE</span> 的人工智能算法，
                                 让计算机"学习"这些关系，从而理解药材、方剂、体质、症状之间的深层联系。
                             </p>
                         </div>
                     </div>
 
-                    {/* 问题2 */}
+                    {/* Q2：推荐结果的科学性 */}
                     <div className="bg-gradient-to-br from-emerald-50 to-teal-50/50 rounded-2xl p-6 border border-emerald-100">
                         <div className="flex items-center gap-3 mb-4">
-                            <div className="w-10 h-10 bg-emerald-500 rounded-xl flex items-center justify-center text-white font-bold">
-                                Q2
-                            </div>
+                            <div className="w-10 h-10 bg-emerald-500 rounded-xl flex items-center justify-center text-white font-bold">Q2</div>
                             <h3 className="font-bold text-gray-800">推荐结果的科学性如何保证？</h3>
                         </div>
                         <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                            <p>
-                                <span className="font-bold text-emerald-600">三重保障：</span>
-                            </p>
+                            <p><span className="font-bold text-emerald-600">三重保障：</span></p>
                             <ul className="space-y-2">
                                 <li className="flex items-start gap-2">
                                     <CheckCircle2 className="text-emerald-500 shrink-0 mt-0.5" size={16} />
@@ -124,41 +163,34 @@ const AlgorithmDemo = () => {
                         </div>
                     </div>
 
-                    {/* 问题3 */}
+                    {/* Q3：AI 推荐会出错吗 */}
                     <div className="bg-gradient-to-br from-purple-50 to-violet-50/50 rounded-2xl p-6 border border-purple-100">
                         <div className="flex items-center gap-3 mb-4">
-                            <div className="w-10 h-10 bg-purple-500 rounded-xl flex items-center justify-center text-white font-bold">
-                                Q3
-                            </div>
+                            <div className="w-10 h-10 bg-purple-500 rounded-xl flex items-center justify-center text-white font-bold">Q3</div>
                             <h3 className="font-bold text-gray-800">AI 推荐会出错吗？</h3>
                         </div>
                         <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
                             <p>
                                 <span className="font-bold text-purple-600">请放心：</span>
-                                我们的系统是
-                                <span className="bg-purple-100 px-1.5 py-0.5 rounded mx-1">辅助参考工具</span>，
+                                我们的系统是 <span className="bg-purple-100 px-1.5 py-0.5 rounded mx-1">辅助参考工具</span>，
                                 而非替代医生的诊断。
                             </p>
                             <p>
                                 推荐结果基于您提供的症状和体质信息，用于帮助您
-                                <span className="font-medium">了解适合的调理方向</span>。
+                                <span className="font-medium">了解适合的调理方向</span>，
                                 如有严重不适，建议咨询专业中医师。
                             </p>
                         </div>
                     </div>
 
-                    {/* 问题4 */}
+                    {/* Q4：健康数据安全吗 */}
                     <div className="bg-gradient-to-br from-amber-50 to-orange-50/50 rounded-2xl p-6 border border-amber-100">
                         <div className="flex items-center gap-3 mb-4">
-                            <div className="w-10 h-10 bg-amber-500 rounded-xl flex items-center justify-center text-white font-bold">
-                                Q4
-                            </div>
+                            <div className="w-10 h-10 bg-amber-500 rounded-xl flex items-center justify-center text-white font-bold">Q4</div>
                             <h3 className="font-bold text-gray-800">我的健康数据安全吗？</h3>
                         </div>
                         <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                            <p>
-                                <span className="font-bold text-amber-600">绝对安全：</span>
-                            </p>
+                            <p><span className="font-bold text-amber-600">绝对安全：</span></p>
                             <ul className="space-y-2">
                                 <li className="flex items-start gap-2">
                                     <Lock className="text-amber-500 shrink-0 mt-0.5" size={16} />
@@ -174,7 +206,7 @@ const AlgorithmDemo = () => {
                 </div>
             </div>
 
-            {/* 用户评价 */}
+            {/* 用户评价区：三列卡片 */}
             <div className="bg-gradient-to-r from-primary/5 to-emerald-500/5 rounded-3xl p-8 border border-primary/10">
                 <h3 className="text-xl font-bold text-center text-gray-800 mb-6">用户真实反馈</h3>
                 <div className="grid md:grid-cols-3 gap-6">
@@ -212,9 +244,17 @@ const AlgorithmDemo = () => {
         </div>
     );
 
-    // ========================================
-    //          算法流程 - 通俗版
-    // ========================================
+    /**
+     * ========================================
+     *          算法流程 Tab - 通俗版
+     *  六步分步展示 TransE 推荐原理
+     * ========================================
+     */
+
+    /**
+     * 算法步骤配置数组
+     * 每一步包含：标题、副标题、图标、配色、emoji、通俗解释、举例、可视化类型
+     */
     const algorithmSteps = [
         {
             id: 0,
@@ -223,11 +263,14 @@ const AlgorithmDemo = () => {
             icon: Network,
             color: 'blue',
             emoji: '📚',
+            /** 面向普通用户的通俗解释 */
             simpleExplanation: '想象一下，我们把《本草纲目》《伤寒论》等中医经典中的知识，整理成一张巨大的"关系网"。',
+            /** 形象化举例 */
             example: {
                 title: '举个例子',
                 content: '就像画一张地图：人参 → 补脾 → 适合气虚体质 → 可以搭配黄芪...',
             },
+            /** 对应右侧可视化组件类型 */
             visualization: 'network',
         },
         {
@@ -302,6 +345,10 @@ const AlgorithmDemo = () => {
         },
     ];
 
+    /**
+     * 颜色映射表：每一步对应一组 Tailwind 颜色类名
+     * 用于统一标题、背景、边框等视觉色调
+     */
     const colorClasses = {
         blue: { bg: 'bg-blue-500', light: 'bg-blue-50', border: 'border-blue-200', text: 'text-blue-600' },
         purple: { bg: 'bg-purple-500', light: 'bg-purple-50', border: 'border-purple-200', text: 'text-purple-600' },
@@ -311,27 +358,36 @@ const AlgorithmDemo = () => {
         rose: { bg: 'bg-rose-500', light: 'bg-rose-50', border: 'border-rose-200', text: 'text-rose-600' },
     };
 
+    /**
+     * 算法流程 Tab 渲染函数
+     *
+     * 左侧：当前步骤的文字说明卡片（标题、副标题、通俗解释、举例）
+     * 右侧：对应步骤的可视化动画区域
+     *
+     * 顶部：进度指示器（6 个圆点 + 进度条 + 自动播放按钮）
+     */
     const renderAlgorithmTab = () => {
         const step = algorithmSteps[currentStep];
         const colors = colorClasses[step.color];
 
         return (
             <div className="space-y-6">
-                {/* 进度指示器 */}
+                {/* 进度指示器区：包含自动播放控制和六步圆点 */}
                 <div className="bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
                     <div className="flex items-center justify-between mb-4">
                         <h3 className="font-bold text-gray-800">算法工作流程</h3>
                         <div className="flex items-center gap-2">
+                            {/* 自动播放/暂停按钮 */}
                             <button
                                 onClick={() => setIsAutoPlay(!isAutoPlay)}
-                                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${isAutoPlay
-                                    ? 'bg-red-100 text-red-600'
-                                    : 'bg-primary/10 text-primary hover:bg-primary/20'
-                                    }`}
+                                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
+                                    isAutoPlay ? 'bg-red-100 text-red-600' : 'bg-primary/10 text-primary hover:bg-primary/20'
+                                }`}
                             >
                                 {isAutoPlay ? <Pause size={16} /> : <Play size={16} />}
                                 {isAutoPlay ? '暂停' : '自动播放'}
                             </button>
+                            {/* 重置按钮 */}
                             <button
                                 onClick={() => { setCurrentStep(0); setIsAutoPlay(false); }}
                                 className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
@@ -341,34 +397,39 @@ const AlgorithmDemo = () => {
                         </div>
                     </div>
 
-                    {/* 步骤圆点 */}
+                    {/* 步骤圆点进度条 */}
                     <div className="flex items-center justify-between relative">
+                        {/* 灰色底层进度条 */}
                         <div className="absolute left-0 right-0 top-1/2 h-1 bg-gray-100 -translate-y-1/2 rounded-full" />
+                        {/* 渐变色已激活进度条，宽度随 currentStep 动态变化 */}
                         <div
                             className="absolute left-0 top-1/2 h-1 bg-gradient-to-r from-primary to-emerald-500 -translate-y-1/2 rounded-full transition-all duration-500"
                             style={{ width: `${(currentStep / (algorithmSteps.length - 1)) * 100}%` }}
                         />
+                        {/* 六个步骤圆点 */}
                         {algorithmSteps.map((s, i) => (
                             <button
                                 key={s.id}
                                 onClick={() => setCurrentStep(i)}
-                                className={`relative z-10 w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 ${i <= currentStep
-                                    ? `${colorClasses[s.color].bg} text-white shadow-lg scale-110`
-                                    : 'bg-gray-200 text-gray-400'
-                                    }`}
+                                className={`relative z-10 w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 ${
+                                    i <= currentStep
+                                        ? `${colorClasses[s.color].bg} text-white shadow-lg scale-110`
+                                        : 'bg-gray-200 text-gray-400'
+                                }`}
                             >
                                 <span className="text-lg">{s.emoji}</span>
                             </button>
                         ))}
                     </div>
 
-                    {/* 步骤标签 */}
+                    {/* 步骤标签文字 */}
                     <div className="flex justify-between mt-3">
                         {algorithmSteps.map((s, i) => (
                             <span
                                 key={s.id}
-                                className={`text-[10px] w-12 text-center font-medium ${i === currentStep ? colorClasses[s.color].text : 'text-gray-400'
-                                    }`}
+                                className={`text-[10px] w-12 text-center font-medium ${
+                                    i === currentStep ? colorClasses[s.color].text : 'text-gray-400'
+                                }`}
                             >
                                 步骤{i + 1}
                             </span>
@@ -376,15 +437,16 @@ const AlgorithmDemo = () => {
                     </div>
                 </div>
 
-                {/* 当前步骤详情 */}
+                {/* 步骤详情区：左侧文字 + 右侧可视化 */}
                 <div className="grid lg:grid-cols-2 gap-6">
-                    {/* 左侧：说明卡片 */}
+                    {/* 左侧：当前步骤说明卡片 */}
                     <motion.div
                         key={step.id}
                         initial={{ opacity: 0, x: -20 }}
                         animate={{ opacity: 1, x: 0 }}
                         className={`${colors.light} rounded-3xl p-8 border-2 ${colors.border} shadow-xl`}
                     >
+                        {/* 标题区：图标 + 标题 + 副标题 */}
                         <div className="flex items-center gap-4 mb-6">
                             <div className={`w-16 h-16 ${colors.bg} rounded-2xl flex items-center justify-center shadow-lg`}>
                                 <step.icon className="text-white" size={32} />
@@ -395,7 +457,7 @@ const AlgorithmDemo = () => {
                             </div>
                         </div>
 
-                        {/* 通俗说明 */}
+                        {/* 通俗理解区 */}
                         <div className="bg-white rounded-2xl p-5 mb-5 shadow-md">
                             <div className="flex items-center gap-2 mb-3">
                                 <Lightbulb className={colors.text} size={20} />
@@ -404,7 +466,7 @@ const AlgorithmDemo = () => {
                             <p className="text-gray-600 leading-relaxed">{step.simpleExplanation}</p>
                         </div>
 
-                        {/* 举例 */}
+                        {/* 举例区 */}
                         <div className={`${colors.bg}/10 rounded-2xl p-5 border ${colors.border}`}>
                             <div className="flex items-center gap-2 mb-3">
                                 <BookOpen className={colors.text} size={18} />
@@ -415,7 +477,7 @@ const AlgorithmDemo = () => {
                             </p>
                         </div>
 
-                        {/* 步骤导航 */}
+                        {/* 上一步 / 下一步导航按钮 */}
                         <div className="flex justify-between mt-6">
                             <button
                                 onClick={() => setCurrentStep(Math.max(0, currentStep - 1))}
@@ -436,20 +498,20 @@ const AlgorithmDemo = () => {
                         </div>
                     </motion.div>
 
-                    {/* 右侧：可视化动画 */}
+                    {/* 右侧：可视化动画区域（深色背景） */}
                     <motion.div
                         key={`viz-${step.id}`}
                         initial={{ opacity: 0, x: 20 }}
                         animate={{ opacity: 1, x: 0 }}
                         className="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 rounded-3xl p-6 shadow-xl overflow-hidden relative min-h-[400px]"
                     >
-                        {/* 背景网格 */}
+                        {/* 背景网格装饰 */}
                         <div className="absolute inset-0 opacity-10" style={{
                             backgroundImage: 'radial-gradient(circle at 2px 2px, rgba(255,255,255,0.3) 1px, transparent 0)',
                             backgroundSize: '30px 30px'
                         }} />
 
-                        {/* 根据步骤渲染不同的可视化 */}
+                        {/* 根据当前步骤渲染对应的可视化组件 */}
                         <div className="relative z-10 h-full flex flex-col items-center justify-center">
                             {step.visualization === 'network' && <NetworkVisualization />}
                             {step.visualization === 'training' && <TrainingVisualization />}
@@ -464,10 +526,18 @@ const AlgorithmDemo = () => {
         );
     };
 
-    // ========================================
-    //          推荐演示 Tab
-    // ========================================
+    /**
+     * ========================================
+     *          推荐演示 Tab
+     *  四步模拟用户从输入到获取推荐的完整流程
+     * ========================================
+     */
     const renderRecommendTab = () => {
+        /**
+         * 四步流程配置
+         * done: 已完成的步骤（索引小于 recommendStep）
+         * active: 当前活动步骤
+         */
         const steps = [
             { label: '选择体质', icon: Heart, done: recommendStep >= 0, active: recommendStep === 0 },
             { label: '填写症状', icon: BookOpen, done: recommendStep >= 1, active: recommendStep === 1 },
@@ -477,10 +547,11 @@ const AlgorithmDemo = () => {
 
         return (
             <div className="space-y-6">
-                {/* 流程步骤 */}
+                {/* 流程步骤指示器 */}
                 <div className="bg-white rounded-3xl p-8 shadow-xl border border-gray-100">
                     <h3 className="text-xl font-bold text-center text-gray-800 mb-8">推荐流程演示</h3>
 
+                    {/* 四步圆点 + 连接线 */}
                     <div className="flex items-center justify-center gap-4 mb-8">
                         {steps.map((s, i) => (
                             <React.Fragment key={i}>
@@ -488,26 +559,30 @@ const AlgorithmDemo = () => {
                                     className="flex flex-col items-center gap-2"
                                     animate={{ scale: s.active ? 1.1 : 1 }}
                                 >
-                                    <div className={`w-16 h-16 rounded-2xl flex items-center justify-center transition-all shadow-lg ${s.active
-                                        ? 'bg-gradient-to-br from-primary to-emerald-500 text-white'
-                                        : s.done
-                                            ? 'bg-green-500 text-white'
-                                            : 'bg-gray-100 text-gray-400'
-                                        }`}>
+                                    <div className={`w-16 h-16 rounded-2xl flex items-center justify-center transition-all shadow-lg ${
+                                        s.active
+                                            ? 'bg-gradient-to-br from-primary to-emerald-500 text-white'
+                                            : s.done
+                                                ? 'bg-green-500 text-white'
+                                                : 'bg-gray-100 text-gray-400'
+                                    }`}>
                                         {s.done && !s.active ? <CheckCircle2 size={28} /> : <s.icon size={28} />}
                                     </div>
                                     <span className={`text-sm font-medium ${s.active ? 'text-primary' : 'text-gray-500'}`}>
                                         {s.label}
                                     </span>
                                 </motion.div>
+                                {/* 步骤间连接线：已完成变为绿色，未完成为灰色 */}
                                 {i < steps.length - 1 && (
-                                    <div className={`w-16 h-1 rounded-full transition-all ${recommendStep > i ? 'bg-green-500' : 'bg-gray-200'}`} />
+                                    <div className={`w-16 h-1 rounded-full transition-all ${
+                                        recommendStep > i ? 'bg-green-500' : 'bg-gray-200'
+                                    }`} />
                                 )}
                             </React.Fragment>
                         ))}
                     </div>
 
-                    {/* 演示内容 */}
+                    {/* 演示内容区：根据 recommendStep 切换不同内容 */}
                     <AnimatePresence mode="wait">
                         <motion.div
                             key={recommendStep}
@@ -516,6 +591,7 @@ const AlgorithmDemo = () => {
                             exit={{ opacity: 0, y: -20 }}
                             className="bg-gray-50 rounded-2xl p-6"
                         >
+                            {/* 步骤 0：选择体质 */}
                             {recommendStep === 0 && (
                                 <div className="text-center">
                                     <p className="text-gray-600 mb-4">首先，选择您的中医体质类型</p>
@@ -526,10 +602,11 @@ const AlgorithmDemo = () => {
                                                 initial={{ scale: 0 }}
                                                 animate={{ scale: 1 }}
                                                 transition={{ delay: i * 0.1 }}
-                                                className={`px-4 py-2 rounded-xl cursor-pointer transition-all ${c === '气虚质'
-                                                    ? 'bg-primary text-white shadow-lg'
-                                                    : 'bg-white border border-gray-200 hover:border-primary'
-                                                    }`}
+                                                className={`px-4 py-2 rounded-xl cursor-pointer transition-all ${
+                                                    c === '气虚质'
+                                                        ? 'bg-primary text-white shadow-lg'
+                                                        : 'bg-white border border-gray-200 hover:border-primary'
+                                                }`}
                                             >
                                                 {c}
                                             </motion.div>
@@ -537,6 +614,7 @@ const AlgorithmDemo = () => {
                                     </div>
                                 </div>
                             )}
+                            {/* 步骤 1：填写症状 */}
                             {recommendStep === 1 && (
                                 <div className="text-center">
                                     <p className="text-gray-600 mb-4">然后，选择您的主要症状</p>
@@ -555,17 +633,19 @@ const AlgorithmDemo = () => {
                                     </div>
                                 </div>
                             )}
+                            {/* 步骤 2：AI 分析中 */}
                             {recommendStep === 2 && (
                                 <div className="text-center py-8">
                                     <motion.div
                                         animate={{ rotate: 360 }}
-                                        transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+                                        transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}
                                         className="w-16 h-16 mx-auto mb-4 border-4 border-primary border-t-transparent rounded-full"
                                     />
                                     <p className="text-gray-600">AI 正在分析您的健康画像...</p>
                                     <p className="text-sm text-gray-400 mt-2">计算与 102 个方剂的匹配度</p>
                                 </div>
                             )}
+                            {/* 步骤 3：推荐结果 */}
                             {recommendStep === 3 && (
                                 <div>
                                     <p className="text-center text-gray-600 mb-4">🎉 为您推荐以下方剂</p>
@@ -598,7 +678,7 @@ const AlgorithmDemo = () => {
                         </motion.div>
                     </AnimatePresence>
 
-                    {/* 控制按钮 */}
+                    {/* 控制按钮：上一步 / 下一步 / 重置 */}
                     <div className="flex justify-center gap-4 mt-6">
                         <button
                             onClick={() => setRecommendStep(Math.max(0, recommendStep - 1))}
@@ -623,7 +703,7 @@ const AlgorithmDemo = () => {
                     </div>
                 </div>
 
-                {/* 科学性说明 */}
+                {/* 科学性保障说明 */}
                 <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl p-6 border border-blue-100">
                     <div className="flex items-start gap-4">
                         <div className="w-12 h-12 bg-blue-500 rounded-xl flex items-center justify-center shrink-0">
@@ -652,12 +732,12 @@ const AlgorithmDemo = () => {
         );
     };
 
-    // ========================================
-    //                主渲染
-    // ========================================
+    /* ========================================
+     *              主渲染区域
+     * ======================================== */
     return (
         <div className="max-w-7xl mx-auto px-4 py-8">
-            {/* 页面标题 */}
+            {/* 页面标题区 */}
             <header className="mb-10 text-center">
                 <motion.div
                     initial={{ opacity: 0, y: -20 }}
@@ -685,7 +765,7 @@ const AlgorithmDemo = () => {
                 </motion.p>
             </header>
 
-            {/* Tab 导航 */}
+            {/* Tab 切换导航 */}
             <div className="flex justify-center mb-8">
                 <div className="inline-flex bg-gray-100 rounded-2xl p-1.5 gap-1">
                     {[
@@ -696,10 +776,11 @@ const AlgorithmDemo = () => {
                         <button
                             key={tab.id}
                             onClick={() => setActiveTab(tab.id)}
-                            className={`flex items-center gap-2 px-6 py-3 rounded-xl font-medium transition-all ${activeTab === tab.id
-                                ? 'bg-white text-primary shadow-lg'
-                                : 'text-gray-500 hover:text-gray-700'
-                                }`}
+                            className={`flex items-center gap-2 px-6 py-3 rounded-xl font-medium transition-all ${
+                                activeTab === tab.id
+                                    ? 'bg-white text-primary shadow-lg'
+                                    : 'text-gray-500 hover:text-gray-700'
+                            }`}
                         >
                             <tab.icon size={18} />
                             <span>{tab.label}</span>
@@ -708,7 +789,7 @@ const AlgorithmDemo = () => {
                 </div>
             </div>
 
-            {/* Tab 内容 */}
+            {/* Tab 内容区：AnimatePresence 实现切换淡入淡出 */}
             <AnimatePresence mode="wait">
                 <motion.div
                     key={activeTab}
@@ -726,14 +807,19 @@ const AlgorithmDemo = () => {
     );
 };
 
-// ========================================
-//          可视化子组件
-// ========================================
+/* ========================================
+ *          可视化子组件
+ *  共 6 个，分别对应算法流程的每一步
+ * ======================================== */
 
+/**
+ * 步骤 0 可视化：中医知识网络图
+ * 中心节点"四君子汤"向周围辐射出药材、体质、症状等关联节点
+ */
 const NetworkVisualization = () => (
     <div className="text-center">
         <div className="relative w-64 h-64 mx-auto">
-            {/* 中心节点 */}
+            {/* 中心节点：带脉冲动画 */}
             <motion.div
                 animate={{ scale: [1, 1.1, 1] }}
                 transition={{ duration: 2, repeat: Infinity }}
@@ -741,7 +827,7 @@ const NetworkVisualization = () => (
             >
                 四君子汤
             </motion.div>
-            {/* 周围节点 */}
+            {/* 周围卫星节点：按角度均匀分布 */}
             {[
                 { label: '人参', angle: 0, color: 'amber' },
                 { label: '气虚质', angle: 72, color: 'green' },
@@ -769,9 +855,14 @@ const NetworkVisualization = () => (
     </div>
 );
 
+/**
+ * 步骤 1 可视化：TransE 训练公式
+ * 动画展示 h + r ≈ t 的向量相等关系
+ */
 const TrainingVisualization = () => (
     <div className="text-center space-y-6">
         <div className="flex items-center justify-center gap-4">
+            {/* h（头实体）：左右抖动动画 */}
             <motion.div
                 animate={{ x: [0, 20, 0] }}
                 transition={{ duration: 2, repeat: Infinity }}
@@ -779,6 +870,7 @@ const TrainingVisualization = () => (
             >
                 h
             </motion.div>
+            {/* r（关系）：缩放动画 */}
             <motion.div
                 animate={{ scale: [1, 1.2, 1] }}
                 transition={{ duration: 1, repeat: Infinity }}
@@ -786,9 +878,7 @@ const TrainingVisualization = () => (
             >
                 +
             </motion.div>
-            <motion.div
-                className="w-16 h-16 bg-purple-500 rounded-xl flex items-center justify-center text-white font-bold shadow-lg"
-            >
+            <motion.div className="w-16 h-16 bg-purple-500 rounded-xl flex items-center justify-center text-white font-bold shadow-lg">
                 r
             </motion.div>
             <motion.div
@@ -798,6 +888,7 @@ const TrainingVisualization = () => (
             >
                 ≈
             </motion.div>
+            {/* t（尾实体）：左右抖动动画 */}
             <motion.div
                 animate={{ x: [0, -20, 0] }}
                 transition={{ duration: 2, repeat: Infinity }}
@@ -813,6 +904,10 @@ const TrainingVisualization = () => (
     </div>
 );
 
+/**
+ * 步骤 2 可视化：向量嵌入
+ * 展示两个实体被转换成数值向量的条形图形式
+ */
 const VectorVisualization = () => (
     <div className="text-center space-y-4">
         <div className="flex flex-col gap-3">
@@ -828,6 +923,7 @@ const VectorVisualization = () => (
                     className="bg-white/10 rounded-xl p-3"
                 >
                     <span className="text-white text-sm font-medium">{item.label}</span>
+                    {/* 向量条形图：每列高度代表一个维度的值 */}
                     <div className="flex gap-1 mt-2">
                         {item.values.map((v, j) => (
                             <motion.div
@@ -846,6 +942,10 @@ const VectorVisualization = () => (
     </div>
 );
 
+/**
+ * 步骤 3 可视化：用户健康画像
+ * 展示用户的体质和症状标签
+ */
 const ProfileVisualization = () => (
     <div className="text-center space-y-4">
         <motion.div
@@ -855,6 +955,7 @@ const ProfileVisualization = () => (
         >
             <Users className="text-white" size={40} />
         </motion.div>
+        {/* 体质和症状标签 */}
         <div className="space-y-2">
             {['气虚质', '乏力', '气短'].map((item, i) => (
                 <motion.div
@@ -872,33 +973,37 @@ const ProfileVisualization = () => (
     </div>
 );
 
+/**
+ * 步骤 4 可视化：匹配度计算
+ * 动画展示用户画像与方剂向量相似度匹配
+ */
 const MatchingVisualization = () => (
     <div className="text-center space-y-4">
         <div className="flex items-center justify-center gap-8">
-            <div className="text-center">
-                <motion.div
-                    animate={{ scale: [1, 1.1, 1] }}
-                    transition={{ duration: 1.5, repeat: Infinity }}
-                    className="w-16 h-16 bg-cyan-500 rounded-full flex items-center justify-center text-white shadow-lg mx-auto"
-                >
-                    您
-                </motion.div>
-            </div>
+            {/* 用户节点 */}
+            <motion.div
+                animate={{ scale: [1, 1.1, 1] }}
+                transition={{ duration: 1.5, repeat: Infinity }}
+                className="w-16 h-16 bg-cyan-500 rounded-full flex items-center justify-center text-white shadow-lg mx-auto"
+            >
+                您
+            </motion.div>
+            {/* 相似度进度条动画 */}
             <motion.div
                 animate={{ width: [50, 100, 50] }}
                 transition={{ duration: 2, repeat: Infinity }}
                 className="h-1 bg-gradient-to-r from-cyan-400 to-amber-400 rounded"
             />
-            <div className="text-center">
-                <motion.div
-                    animate={{ scale: [1, 1.1, 1] }}
-                    transition={{ duration: 1.5, repeat: Infinity, delay: 0.5 }}
-                    className="w-16 h-16 bg-amber-500 rounded-full flex items-center justify-center text-white shadow-lg mx-auto"
-                >
-                    方剂
-                </motion.div>
-            </div>
+            {/* 方剂节点 */}
+            <motion.div
+                animate={{ scale: [1, 1.1, 1] }}
+                transition={{ duration: 1.5, repeat: Infinity, delay: 0.5 }}
+                className="w-16 h-16 bg-amber-500 rounded-full flex items-center justify-center text-white shadow-lg mx-auto"
+            >
+                方剂
+            </motion.div>
         </div>
+        {/* 匹配度数字 */}
         <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -911,8 +1016,13 @@ const MatchingVisualization = () => (
     </div>
 );
 
+/**
+ * 步骤 5 可视化：推荐结果
+ * 展示最终推荐的 Top 3 方剂及匹配度
+ */
 const ResultVisualization = () => (
     <div className="text-center space-y-4">
+        {/* 庆祝 emoji */}
         <motion.div
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
@@ -920,6 +1030,7 @@ const ResultVisualization = () => (
         >
             🎉
         </motion.div>
+        {/* Top 3 方剂列表 */}
         <div className="space-y-2">
             {[
                 { name: '四君子汤', score: 95 },

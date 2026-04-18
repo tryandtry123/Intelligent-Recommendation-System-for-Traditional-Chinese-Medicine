@@ -4,7 +4,41 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle2, ChevronRight, ChevronLeft, Loader2, AlertCircle, Award } from 'lucide-react';
 import './ConstitutionQuestionnaire.css';
 
+/**
+ * ConstitutionQuestionnaire - 体质问卷组件
+ *
+ * 功能说明：
+ * - 拉取体质问卷题目并按题逐步作答
+ * - 支持选项后自动跳转下一题，提升答题流畅度
+ * - 提供进度条、上一题/下一题导航与未答题提醒
+ * - 提交答案后调用评估接口，返回主次体质与置信度分析
+ * - 结果页支持“一键回填到上层表单”与“重新测评”
+ *
+ * 数据流：
+ * 1. 组件挂载时请求 /constitution-questionnaire 获取题库
+ * 2. 用户作答后写入 answers，并驱动进度与当前题切换
+ * 3. 提交时将 answers 格式化为 questionId + answer 数组
+ * 4. 调用 /constitution-questionnaire/evaluate 获取评估结果
+ * 5. 点击“确认并填写到表单”时通过 onConstitutionDetected 向父组件回传
+ *
+ * 依赖：
+ * - api: 来自 ../services/api，封装问卷与评估接口
+ * - framer-motion: 问题切换与结果区动画
+ * - lucide-react: 交互图标
+ * - ConstitutionQuestionnaire.css: 组件样式
+ */
 const ConstitutionQuestionnaire = ({ onConstitutionDetected }) => {
+    /**
+     * 核心状态
+     * - questions: 问卷题目列表
+     * - currentQuestion: 当前题目下标
+     * - answers: 用户作答映射（key: questionId, value: optionValue）
+     * - loading: 题库加载状态
+     * - evaluating: 提交评估状态
+     * - result: 评估结果对象
+     * - error: 页面错误信息
+     * - jumpTimerRef: 自动跳题定时器引用（防止重复触发）
+     */
     const [questions, setQuestions] = useState([]);
     const [currentQuestion, setCurrentQuestion] = useState(0);
     const [answers, setAnswers] = useState({});
@@ -14,7 +48,9 @@ const ConstitutionQuestionnaire = ({ onConstitutionDetected }) => {
     const [error, setError] = useState(null);
     const jumpTimerRef = React.useRef(null);
 
-    // 加载问卷
+    /**
+     * 副作用：初始化问卷并在卸载时清理自动跳题定时器。
+     */
     useEffect(() => {
         loadQuestionnaire();
         // 组件卸载时清除定时器
@@ -23,6 +59,10 @@ const ConstitutionQuestionnaire = ({ onConstitutionDetected }) => {
         };
     }, []);
 
+    /**
+     * 拉取问卷题目。
+     * 接口：GET /constitution-questionnaire
+     */
     const loadQuestionnaire = async () => {
         try {
             setLoading(true);
@@ -41,6 +81,12 @@ const ConstitutionQuestionnaire = ({ onConstitutionDetected }) => {
         }
     };
 
+    /**
+     * 处理单题作答。
+     *
+     * @param {string|number} questionId 题目 ID
+     * @param {string|number} value 选项值
+     */
     const handleAnswer = (questionId, value) => {
         setAnswers({
             ...answers,
@@ -61,18 +107,32 @@ const ConstitutionQuestionnaire = ({ onConstitutionDetected }) => {
         }
     };
 
+    /**
+     * 切换到下一题（手动导航）。
+     */
     const handleNext = () => {
         if (currentQuestion < questions.length - 1) {
             setCurrentQuestion(currentQuestion + 1);
         }
     };
 
+    /**
+     * 切换到上一题（手动导航）。
+     */
     const handlePrevious = () => {
         if (currentQuestion > 0) {
             setCurrentQuestion(currentQuestion - 1);
         }
     };
 
+    /**
+     * 提交问卷并获取体质评估结果。
+     *
+     * 提交流程：
+     * 1. 检查是否存在未答题目
+     * 2. 将 answers 转换为接口需要的数组结构
+     * 3. 调用评估接口并保存 result
+     */
     const handleSubmit = async () => {
         // 检查是否完成所有问题
         const unanswered = questions.filter(q => !answers[q.id]);
@@ -109,8 +169,10 @@ const ConstitutionQuestionnaire = ({ onConstitutionDetected }) => {
         }
     };
 
+    // 作答进度百分比（0~100）
     const progress = ((Object.keys(answers).length / questions.length) * 100).toFixed(0);
 
+    // 加载态：题库拉取中
     if (loading) {
         return (
             <div className="questionnaire-loading">
@@ -120,6 +182,7 @@ const ConstitutionQuestionnaire = ({ onConstitutionDetected }) => {
         );
     }
 
+    // 错误态（无结果时）：显示错误提示与重试按钮
     if (error && !result) {
         return (
             <div className="questionnaire-error">
@@ -132,7 +195,7 @@ const ConstitutionQuestionnaire = ({ onConstitutionDetected }) => {
         );
     }
 
-    // 显示结果
+    // 结果态：展示体质评估结果与回填操作
     if (result) {
         return (
             <motion.div
@@ -195,7 +258,7 @@ const ConstitutionQuestionnaire = ({ onConstitutionDetected }) => {
                         </div>
                     )}
 
-                    {/*各体质倾向程度 */}
+                    {/* 各体质倾向程度 */}
                     <div className="result-scores-section">
                         <h4 className="text-sm font-bold text-gray-700 mb-2">📊 各体质倾向程度</h4>
                         <p className="text-xs text-gray-500 mb-4">
@@ -254,7 +317,7 @@ const ConstitutionQuestionnaire = ({ onConstitutionDetected }) => {
                     </div>
                 </div>
 
-                {/* 操作按钮 */}
+                {/* 操作按钮：回填体质/重新测评 */}
                 <div className="result-actions">
                     <button
                         onClick={() => {
@@ -279,7 +342,7 @@ const ConstitutionQuestionnaire = ({ onConstitutionDetected }) => {
                     </button>
                 </div>
 
-                {/* 免责声明 */}
+                {/* 免责声明：结果仅作参考 */}
                 <div className="result-disclaimer">
                     <p className="text-xs text-gray-500 text-center">
                         ⚠️ 本评估结果仅供参考，基于标准化问卷评估。建议结合专业中医师的望闻问切综合诊断。
@@ -295,7 +358,7 @@ const ConstitutionQuestionnaire = ({ onConstitutionDetected }) => {
 
     return (
         <div className="constitution-questionnaire">
-            {/* 进度条 */}
+            {/* 顶部进度区：已答题数 + 百分比 */}
             <div className="questionnaire-progress">
                 <div className="progress-bar">
                     <div className="progress-fill" style={{ width: `${progress}%` }} />
@@ -305,7 +368,7 @@ const ConstitutionQuestionnaire = ({ onConstitutionDetected }) => {
                 </p>
             </div>
 
-            {/* 问题卡片 */}
+            {/* 当前题卡片：题干 + 选项列表 */}
             <AnimatePresence mode="wait">
                 <motion.div
                     key={currentQuestion}
@@ -339,7 +402,7 @@ const ConstitutionQuestionnaire = ({ onConstitutionDetected }) => {
                 </motion.div>
             </AnimatePresence>
 
-            {/* 错误提示 */}
+            {/* 运行期错误提示（如未答完直接提交） */}
             {error && (
                 <motion.div
                     initial={{ opacity: 0, y: -10 }}
@@ -351,7 +414,7 @@ const ConstitutionQuestionnaire = ({ onConstitutionDetected }) => {
                 </motion.div>
             )}
 
-            {/* 导航按钮 */}
+            {/* 底部导航按钮：上一题 / 下一题 / 完成测评 */}
             <div className="navigation-buttons">
                 <button
                     onClick={handlePrevious}

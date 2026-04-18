@@ -6,7 +6,41 @@ import api from '../services/api';
 import SeasonalAnimation from '../components/SeasonalAnimation';
 import RecipeModal from '../components/RecipeModal';
 
+/**
+ * SeasonalHealth - 节气养生页面
+ *
+ * 功能说明：
+ * - 展示当前节气与二十四节气列表，支持用户切换查看任意节气内容
+ * - 结合节气建议展示饮食养生、起居调理、情志调养三大模块
+ * - 根据所选节气的推荐食材，从药膳库中智能筛选时令推荐药膳
+ * - 支持点击药膳卡片打开 RecipeModal 查看完整食疗详情
+ * - 支持跳转知识库并携带 seasonal 参数，联动节气主题学习
+ *
+ * 数据流：
+ * 1. 页面初始化时串行请求：当前节气、全部节气、药膳列表
+ * 2. 默认将 selectedTerm 设为当前节气，驱动首屏展示
+ * 3. 用户点击节气按钮后更新 selectedTerm，联动更新动画、建议与推荐药膳
+ * 4. 通过 selectedTerm.foods 与药膳名称/食材匹配生成 recommendedRecipes
+ * 5. 点击药膳卡片设置 selectedRecipe，触发详情弹窗显示
+ *
+ * 依赖：
+ * - api: 来自 ../services/api，封装节气与药膳接口
+ * - SeasonalAnimation: 节气动态背景组件
+ * - RecipeModal: 药膳详情弹窗组件
+ * - framer-motion: 动画与过渡效果
+ * - lucide-react: 页面图标
+ */
 const SeasonalHealth = () => {
+    /**
+     * 页面核心状态
+     * - currentTerm: 当前真实节气（后端返回）
+     * - allTerms: 二十四节气完整列表
+     * - selectedTerm: 当前页面选中的节气
+     * - recipes: 全部药膳列表
+     * - loading: 首屏数据加载状态
+     * - error: 数据请求失败提示
+     * - selectedRecipe: 当前选中的药膳（用于详情弹窗）
+     */
     const [currentTerm, setCurrentTerm] = useState(null);
     const [allTerms, setAllTerms] = useState([]);
     const [selectedTerm, setSelectedTerm] = useState(null);
@@ -15,24 +49,32 @@ const SeasonalHealth = () => {
     const [error, setError] = useState(null);
     const [selectedRecipe, setSelectedRecipe] = useState(null);
 
+    /**
+     * 副作用：初始化页面数据
+     *
+     * 请求顺序：
+     * 1. 获取当前节气 /seasonal/current
+     * 2. 获取二十四节气 /seasonal/all
+     * 3. 获取药膳列表 /recipes（供节气匹配使用）
+     */
     useEffect(() => {
         const fetchData = async () => {
             try {
                 setLoading(true);
-                // 获取当前节气
+                // 获取当前节气，并设置为默认选中节气
                 const currentRes = await api.get('/seasonal/current');
                 if (currentRes.data) {
                     setCurrentTerm(currentRes.data.solarTerm);
                     setSelectedTerm(currentRes.data.solarTerm);
                 }
 
-                // 获取所有节气
+                // 获取二十四节气完整列表（用于顶部切换）
                 const allRes = await api.get('/seasonal/all');
                 if (allRes.data) {
                     setAllTerms(allRes.data);
                 }
 
-                // 获取药膳（用于后续匹配）
+                // 获取药膳列表（用于后续按节气食材匹配）
                 const recipesRes = await api.get('/recipes');
                 if (recipesRes.data.success) {
                     setRecipes(recipesRes.data.data);
@@ -48,7 +90,14 @@ const SeasonalHealth = () => {
         fetchData();
     }, []);
 
-    // 根据选中的节气筛选推荐药膳
+    /**
+     * 根据当前选中节气筛选推荐药膳
+     *
+     * 匹配规则：
+     * - 若 recipe.name 包含节气推荐食材，判定命中
+     * - 或 recipe.ingredients 中任一食材名称包含推荐食材，判定命中
+     * - 最终仅展示前 3 条，作为节气推荐位
+     */
     const recommendedRecipes = recipes.filter(recipe => {
         if (!selectedTerm) return false;
         return selectedTerm.foods.some(food =>
@@ -85,7 +134,7 @@ const SeasonalHealth = () => {
 
     return (
         <div className="min-h-screen bg-[#fcfaf2] pb-20 font-serif">
-            {/* Hero Section */}
+            {/* 首屏英雄区：节气动态背景 + 当前节气名称 + 摘要文案 */}
             <section className="relative h-[60vh] flex items-center justify-center overflow-hidden">
                 <div className="absolute inset-0 z-0">
                     <SeasonalAnimation
@@ -115,11 +164,11 @@ const SeasonalHealth = () => {
                     </motion.div>
                 </div>
 
-                {/* Decorative Elements */}
+                {/* 底部渐变遮罩：衔接首屏与正文背景 */}
                 <div className="absolute bottom-0 left-0 w-full h-32 bg-gradient-to-t from-[#fcfaf2] to-transparent"></div>
             </section>
 
-            {/* Solar Terms Selector */}
+            {/* 节气选择区：横向滚动展示二十四节气按钮 */}
             <section className="container -mt-16 relative z-20 mb-16">
                 <div className="bg-white/80 backdrop-blur-xl rounded-3xl shadow-2xl p-6 border border-white/50 overflow-hidden">
                     <div className="flex items-center justify-between mb-6 px-4">
@@ -151,7 +200,7 @@ const SeasonalHealth = () => {
                 </div>
             </section>
 
-            {/* Detailed Advice */}
+            {/* 养生建议区：饮食 / 起居 / 情志 三栏内容 */}
             <section className="container grid md:grid-cols-3 gap-8 mb-16">
                 <motion.div
                     initial={{ opacity: 0, x: -20 }}
@@ -221,7 +270,7 @@ const SeasonalHealth = () => {
                 </motion.div>
             </section>
 
-            {/* Recommended Recipes */}
+            {/* 时令推荐药膳区：基于所选节气与食材关键词匹配 */}
             <section className="container mb-16">
                 <div className="flex items-center justify-between mb-8">
                     <h2 className="text-3xl font-bold text-stone-800 flex items-center">
@@ -256,7 +305,7 @@ const SeasonalHealth = () => {
                                         </span>
                                         <h4 className="text-xl font-bold text-white">{recipe.name}</h4>
                                     </div>
-                                    {/* Placeholder for recipe image */}
+                                    {/* 占位插图：当前版本未接入真实药膳封面图 */}
                                     <div className="absolute inset-0 flex items-center justify-center text-stone-400 text-4xl">
                                         🍲
                                     </div>
@@ -281,7 +330,7 @@ const SeasonalHealth = () => {
                 )}
             </section>
 
-            {/* Knowledge Integration */}
+            {/* 知识库联动区：引导用户深入学习中医四季养生理论 */}
             <section className="container">
                 <div className="bg-stone-800 rounded-[3rem] p-12 text-white relative overflow-hidden">
                     <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/10 rounded-full -mr-32 -mt-32 blur-3xl"></div>
@@ -300,7 +349,7 @@ const SeasonalHealth = () => {
                 </div>
             </section>
 
-            {/* Recipe Detail Modal */}
+            {/* 药膳详情弹窗：点击推荐药膳卡片时显示 */}
             <AnimatePresence>
                 {selectedRecipe && (
                     <RecipeModal

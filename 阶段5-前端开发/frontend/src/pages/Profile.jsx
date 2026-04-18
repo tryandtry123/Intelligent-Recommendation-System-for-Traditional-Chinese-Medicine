@@ -9,7 +9,34 @@ import {
     ChevronRight, Shield, Star, TrendingUp, Stethoscope, LogOut
 } from 'lucide-react';
 
-// 体质描述和颜色映射
+/**
+ * Profile - 个人中心页面
+ *
+ * 功能说明：
+ * - 展示当前登录用户的头像、用户名、联系方式、体质与个人统计信息
+ * - 支持编辑个人资料，包括用户名、年龄、性别、体质等字段
+ * - 支持上传头像，上传成功后立即更新本地显示并同步保存到后端
+ * - 支持查看收藏方剂列表，并在弹窗中取消收藏
+ * - 提供快捷入口，跳转到智能辨证、诊断历史、中医知识、账号安全等页面
+ * - 支持退出登录，并在确认后跳转回登录页
+ *
+ * 数据流：
+ * 1. 从 AuthContext 中读取 user、updateProfile、logout
+ * 2. user 变化时自动回填 formData，并调用 fetchStats 获取统计数据
+ * 3. 用户编辑表单后通过 handleChange 更新本地状态，不立即请求后端
+ * 4. 点击保存或上传头像时调用 updateProfile，同步更新后端与全局用户信息
+ * 5. 点击收藏统计卡片时调用 getFavorites，获取收藏方剂后在弹窗中展示
+ * 6. 弹窗中点击取消收藏后，调用 toggleFavorite 并同步更新本地收藏列表和统计值
+ *
+ * 依赖：
+ * - useAuth: 来自 ../contexts/AuthContext，提供用户信息、资料更新和退出登录能力
+ * - authAPI: 来自 ../services/api，封装了统计、收藏、头像上传等接口
+ * - useNavigate / Link: 来自 react-router-dom，处理页面跳转与快捷入口
+ * - Framer Motion: 用于页面卡片、按钮、弹窗的动画表现
+ * - lucide-react: 提供头像、体质、表单、操作按钮等图标
+ */
+
+// 体质描述与配色映射，用于展示体质卡片、标签、提示文案和视觉主题
 const constitutionInfo = {
     '平和质': { color: 'from-emerald-400 to-green-500', emoji: '🌿', desc: '阴阳气血调和，体质平衡', lightBg: 'bg-emerald-50', textColor: 'text-emerald-700' },
     '气虚质': { color: 'from-amber-400 to-yellow-500', emoji: '💨', desc: '气力不足，容易疲乏', lightBg: 'bg-amber-50', textColor: 'text-amber-700' },
@@ -22,7 +49,7 @@ const constitutionInfo = {
     '特禀质': { color: 'from-pink-400 to-rose-500', emoji: '🌸', desc: '先天禀赋异常，易过敏', lightBg: 'bg-pink-50', textColor: 'text-pink-700' }
 };
 
-// 快捷入口配置
+// 个人中心快捷入口配置，用于渲染顶部功能导航卡片
 const quickActions = [
     { icon: Stethoscope, label: '智能辨证', path: '/recommend', color: 'from-primary to-emerald-500' },
     { icon: History, label: '诊断历史', path: '/history', color: 'from-amber-500 to-orange-500' },
@@ -33,6 +60,21 @@ const quickActions = [
 const Profile = () => {
     const navigate = useNavigate();
     const { user, updateProfile, logout } = useAuth();
+
+    /**
+     * 个人中心页面组件
+     *
+     * 状态说明：
+     * - formData: 个人资料表单数据，含 username、constitution、profile
+     * - stats: 用户统计信息，含 diagnosisCount 和 favoriteCount
+     * - loading: 保存资料时的提交状态
+     * - uploading: 上传头像时的加载状态
+     * - message: 页面内反馈提示，包含 success / error 两种类型
+     * - showFavorites: 控制“我的收藏”弹窗开关
+     * - favoritePrescriptions: 收藏方剂列表数据源
+     * - loadingFavorites: 收藏方剂列表的拉取状态
+     * - fileInputRef: 隐藏文件上传框引用，用于手动触发头像选择
+     */
     const [formData, setFormData] = useState({
         username: '',
         constitution: '',
@@ -54,6 +96,13 @@ const Profile = () => {
     const [loadingFavorites, setLoadingFavorites] = useState(false);
     const fileInputRef = useRef(null);
 
+    /**
+     * 副作用：监听全局用户信息变化
+     *
+     * 处理逻辑：
+     * - 将 user 中的资料回填到本地表单
+     * - 当用户已登录时，顺带拉取个人统计信息
+     */
     useEffect(() => {
         if (user) {
             setFormData({
@@ -69,6 +118,16 @@ const Profile = () => {
         }
     }, [user]);
 
+    /**
+     * 获取用户统计信息
+     *
+     * 调用接口：authAPI.getUserStats()
+     * 返回数据：{ success: true, data: { diagnosisCount, favoriteCount } }
+     *
+     * 用途：
+     * - 顶部信息卡展示诊断记录数
+     * - 顶部信息卡展示收藏方剂数
+     */
     const fetchStats = async () => {
         try {
             const res = await authAPI.getUserStats();
@@ -80,6 +139,14 @@ const Profile = () => {
         }
     };
 
+    /**
+     * 打开收藏弹窗并获取收藏方剂列表
+     *
+     * 交互顺序：
+     * 1. 先打开弹窗并显示加载状态
+     * 2. 调用 authAPI.getFavorites 获取收藏数据
+     * 3. 请求结束后关闭 loadingFavorites
+     */
     const handleShowFavorites = async () => {
         setShowFavorites(true);
         setLoadingFavorites(true);
@@ -95,6 +162,16 @@ const Profile = () => {
         }
     };
 
+    /**
+     * 取消收藏指定方剂
+     *
+     * @param {string} id 方剂 ID
+     *
+     * 更新策略：
+     * - 调用 toggleFavorite 接口切换收藏状态
+     * - 本地移除弹窗中的对应方剂
+     * - 同步减少顶部展示的收藏数量
+     */
     const handleRemoveFavorite = async (id) => {
         try {
             await authAPI.toggleFavorite(id);
@@ -105,6 +182,15 @@ const Profile = () => {
         }
     };
 
+    /**
+     * 统一处理表单字段变化
+     *
+     * @param {React.ChangeEvent<HTMLInputElement>} e 输入事件对象
+     *
+     * 字段规则：
+     * - 普通字段如 username 直接写入 formData
+     * - 嵌套字段如 profile.age、profile.gender 写入 formData.profile
+     */
     const handleChange = (e) => {
         const { name, value } = e.target;
         if (name.startsWith('profile.')) {
@@ -124,10 +210,27 @@ const Profile = () => {
         }
     };
 
+    /**
+     * 触发隐藏文件选择框
+     *
+     * 用于点击头像右下角相机按钮时，唤起系统文件选择窗口。
+     */
     const handleAvatarClick = () => {
         fileInputRef.current.click();
     };
 
+    /**
+     * 处理头像文件选择
+     *
+     * @param {React.ChangeEvent<HTMLInputElement>} e 文件选择事件对象
+     *
+     * 处理流程：
+     * 1. 校验文件是否存在、是否为图片、大小是否超过 5MB
+     * 2. 调用 authAPI.uploadAvatar 上传头像文件
+     * 3. 将返回的头像地址写入本地 formData，立即刷新页面显示
+     * 4. 调用 updateProfile 将头像地址保存到后端
+     * 5. 最后清空 input，避免重复选择同一文件时不触发 onChange
+     */
     const handleFileChange = async (e) => {
         const file = e.target.files[0];
         if (!file) return;
@@ -180,6 +283,16 @@ const Profile = () => {
         }
     };
 
+    /**
+     * 提交个人资料表单
+     *
+     * @param {React.FormEvent<HTMLFormElement>} e 表单提交事件对象
+     *
+     * 提交行为：
+     * - 阻止表单默认刷新
+     * - 调用 updateProfile 保存 formData
+     * - 根据结果展示成功或失败提示
+     */
     const handleSubmit = async (e) => {
         e.preventDefault();
         setLoading(true);
@@ -198,17 +311,17 @@ const Profile = () => {
         }
     };
 
-    // 获取用户体质信息
+    // 当前选中体质对应的展示信息，用于头部标签和左侧体质卡片
     const selectedConstitution = formData.constitution;
     const constitutionData = selectedConstitution ? constitutionInfo[selectedConstitution] : null;
 
-    // 体质选项列表
+    // 体质选项列表：用于右侧表单中的体质按钮组
     const constitutionOptions = [
         '平和质', '气虚质', '阳虚质', '阴虚质', '痰湿质',
         '湿热质', '血瘀质', '气郁质', '特禀质'
     ];
 
-    // 容器动画
+    // 页面整体与子元素动画配置
     const containerVariants = {
         hidden: { opacity: 0 },
         visible: {
@@ -224,7 +337,17 @@ const Profile = () => {
         visible: { opacity: 1, y: 0 }
     };
 
-    // 获取头像 URL (处理相对路径和完整URL)
+    /**
+     * 获取可用头像地址
+     *
+     * @param {string} url 原始头像地址
+     * @returns {string} 可直接用于 img 标签的头像 URL
+     *
+     * 处理规则：
+     * - 无值时返回默认头像
+     * - 完整 http 地址直接返回
+     * - 旧相对路径数据统一回退默认头像，避免云端环境资源失效
+     */
     const getAvatarUrl = (url) => {
         if (!url) return '/avatars/default.jpg';
         // 如果已经是完整的 URL（包括 COS 的 URL），直接返回
@@ -242,7 +365,7 @@ const Profile = () => {
                 initial="hidden"
                 animate="visible"
             >
-                {/* 顶部头像卡片 */}
+                {/* 顶部信息卡：展示头像、用户名、联系方式、体质标签和统计数据 */}
                 <motion.div
                     variants={itemVariants}
                     className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-primary via-emerald-600 to-teal-500 p-8 mb-8 shadow-2xl"
@@ -294,7 +417,7 @@ const Profile = () => {
                             </motion.button>
                         </div>
 
-                        {/* 用户信息 */}
+                        {/* 用户信息区：显示用户名、联系方式与当前体质标签 */}
                         <div className="text-center md:text-left flex-1">
                             <h1 className="text-3xl md:text-4xl font-bold text-white mb-2">
                                 {formData.username || '用户'}
@@ -314,7 +437,7 @@ const Profile = () => {
                             )}
                         </div>
 
-                        {/* 统计数据 */}
+                        {/* 统计信息区：展示诊断记录、收藏方剂数量与年龄 */}
                         <div className="flex gap-6 md:gap-8">
                             <div className="text-center">
                                 <div className="text-3xl font-bold text-white">{stats.diagnosisCount}</div>
@@ -338,7 +461,7 @@ const Profile = () => {
                     </div>
                 </motion.div>
 
-                {/* 快捷入口 */}
+                {/* 快捷入口区：渲染常用功能跳转卡片 */}
                 <motion.div variants={itemVariants} className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
                     {quickActions.map((action, index) => (
                         <Link key={index} to={action.path}>
@@ -360,9 +483,9 @@ const Profile = () => {
                     ))}
                 </motion.div>
 
-                {/* 主内容区域 */}
+                {/* 主内容区：左侧体质信息卡 + 右侧个人资料编辑表单 */}
                 <div className="grid lg:grid-cols-3 gap-8">
-                    {/* 左侧：体质信息卡片 */}
+                    {/* 左侧体质卡片：展示体质结果、说明与养生建议 */}
                     <motion.div variants={itemVariants} className="lg:col-span-1">
                         <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
                             <div className="p-6 border-b border-gray-100">
@@ -418,7 +541,7 @@ const Profile = () => {
 
                     </motion.div>
 
-                    {/* 右侧：编辑表单 */}
+                    {/* 右侧资料表单：编辑体质、用户名、年龄、性别等个人资料 */}
                     <motion.div variants={itemVariants} className="lg:col-span-2">
                         <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
                             <div className="p-6 border-b border-gray-100">
@@ -562,7 +685,7 @@ const Profile = () => {
                                     </div>
                                 </div>
 
-                                {/* 提示信息 */}
+                                {/* 提示信息：展示保存资料或上传头像后的成功/失败结果 */}
                                 <AnimatePresence>
                                     {message.text && (
                                         <motion.div
@@ -584,7 +707,7 @@ const Profile = () => {
                                     )}
                                 </AnimatePresence>
 
-                                {/* 提交按钮 */}
+                                {/* 操作按钮区：保存资料与退出登录 */}
                                 <div className="pt-4">
                                     <motion.button
                                         type="submit"
@@ -623,7 +746,7 @@ const Profile = () => {
                 </div>
             </motion.div>
 
-            {/* 收藏方剂弹窗 */}
+            {/* 收藏方剂弹窗：显示已收藏方剂列表，支持取消收藏 */}
             <AnimatePresence>
                 {showFavorites && (
                     <motion.div

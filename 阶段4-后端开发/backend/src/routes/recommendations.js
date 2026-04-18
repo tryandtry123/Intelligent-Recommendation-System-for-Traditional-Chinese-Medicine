@@ -1,26 +1,34 @@
+/**
+ * 智能推荐路由模块 (Recommendation Engine Routes)
+ * 
+ * 功能描述：
+ * 该模块是系统的核心引擎，负责根据用户的中医体质和当前症状，
+ * 通过“知识图谱嵌入”和“规则匹配”算法生成个性化的中医调理方案。
+ */
 const express = require('express');
 const router = express.Router();
 const recommendationController = require('../controllers/recommendationController');
-
 const { protect, optionalProtect } = require('../middleware/auth');
 
 /**
  * @route   POST /api/recommend
- * @desc    根据体质和症状生成方剂推荐（支持知识图谱嵌入算法）
- * @access  Public (原型阶段)
+ * @desc    智能生成方剂推荐
+ * @access  Optional Private (登录后可永久保存推荐结果到个人档案)
+ * @param   {string} constitution - 用户体质
+ * @param   {Array} symptoms - 选中的症状列表
  */
 router.post('/', optionalProtect, recommendationController.generateRecommendation);
 
 /**
  * @route   GET /api/recommend/history
- * @desc    获取当前用户的推荐历史记录
- * @access  Private
+ * @desc    获取当前用户的历史推荐记录（支持分页查看）
+ * @access  Private (强制登录)
  */
 router.get('/history', protect, recommendationController.getHistory);
 
 /**
  * @route   GET /api/recommend/symptoms
- * @desc    获取标准症状列表（供前端选择使用）
+ * @desc    获取后端维护的标准中医症状列表（用于前端选择器的初始化）
  * @access  Public
  */
 router.get('/symptoms', recommendationController.getSymptomsList);

@@ -3,11 +3,39 @@ import { Link, useNavigate } from 'react-router-dom';
 import { User, Phone, Lock, UserPlus, AlertCircle, Loader, Eye, EyeOff, Mail } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 
+/**
+ * Register - 用户注册页面
+ *
+ * 功能说明：
+ * - 提供手机号注册与邮箱注册两种注册方式
+ * - 对用户名、手机号/邮箱、密码进行前端校验
+ * - 支持密码明文/密文切换，提升输入可用性
+ * - 提供密码强度可视化提示（弱/一般/中等/强/很强）
+ * - 注册成功后自动跳转到首页
+ *
+ * 数据流：
+ * 1. 用户输入写入 formData，本地即时更新
+ * 2. 提交时先执行 validateForm 前端校验
+ * 3. 校验通过后调用 useAuth.register 发起注册请求
+ * 4. 成功后 navigate('/')，失败时展示错误提示
+ *
+ * 依赖：
+ * - useAuth: 来自 ../contexts/AuthContext，提供 register 注册方法
+ * - react-router-dom: Link / useNavigate 处理跳转
+ * - lucide-react: 表单与状态图标
+ */
 const Register = () => {
     const navigate = useNavigate();
     const { register } = useAuth();
 
-    // 注册方式: 'phone' 或 'email'
+    /**
+     * 页面核心状态
+     * - registerType: 注册方式（phone / email）
+     * - formData: 注册表单数据
+     * - error: 错误提示信息
+     * - loading: 注册提交中状态
+     * - showPassword: 密码可见性开关
+     */
     const [registerType, setRegisterType] = useState('phone');
 
     const [formData, setFormData] = useState({
@@ -20,6 +48,11 @@ const Register = () => {
     const [loading, setLoading] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
 
+    /**
+     * 统一处理输入框变更，并清空历史错误信息。
+     *
+     * @param {React.ChangeEvent<HTMLInputElement>} e 输入事件对象
+     */
     const handleChange = (e) => {
         setFormData({
             ...formData,
@@ -28,11 +61,27 @@ const Register = () => {
         setError('');
     };
 
+    /**
+     * 切换注册方式（手机号/邮箱），并清空错误提示。
+     *
+     * @param {'phone' | 'email'} type 注册方式
+     */
     const handleTypeChange = (type) => {
         setRegisterType(type);
         setError('');
     };
 
+    /**
+     * 前端表单校验。
+     *
+     * 校验规则：
+     * - 用户名长度至少 3 位
+     * - 手机号注册：必须匹配中国大陆手机号格式
+     * - 邮箱注册：必须匹配基础邮箱格式
+     * - 密码长度至少 6 位
+     *
+     * @returns {boolean} true 表示校验通过
+     */
     const validateForm = () => {
         if (formData.username.length < 3) {
             setError('用户名至少需要3个字符');
@@ -58,6 +107,11 @@ const Register = () => {
         return true;
     };
 
+    /**
+     * 提交注册表单。
+     *
+     * @param {React.FormEvent<HTMLFormElement>} e 表单提交事件
+     */
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
@@ -66,7 +120,7 @@ const Register = () => {
 
         setLoading(true);
         try {
-            // 根据注册方式传递不同的参数
+            // 根据注册方式构造不同账号字段（手机号或邮箱）
             if (registerType === 'phone') {
                 await register(formData.username, formData.phone, formData.password, 'phone');
             } else {
@@ -80,7 +134,11 @@ const Register = () => {
         }
     };
 
-    // 密码强度检查
+    /**
+     * 计算密码强度并返回等级文案与配色。
+     *
+     * @returns {{ strength: number, text: string, color?: string }}
+     */
     const getPasswordStrength = () => {
         const password = formData.password;
         if (!password) return { strength: 0, text: '' };
@@ -98,12 +156,13 @@ const Register = () => {
         return { strength, text: texts[strength], color: colors[strength] };
     };
 
+    // 当前密码强度结果，用于渲染进度条与文本
     const passwordStrength = getPasswordStrength();
 
     return (
         <div className="min-h-screen flex items-center justify-center px-4" style={{ paddingTop: '80px', paddingBottom: '40px' }}>
             <div className="glass-card w-full max-w-md p-8 animate-fade-in">
-                {/* Header */}
+                {/* 页面头部：图标、标题与副标题 */}
                 <div className="text-center mb-8">
                     <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
                         <UserPlus className="w-8 h-8 text-primary" />
@@ -112,7 +171,7 @@ const Register = () => {
                     <p className="text-gray-600">加入中医智推，开启健康之旅</p>
                 </div>
 
-                {/* 注册方式切换 */}
+                {/* 注册方式切换区：手机号注册 / 邮箱注册 */}
                 <div className="flex mb-6 bg-gray-100 rounded-lg p-1">
                     <button
                         type="button"
@@ -138,7 +197,7 @@ const Register = () => {
                     </button>
                 </div>
 
-                {/* Error Message */}
+                {/* 错误提示区：展示校验或接口错误信息 */}
                 {error && (
                     <div className="flex items-center gap-2 p-4 mb-6 bg-red-50 border border-red-200 rounded-lg text-red-700">
                         <AlertCircle className="w-5 h-5 flex-shrink-0" />
@@ -146,7 +205,7 @@ const Register = () => {
                     </div>
                 )}
 
-                {/* Form */}
+                {/* 注册表单区 */}
                 <form onSubmit={handleSubmit} className="space-y-5">
                     <div>
                         <label className="block text-base font-medium text-gray-700 mb-2">
@@ -168,7 +227,7 @@ const Register = () => {
                         </div>
                     </div>
 
-                    {/* 手机号/邮箱输入框 - 根据类型显示 */}
+                    {/* 账号输入区：根据注册方式动态渲染手机号或邮箱输入框 */}
                     {registerType === 'phone' ? (
                         <div>
                             <label className="block text-base font-medium text-gray-700 mb-2">
@@ -237,6 +296,7 @@ const Register = () => {
                             </button>
                         </div>
                         {formData.password && (
+                            /* 密码强度可视化：进度条 + 文字等级 */
                             <div className="mt-2 flex items-center gap-2">
                                 <div className="flex-1 h-1.5 bg-gray-200 rounded-full overflow-hidden">
                                     <div
@@ -265,7 +325,7 @@ const Register = () => {
                     </button>
                 </form>
 
-                {/* Footer */}
+                {/* 页脚区域：跳转到登录页 */}
                 <div className="mt-6 text-center text-gray-600">
                     已有账户？{' '}
                     <Link to="/login" className="text-primary font-medium hover:underline">

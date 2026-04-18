@@ -1,8 +1,24 @@
 /* =========================================================================
- *  AgentChat — 中医药智能助手悬浮对话组件样式
+ * AgentChat.css - 中医药智能助手悬浮对话组件样式
+ *
+ * 功能说明：
+ * - 定义悬浮按钮（FAB）、聊天面板、消息气泡、输入区、打字指示器等完整 UI 样式
+ * - 提供开启动画、关闭动画、脉冲动画、消息入场动画与移动端弹层动画
+ * - 区分机器人消息与用户消息视觉风格，强化对话可读性
+ * - 提供移动端适配规则，保证小屏设备下全屏聊天体验
+ *
+ * 样式结构：
+ * 1. 悬浮入口区：`.agent-fab-wrapper`、`.agent-fab`、`.agent-fab-label`
+ * 2. 面板容器区：`.agent-panel`、`.agent-header`、`.agent-messages`
+ * 3. 会话内容区：`.agent-msg*`、`.agent-suggestions`
+ * 4. 输入交互区：`.agent-input-area`、`.agent-input`、`.agent-send-btn`
+ * 5. 状态反馈区：`.agent-typing*`
+ * 6. 响应式区：`@media (max-width: 480px)`
  * ========================================================================= */
 
-/* 悬浮按钮包装器 */
+/* ===================== 悬浮入口区 ===================== */
+
+/* 悬浮按钮包装器：固定在右下角，承载按钮与标签 */
 .agent-fab-wrapper {
     position: fixed;
     bottom: 90px;
@@ -15,7 +31,7 @@
     animation: agent-fab-entrance 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
-/* 悬浮按钮 */
+/* 悬浮按钮主体：中医主题渐变 + 金色描边 */
 .agent-fab {
     width: 64px;
     height: 64px;
@@ -48,7 +64,7 @@
     transform: scale(0.95);
 }
 
-/* 阴阳图标慢速旋转 */
+/* 阴阳图标慢速旋转：营造“持续在线”氛围 */
 .agent-yinyang-spin {
     animation: yinyang-rotate 12s linear infinite;
     filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.3));
@@ -64,7 +80,7 @@
     }
 }
 
-/* "中医助手" 文字标签 */
+/* “中医助手”文字标签 */
 .agent-fab-label {
     font-size: 12px;
     font-weight: 600;
@@ -79,7 +95,7 @@
     backdrop-filter: blur(8px);
 }
 
-/* 脉冲动画 */
+/* 按钮脉冲光圈：增强入口引导感 */
 .agent-fab::before {
     content: '';
     position: absolute;
@@ -116,7 +132,9 @@
     }
 }
 
-/* 聊天面板 */
+/* ===================== 聊天面板区 ===================== */
+
+/* 聊天面板容器：桌面端右下角弹出层 */
 .agent-panel {
     position: fixed;
     bottom: 90px;
@@ -166,7 +184,7 @@
     }
 }
 
-/* 面板头部 */
+/* 面板头部：头像、标题、副标题、关闭按钮 */
 .agent-header {
     display: flex;
     align-items: center;
@@ -225,7 +243,9 @@
     background: rgba(255, 255, 255, 0.3);
 }
 
-/* 消息容器 */
+/* ===================== 会话消息区 ===================== */
+
+/* 消息滚动容器 */
 .agent-messages {
     flex: 1;
     overflow-y: auto;
@@ -245,7 +265,7 @@
     border-radius: 2px;
 }
 
-/* 消息气泡 */
+/* 消息行与气泡：区分 bot / user 的方向和颜色 */
 .agent-msg {
     display: flex;
     gap: 8px;
@@ -320,7 +340,7 @@
     color: #d1fae5;
 }
 
-/* 快捷建议按钮 */
+/* 快捷建议按钮组：引导用户快速提问 */
 .agent-suggestions {
     display: flex;
     flex-wrap: wrap;
@@ -346,7 +366,68 @@
     border-color: #059669;
 }
 
-/* 输入区域 */
+/* ===================== 导航卡片区 ===================== */
+
+/* 导航按钮容器：网格排列，便于中老年用户点击 */
+.agent-nav-cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+/* 导航按钮：大尺寸卡片风格，醒目易点击 */
+.agent-nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    border: 1.5px solid #d1fae5;
+    background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+    color: #065f46;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    white-space: nowrap;
+    position: relative;
+    box-shadow: 0 2px 6px rgba(5, 150, 105, 0.08);
+}
+
+.agent-nav-btn:hover {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    color: white;
+    border-color: #059669;
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 6px 16px rgba(5, 150, 105, 0.25);
+}
+
+.agent-nav-btn:active {
+    transform: translateY(0) scale(0.98);
+}
+
+/* 导航图标 */
+.agent-nav-icon {
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+/* 导航名称 */
+.agent-nav-name {
+    line-height: 1.2;
+}
+
+/* 需要登录标识 */
+.agent-nav-lock {
+    font-size: 12px;
+    margin-left: 2px;
+    opacity: 0.7;
+}
+
+/* ===================== 输入交互区 ===================== */
+
+/* 输入区域容器：输入框 + 发送按钮 */
 .agent-input-area {
     display: flex;
     align-items: center;
@@ -404,7 +485,9 @@
     cursor: not-allowed;
 }
 
-/* 打字指示器 */
+/* ===================== 状态反馈区 ===================== */
+
+/* 打字指示器：机器人回复中的加载反馈 */
 .agent-typing {
     display: flex;
     align-items: center;
@@ -447,7 +530,9 @@
     }
 }
 
-/* 移动端适配 */
+/* ===================== 移动端适配 ===================== */
+
+/* 小屏设备下改为全屏抽屉样式 */
 @media (max-width: 480px) {
     .agent-fab-wrapper {
         bottom: 80px;

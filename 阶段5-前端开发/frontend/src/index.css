@@ -1,58 +1,61 @@
+/* 引入 Tailwind CSS 的基础、组件和工具类 */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/**
+ * 全局样式系统设计
+ * 
+ * 核心理念：
+ * 1. 中医药文化美学：采用宣纸白、深苔绿等自然色调，配合衬线体营造文化底蕴。
+ * 2. 适老化交互：充分考虑中老年用户群体，增强色彩对比度，扩大点击区域，内置大字号体系。
+ * 3. 现代交互动效：包含骨架屏流光效果、淡入淡出、卡片悬浮等主流 Web 交互体验。
+ */
+
 :root {
-  /* Color Palette - TCM Inspired */
-  --color-primary: #2C5F2D;
-  /* 深苔绿 - 沉稳 */
-  --color-primary-light: #4A7C4B;
-  --color-secondary: #97BC62;
-  /* 嫩芽绿 - 活力 */
-  --color-accent: #D4A373;
-  /* 枯木褐 - 温暖 */
+  /* 核心调色板 - 中医药启发色 (TCM Inspired) */
+  --color-primary: #2C5F2D;       /* 深苔绿：代表沉稳、健康与传统草药 */
+  --color-primary-light: #4A7C4B; /* 亮苔绿：用于悬浮状态或次要背景 */
+  --color-secondary: #97BC62;     /* 嫩芽绿：代表生机、活力与自然 */
+  --color-accent: #D4A373;        /* 枯木褐：用于点缀，增加温暖感 */
 
-  --color-bg: #FDFCF5;
-  /* 宣纸白 - 背景 */
-  --color-bg-soft: #F2F0E6;
-  /* 浅米色 - 模块背景 */
-  --color-surface: #FFFFFF;
-  /* 纯白 - 卡片背景 */
+  /* 页面背景体系 */
+  --color-bg: #FDFCF5;           /* 宣纸白：模拟中医古籍背景色，柔和不刺眼 */
+  --color-bg-soft: #F2F0E6;      /* 浅米色：用于区分模块背景 */
+  --color-surface: #FFFFFF;      /* 纯白色：用于卡片背景，增强内容层次感 */
 
-  /* 适老化增强对比度 */
-  --color-text-main: #1a1a1a;
-  /* 深黑 - 正文（增强对比度） */
-  --color-text-light: #4a5568;
-  /* 深灰 - 辅助文字（增强对比度） */
-  --color-text-inverse: #FFFFFF;
-  /* 反白文字 */
+  /* 适老化色彩增强（WCAG 标准：提高文本可读性） */
+  --color-text-main: #1a1a1a;    /* 核心正文：极高对比度的深黑 */
+  --color-text-light: #4a5568;   /* 辅助文字：深灰色，保持清晰度 */
+  --color-text-inverse: #FFFFFF; /* 反白文字：用于有色背景上的按钮等 */
 
-  /* 适老化字体大小 */
-  --font-size-base: 18px;
-  --font-size-lg: 20px;
-  --font-size-xl: 24px;
-  --font-size-2xl: 28px;
+  /* 适老化字体体系（比标准网站大 20% 左右，提升阅读舒适度） */
+  --font-size-base: 18px;        /* 默认正文大小 */
+  --font-size-lg: 20px;          /* 列表标题或重点信息 */
+  --font-size-xl: 24px;          /* 小标题 */
+  --font-size-2xl: 28px;         /* 页面主标题 */
 
-  /* 最小点击区域 - WCAG 标准 */
+  /* Web 内容无障碍指南 (WCAG) 要求的最小触摸区域限制 (48px) */
   --min-touch-target: 48px;
 
-  /* Shadows & Glassmorphism */
+  /* 阴影与玻璃拟态 (Shadows & Glassmorphism) */
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
   --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
   --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
 
+  /* 玻璃拟态配置：用于现代化的 UI 效果 */
   --glass-bg: rgba(255, 255, 255, 0.7);
   --glass-border: rgba(255, 255, 255, 0.5);
   --glass-blur: 12px;
 
-  /* Spacing & Radius */
+  /* 间距与圆角 */
   --radius-sm: 0.375rem;
   --radius-md: 0.5rem;
   --radius-lg: 1rem;
   --radius-full: 9999px;
 
-  /* Transitions */
+  /* 全局过渡效果动画曲线 */
   --transition-base: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -78,8 +81,8 @@ h3,
 h4,
 h5,
 h6 {
+  /* 标题使用 Noto Serif SC (思源宋体)，展现中医文化的书卷气息与稳重 */
   font-family: 'Noto Serif SC', serif;
-  /* 衬线体增加文化感 */
   color: var(--color-primary);
   line-height: 1.2;
   font-weight: 700;
@@ -97,13 +100,15 @@ a {
   color: inherit;
 }
 
-/* Utility Classes */
+/* 通用组件 (Core Components) */
+
 .container {
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 1.5rem;
 }
 
+/* 玻璃拟态卡片效果 */
 .glass-card {
   background: var(--glass-bg);
   backdrop-filter: blur(var(--glass-blur));
@@ -112,18 +117,20 @@ a {
   box-shadow: var(--shadow-lg);
 }
 
+/* 按钮基础类：重点照顾了最小打击面积，防止误触 */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   padding: 1rem 2rem;
-  min-height: var(--min-touch-target);
+  min-height: var(--min-touch-target); /* 符合 48px 标准 */
   font-size: var(--font-size-base);
   border-radius: var(--radius-md);
   font-weight: 600;
   transition: var(--transition-base);
 }
 
+/* 核心强调色按钮 */
 .btn-primary {
   background-color: var(--color-primary);
   color: var(--color-text-inverse);
@@ -136,6 +143,7 @@ a {
   box-shadow: 0 10px 15px -3px rgba(44, 95, 45, 0.4);
 }
 
+/* 描边型辅助按钮 */
 .btn-outline {
   border: 2px solid var(--color-primary);
   color: var(--color-primary);
@@ -364,34 +372,37 @@ a {
 }
 
 /* ========================
-   适老化工具类
+   适老化扩展工具类 (Elderly-Friendly Accessibility)
+   针对视力衰退、点击精准度下降的用户群体进行了专项设计
    ======================== */
 
-/* 大字体文本 */
+/* 大字体正文：增强可读性 */
 .senior-text {
   font-size: var(--font-size-base);
-  line-height: 1.8;
+  line-height: 1.8; /* 较大的行高，防止文字产生视觉干扰 */
   color: var(--color-text-main);
 }
 
+/* 大型辅助文字 */
 .senior-text-lg {
   font-size: var(--font-size-lg);
   line-height: 1.6;
 }
 
+/* 大型标题：极易辨识 */
 .senior-heading {
   font-size: var(--font-size-2xl);
   line-height: 1.4;
   font-weight: 700;
 }
 
-/* 触摸友好目标 */
+/* 加大版交互目标：使点击更精准 */
 .touch-target {
   min-width: var(--min-touch-target);
   min-height: var(--min-touch-target);
 }
 
-/* 大型表单输入 */
+/* 高对比度表单输入框 */
 .input-senior {
   padding: 1rem 1.25rem;
   font-size: var(--font-size-base);
@@ -399,7 +410,7 @@ a {
   border-radius: var(--radius-md);
 }
 
-/* 响应式大按钮 */
+/* 超大型主操作按钮：方便在大屏幕或移动端点击 */
 .btn-senior {
   padding: 1rem 2rem;
   min-height: 56px;
@@ -407,7 +418,7 @@ a {
   font-weight: 600;
 }
 
-/* 移动端底部导航 */
+/* 响应式移动端底部导航设计：单手操作友好 */
 @media (max-width: 768px) {
   .mobile-bottom-nav {
     position: fixed;
@@ -443,13 +454,13 @@ a {
     margin-bottom: 4px;
   }
 
-  /* 为底部导航预留空间 */
+  /* 页面底部填充空间，确保内容不被导航条遮挡 */
   body {
     padding-bottom: 80px;
   }
 }
 
-/* 增大的卡片点击区域 */
+/* 针对复杂点击项（如列表卡片）扩充的可触控区域 */
 .card-touchable {
   padding: 1.5rem;
   cursor: pointer;
@@ -461,7 +472,7 @@ a {
   box-shadow: var(--shadow-lg);
 }
 
-/* 高对比度文字 */
+/* 高对比度文字辅助类 */
 .text-high-contrast {
   color: var(--color-text-main);
 }

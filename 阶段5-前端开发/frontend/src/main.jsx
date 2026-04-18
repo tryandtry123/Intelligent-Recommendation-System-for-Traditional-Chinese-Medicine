@@ -9,7 +9,33 @@ import api from './services/api';
 
 import './index.css';
 
-// Lazy load page components for code splitting
+/**
+ * main.jsx - 前端应用入口文件
+ *
+ * 功能说明：
+ * - 负责创建并挂载 React 根节点，启动整个前端应用
+ * - 配置全局路由结构（公开路由、登录保护路由、管理员路由）
+ * - 统一接入 AuthProvider 提供全局认证状态
+ * - 使用 React.lazy + Suspense 实现页面级按需加载（代码分割）
+ * - 在应用启动时预热后端 health 接口，降低首次请求冷启动延迟
+ * - 在路由层外挂载 AgentChat，实现全局可用的智能助手入口
+ *
+ * 数据流：
+ * 1. ReactDOM.createRoot 挂载 <App />
+ * 2. App 通过 AuthProvider 注入全局用户上下文
+ * 3. BrowserRouter + Routes 根据 URL 匹配页面组件
+ * 4. ProtectedRoute 根据登录状态/角色控制页面访问权限
+ * 5. App 首次渲染时 useEffect 触发后端预热请求
+ *
+ * 依赖：
+ * - react-router-dom: 路由系统（BrowserRouter / Routes / Route）
+ * - AuthProvider: 认证上下文容器
+ * - ProtectedRoute: 路由守卫组件（登录/角色控制）
+ * - React.lazy / Suspense: 懒加载与加载兜底
+ * - api: 后端请求实例（用于启动预热）
+ */
+
+// 页面组件懒加载配置：按路由维度拆分打包体积，提升首屏加载体验
 const Home = React.lazy(() => import('./pages/Home'));
 const Recommendation = React.lazy(() => import('./pages/Recommendation'));
 const Herbs = React.lazy(() => import('./pages/Herbs'));
@@ -33,6 +59,10 @@ const MyConsultations = React.lazy(() => import('./pages/MyConsultations'));
 const DoctorApply = React.lazy(() => import('./pages/DoctorApply'));
 const AdminDoctors = React.lazy(() => import('./pages/AdminDoctors'));
 
+/**
+ * 懒加载兜底组件。
+ * 当页面 chunk 还未加载完成时显示统一 loading 视图。
+ */
 const LoadingFallback = () => (
     <div className="flex h-screen items-center justify-center bg-gray-50 text-emerald-600">
         <div className="flex flex-col items-center">
@@ -42,8 +72,15 @@ const LoadingFallback = () => (
     </div>
 );
 
+/**
+ * 应用根组件。
+ * 负责全局 Provider、路由树、懒加载边界与应用启动副作用。
+ */
 const App = () => {
-    // 应用启动时预热后端 API，避免冷启动延迟
+    /**
+     * 副作用：应用启动预热
+     * 静默调用 /health，减少用户首次业务请求等待时间。
+     */
     useEffect(() => {
         const warmupBackend = async () => {
             try {
@@ -64,7 +101,7 @@ const App = () => {
                 <Layout>
                     <Suspense fallback={<LoadingFallback />}>
                         <Routes>
-                            {/* 公开路由 */}
+                            {/* 公开路由：无需登录即可访问 */}
                             <Route path="/" element={<Home />} />
                             <Route path="/recommend" element={<Recommendation />} />
                             <Route path="/algorithm" element={<AlgorithmDemo />} />
@@ -81,25 +118,27 @@ const App = () => {
                             <Route path="/doctors" element={<Doctors />} />
                             <Route path="/doctor-apply" element={<DoctorApply />} />
 
-                            {/* 需要登录的路由 */}
+                            {/* 登录保护路由：必须认证通过后才能访问 */}
                             <Route path="/history" element={<ProtectedRoute><History /></ProtectedRoute>} />
                             <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
                             <Route path="/account-security" element={<ProtectedRoute><AccountSecurity /></ProtectedRoute>} />
                             <Route path="/consultation/:id" element={<ProtectedRoute><Consultation /></ProtectedRoute>} />
                             <Route path="/my-consultations" element={<ProtectedRoute><MyConsultations /></ProtectedRoute>} />
 
-                            {/* 管理员路由 */}
+                            {/* 管理员路由：需满足 admin 角色 */}
                             <Route path="/admin/prescriptions" element={<ProtectedRoute roles={['admin']}><AdminPrescriptions /></ProtectedRoute>} />
                             <Route path="/admin/doctors" element={<ProtectedRoute roles={['admin']}><AdminDoctors /></ProtectedRoute>} />
                         </Routes>
                     </Suspense>
                 </Layout>
+                {/* 全局智能助手：常驻在路由容器外层 */}
                 <AgentChat />
             </BrowserRouter>
         </AuthProvider>
     );
 };
 
+// 应用挂载入口：渲染到 public/index.html 中 id 为 root 的节点
 ReactDOM.createRoot(document.getElementById('root')).render(
     <React.StrictMode>
         <App />

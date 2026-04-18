@@ -4,15 +4,49 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Search, X, ChefHat, Clock, Flame, Heart, Leaf } from 'lucide-react';
 import { SkeletonGrid } from '../components/SkeletonCard';
 
-// 体质类型列表
+/**
+ * Recipes - 药膳食疗列表页面
+ *
+ * 功能说明：
+ * - 展示系统中全部药膳数据，支持关键词搜索、体质筛选、分类筛选
+ * - 筛选逻辑在前端完成，支持搜索词 + 体质 + 分类三重叠加过滤
+ * - 点击药膳卡片可展开详情弹窗，查看功效、食材、步骤与小贴士
+ * - 列表卡片展示分类图标、适合体质、烹饪时长、难度等核心信息
+ * - 加载阶段显示骨架屏，筛选无结果时显示空状态提示
+ *
+ * 数据流：
+ * 1. 组件挂载时调用 fetchRecipes 获取药膳列表
+ * 2. 用户输入搜索词或切换筛选条件后，通过 filteredRecipes 前端过滤
+ * 3. 点击卡片时设置 selectedRecipe，驱动弹窗展示详情
+ * 4. 点击遮罩或关闭按钮时清空 selectedRecipe，关闭详情弹窗
+ *
+ * 依赖：
+ * - api: 来自 ../services/api，封装药膳列表接口
+ * - SkeletonGrid: 来自 ../components/SkeletonCard，列表骨架屏组件
+ * - framer-motion: 用于卡片交互动画与弹窗过渡动画
+ * - lucide-react: 页面图标库
+ */
+
+// 体质类型列表，用于“按体质筛选”按钮组
 const CONSTITUTIONS = [
     '全部', '气虚质', '阳虚质', '阴虚质', '痰湿质',
     '湿热质', '血瘀质', '气郁质', '特禀质', '平和质'
 ];
 
-// 分类列表
+// 药膳分类列表，用于“按分类筛选”按钮组
 const CATEGORIES = ['全部', '汤品', '粥品', '茶饮', '菜肴', '甜品'];
 
+/**
+ * 药膳食疗页面组件
+ *
+ * 状态说明：
+ * - recipes: 后端返回的药膳原始列表
+ * - loading: 列表加载状态，控制骨架屏/结果区渲染
+ * - searchTerm: 搜索关键词（名称/拼音/功效匹配）
+ * - selectedConstitution: 当前选中体质（'全部' 表示不过滤）
+ * - selectedCategory: 当前选中分类（'全部' 表示不过滤）
+ * - selectedRecipe: 当前选中药膳对象（用于详情弹窗）
+ */
 const Recipes = () => {
     const [recipes, setRecipes] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -21,10 +55,21 @@ const Recipes = () => {
     const [selectedCategory, setSelectedCategory] = useState('全部');
     const [selectedRecipe, setSelectedRecipe] = useState(null);
 
+    /**
+     * 副作用：页面首次渲染时拉取药膳列表
+     */
     useEffect(() => {
         fetchRecipes();
     }, []);
 
+    /**
+     * 获取药膳列表
+     *
+     * 调用接口：GET /api/recipes
+     * 返回数据：{ success: true, data: Recipe[] }
+     *
+     * 错误处理：请求失败时打印错误并结束 loading
+     */
     const fetchRecipes = async () => {
         try {
             const response = await api.get('/recipes');
@@ -38,7 +83,15 @@ const Recipes = () => {
         }
     };
 
-    // 过滤逻辑
+    /**
+     * 前端三重过滤：搜索词 + 体质 + 分类
+     *
+     * 过滤规则：
+     * - matchesSearch: 名称 / 拼音(不区分大小写) / 功效 命中关键词
+     * - matchesConstitution: targetConstitution 包含所选体质（全部不过滤）
+     * - matchesCategory: category 等于所选分类（全部不过滤）
+     * - 三个条件同时满足才会进入展示结果
+     */
     const filteredRecipes = recipes.filter(recipe => {
         const matchesSearch = recipe.name.includes(searchTerm) ||
             recipe.pinyin.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -52,7 +105,12 @@ const Recipes = () => {
         return matchesSearch && matchesConstitution && matchesCategory;
     });
 
-    // 获取食材类型图标颜色
+    /**
+     * 根据食材类型返回对应标签颜色
+     *
+     * @param {string} type 食材类型（herb / food / seasoning）
+     * @returns {string} Tailwind 样式类名
+     */
     const getIngredientColor = (type) => {
         switch (type) {
             case 'herb': return 'bg-green-100 text-green-700 border-green-200';
@@ -62,7 +120,12 @@ const Recipes = () => {
         }
     };
 
-    // 获取分类图标
+    /**
+     * 根据药膳分类返回对应 Emoji 图标
+     *
+     * @param {string} category 药膳分类
+     * @returns {string} 分类图标字符
+     */
     const getCategoryIcon = (category) => {
         switch (category) {
             case '汤品': return '🍲';
@@ -76,7 +139,7 @@ const Recipes = () => {
 
     return (
         <div className="min-h-screen pb-20">
-            {/* 顶部搜索区 */}
+            {/* 页面顶部筛选区：标题、搜索框、数量统计、体质筛选、分类筛选 */}
             <div className="bg-gradient-to-r from-amber-50 to-orange-50 py-12 mb-8">
                 <div className="container text-center">
                     <h1 className="text-4xl font-bold mb-2 text-amber-800">
@@ -96,7 +159,7 @@ const Recipes = () => {
                         <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-6 h-6" />
                     </div>
 
-                    {/* 数量统计 */}
+                    {/* 数量统计：总量 + 当前筛选结果量（有筛选条件时显示） */}
                     <div className="flex justify-center items-center gap-4 text-sm mb-6">
                         <div className="bg-white/80 backdrop-blur px-4 py-2 rounded-full shadow-sm border border-amber-200">
                             <span className="text-gray-500">全部药膳：</span>
@@ -110,7 +173,7 @@ const Recipes = () => {
                         )}
                     </div>
 
-                    {/* 体质筛选 */}
+                    {/* 体质筛选按钮组 */}
                     <div className="mb-4">
                         <div className="text-sm text-amber-700 mb-2 font-medium">按体质筛选</div>
                         <div className="flex flex-wrap justify-center gap-2">
@@ -131,7 +194,7 @@ const Recipes = () => {
                         </div>
                     </div>
 
-                    {/* 分类筛选 */}
+                    {/* 分类筛选按钮组 */}
                     <div>
                         <div className="text-sm text-amber-700 mb-2 font-medium">按分类筛选</div>
                         <div className="flex flex-wrap justify-center gap-2">
@@ -154,17 +217,20 @@ const Recipes = () => {
                 </div>
             </div>
 
-            {/* 药膳列表 */}
+            {/* 药膳列表展示区 */}
             <div className="container">
                 {loading ? (
+                    /* 加载中骨架屏：6 张卡片 */
                     <SkeletonGrid count={6} type="card" columns="grid-cols-1 md:grid-cols-2 lg:grid-cols-3" gap="gap-6" />
                 ) : filteredRecipes.length === 0 ? (
+                    /* 空结果状态 */
                     <div className="text-center py-20">
                         <ChefHat className="w-16 h-16 text-gray-300 mx-auto mb-4" />
                         <h3 className="text-xl font-bold text-gray-400 mb-2">暂无符合条件的药膳</h3>
                         <p className="text-gray-400">试试调整筛选条件或搜索关键词</p>
                     </div>
                 ) : (
+                    /* 药膳卡片网格：响应式两列/三列布局 */
                     <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                         {filteredRecipes.map((recipe, index) => (
                             <motion.div
@@ -176,7 +242,7 @@ const Recipes = () => {
                                 onClick={() => setSelectedRecipe(recipe)}
                                 className="bg-white rounded-2xl shadow-md overflow-hidden cursor-pointer group hover:shadow-xl transition-all border border-amber-100"
                             >
-                                {/* 卡片顶部 */}
+                                {/* 卡片顶部：分类图标 + 名称 + 分类标签 */}
                                 <div className="bg-gradient-to-r from-amber-100 to-orange-100 p-4">
                                     <div className="flex justify-between items-start">
                                         <div>
@@ -191,9 +257,9 @@ const Recipes = () => {
                                     </div>
                                 </div>
 
-                                {/* 卡片内容 */}
+                                {/* 卡片内容：体质标签 + 功效 + 烹饪信息 */}
                                 <div className="p-4">
-                                    {/* 适合体质 */}
+                                    {/* 适合体质标签 */}
                                     <div className="flex flex-wrap gap-1 mb-3">
                                         {recipe.targetConstitution?.map(c => (
                                             <span key={c} className="px-2 py-1 bg-green-50 text-green-700 rounded-full text-xs border border-green-100">
@@ -202,13 +268,13 @@ const Recipes = () => {
                                         ))}
                                     </div>
 
-                                    {/* 功效 */}
+                                    {/* 功效预览 */}
                                     <p className="text-sm text-gray-600 mb-3 line-clamp-2">
                                         <Leaf className="w-4 h-4 inline mr-1 text-green-500" />
                                         {recipe.functions}
                                     </p>
 
-                                    {/* 烹饪信息 */}
+                                    {/* 烹饪信息：时长 + 难度 */}
                                     <div className="flex items-center justify-between text-xs text-gray-500">
                                         <span className="flex items-center">
                                             <Clock className="w-4 h-4 mr-1" />
@@ -226,10 +292,11 @@ const Recipes = () => {
                 )}
             </div>
 
-            {/* 详情弹窗 */}
+            {/* 药膳详情弹窗 */}
             <AnimatePresence>
                 {selectedRecipe && (
                     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+                        {/* 弹窗遮罩层：点击关闭 */}
                         <motion.div
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
@@ -238,6 +305,7 @@ const Recipes = () => {
                             className="absolute inset-0 bg-black/50 backdrop-blur-sm"
                         />
 
+                        {/* 弹窗主体 */}
                         <motion.div
                             initial={{ opacity: 0, scale: 0.95, y: 20 }}
                             animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -252,7 +320,7 @@ const Recipes = () => {
                                 <X className="w-5 h-5" />
                             </button>
 
-                            {/* 头部 */}
+                            {/* 弹窗头部：名称、分类、适合体质 */}
                             <div className="bg-gradient-to-r from-amber-100 to-orange-100 p-6">
                                 <div className="flex items-center gap-3 mb-2">
                                     <span className="text-4xl">{getCategoryIcon(selectedRecipe.category)}</span>
@@ -271,9 +339,9 @@ const Recipes = () => {
                                 </div>
                             </div>
 
-                            {/* 内容 */}
+                            {/* 弹窗内容区 */}
                             <div className="p-6 space-y-6">
-                                {/* 基本信息 */}
+                                {/* 基本信息：烹饪时间与难度 */}
                                 <div className="flex gap-4">
                                     <div className="flex items-center text-gray-600">
                                         <Clock className="w-5 h-5 mr-2 text-amber-500" />
@@ -285,7 +353,7 @@ const Recipes = () => {
                                     </div>
                                 </div>
 
-                                {/* 功效 */}
+                                {/* 功效说明 */}
                                 <div className="bg-green-50 p-4 rounded-xl border border-green-100">
                                     <h3 className="font-bold text-green-800 mb-2 flex items-center">
                                         <Leaf className="w-5 h-5 mr-2" />
@@ -294,7 +362,7 @@ const Recipes = () => {
                                     <p className="text-green-700">{selectedRecipe.functions}</p>
                                 </div>
 
-                                {/* 食材 */}
+                                {/* 食材清单 */}
                                 <div>
                                     <h3 className="font-bold text-gray-800 mb-3 flex items-center">
                                         <ChefHat className="w-5 h-5 mr-2 text-amber-500" />
@@ -312,7 +380,7 @@ const Recipes = () => {
                                     </div>
                                 </div>
 
-                                {/* 步骤 */}
+                                {/* 制作步骤 */}
                                 <div>
                                     <h3 className="font-bold text-gray-800 mb-3">📝 制作步骤</h3>
                                     <ol className="space-y-3">
@@ -327,7 +395,7 @@ const Recipes = () => {
                                     </ol>
                                 </div>
 
-                                {/* 小贴士 */}
+                                {/* 小贴士（可选字段） */}
                                 {selectedRecipe.tips && (
                                     <div className="bg-amber-50 p-4 rounded-xl border border-amber-200">
                                         <h3 className="font-bold text-amber-800 mb-2">💡 小贴士</h3>

@@ -1,7 +1,15 @@
+/**
+ * 方剂管理控制器 (Prescription Controller)
+ * 
+ * 职责描述：
+ * 负责中医核心知识库——方剂（Prescription）的数据管理。
+ * 支持方剂的智能化检索（基于体质适配）以及管理员对经典名方的数字化录入与维护。
+ */
 const Prescription = require('../models/Prescription');
 
 /**
- * 获取所有方剂（带分页和筛选）
+ * 获取方剂列表 (带分页与智能筛选)
+ * 功能：支持按分类、适配体质进行过滤，同时提供模糊搜索。
  * @route GET /api/prescriptions
  */
 exports.getAllPrescriptions = async (req, res) => {
@@ -10,19 +18,20 @@ exports.getAllPrescriptions = async (req, res) => {
         const limit = parseInt(req.query.limit) || 20;
         const skip = (page - 1) * limit;
 
+        // 1. 动态构建查询条件
         let query = {};
 
-        // 按分类筛选
+        // 逻辑：按功能分类筛选 (如：补益剂、发表剂)
         if (req.query.category) {
             query.category = { $regex: req.query.category, $options: 'i' };
         }
 
-        // 按适宜体质筛选
+        // 核心逻辑：按推荐体质筛选 (如：气虚质专用方)
         if (req.query.constitution) {
             query.targetConstitution = req.query.constitution;
         }
 
-        // 搜索功能（按名称或拼音）
+        // 搜索逻辑：支持名称与拼音双索引
         if (req.query.search) {
             query.$or = [
                 { name: { $regex: req.query.search, $options: 'i' } },
@@ -30,6 +39,7 @@ exports.getAllPrescriptions = async (req, res) => {
             ];
         }
 
+        // 2. 执行查询：关联方剂组成中的中药材基础资料
         const prescriptions = await Prescription.find(query)
             .populate('composition.herb', 'name pinyin')
             .limit(limit)
@@ -60,7 +70,8 @@ exports.getAllPrescriptions = async (req, res) => {
 };
 
 /**
- * 根据ID获取方剂详情
+ * 获取方剂详尽内容 (方组药性深入分析)
+ * 功能：展示方剂的用法用量、主治功效，并详尽解析每味组成中药的性味归经。
  * @route GET /api/prescriptions/:id
  */
 exports.getPrescriptionById = async (req, res) => {
@@ -90,7 +101,7 @@ exports.getPrescriptionById = async (req, res) => {
 };
 
 /**
- * 按名称搜索方剂
+ * 快速联想搜索接口
  * @route GET /api/prescriptions/search/:name
  */
 exports.searchPrescriptionByName = async (req, res) => {
@@ -120,7 +131,7 @@ exports.searchPrescriptionByName = async (req, res) => {
 };
 
 /**
- * 创建新方剂
+ * 录入经典名方 (管理员专用)
  * @route POST /api/prescriptions
  */
 exports.createPrescription = async (req, res) => {
@@ -141,7 +152,7 @@ exports.createPrescription = async (req, res) => {
 };
 
 /**
- * 更新方剂
+ * 修改现有方剂资料 (管理员专用)
  * @route PUT /api/prescriptions/:id
  */
 exports.updatePrescription = async (req, res) => {
@@ -173,7 +184,7 @@ exports.updatePrescription = async (req, res) => {
 };
 
 /**
- * 删除方剂
+ * 作废/删除方剂 (管理员专用)
  * @route DELETE /api/prescriptions/:id
  */
 exports.deletePrescription = async (req, res) => {

@@ -1,25 +1,30 @@
 /**
  * 中医科普知识控制器 (Knowledge Controller)
- * 处理知识文章的CRUD操作
+ * 
+ * 职责描述：
+ * 管理系统的“中医百科”内容。
+ * 负责科普文章的分类检索、热度排行，以及根据阅读量进行的静态知识推荐。
  */
 const Knowledge = require('../models/Knowledge');
 
 /**
- * @desc    获取所有知识文章（支持分类筛选和分页）
- * @route   GET /api/knowledge
- * @access  Public
+ * 获取知识文章列表
+ * 功能：支持按分类筛选、关键词匹配、标签过滤，并实现了物理分页。
+ * @route GET /api/knowledge
  */
 const getArticles = async (req, res) => {
     try {
         const { category, page = 1, limit = 50, search } = req.query;
 
-        // 构建查询条件
+        // 1. 基础过滤：只显示已发布的文章
         let query = { isPublished: true };
 
+        // 2. 选择性筛选：分类过滤
         if (category && category !== 'all') {
             query.category = category;
         }
 
+        // 3. 搜索增强：支持标题、摘要、标签三位一体的模糊匹配
         if (search) {
             query.$or = [
                 { title: { $regex: search, $options: 'i' } },
@@ -28,17 +33,16 @@ const getArticles = async (req, res) => {
             ];
         }
 
-        // 分页
+        // 4. 分页偏移计算
         const skip = (parseInt(page) - 1) * parseInt(limit);
 
-        // 查询文章
+        // 5. 执行查询：排除完整内容字段以节省列表请求带宽，按置顶权重和时间排序
         const articles = await Knowledge.find(query)
-            .select('-content') // 列表不返回完整内容
+            .select('-content') 
             .sort({ sortOrder: -1, createdAt: -1 })
             .skip(skip)
             .limit(parseInt(limit));
 
-        // 总数
         const total = await Knowledge.countDocuments(query);
 
         res.json({
@@ -61,9 +65,8 @@ const getArticles = async (req, res) => {
 };
 
 /**
- * @desc    获取单篇文章详情
- * @route   GET /api/knowledge/:id
- * @access  Public
+ * 获取单篇文章详情 (及阅读计数)
+ * @route GET /api/knowledge/:id
  */
 const getArticleById = async (req, res) => {
     try {
@@ -76,7 +79,7 @@ const getArticleById = async (req, res) => {
             });
         }
 
-        // 增加阅读次数
+        // 逻辑：每被成功请求一次，文章阅读量被动增加 1
         article.viewCount += 1;
         await article.save();
 
@@ -94,15 +97,16 @@ const getArticleById = async (req, res) => {
 };
 
 /**
- * @desc    获取所有分类
- * @route   GET /api/knowledge/categories
- * @access  Public
+ * 获取全部分类 metadata
+ * 功能：不仅返回分类名称，还附加了对应的图标和描述，用于前端“知识导航”组件。
+ * @route GET /api/knowledge/categories
  */
 const getCategories = async (req, res) => {
     try {
+        // 利用聚合找出集合中出现过的所有分类
         const categories = await Knowledge.distinct('category');
 
-        // 分类信息
+        // 静态配置：为不同分类匹配更有中医特色的 UI 元素
         const categoryInfo = {
             '基础理论': { icon: '📖', description: '阴阳五行、气血津液等基础概念' },
             '诊断方法': { icon: '🔍', description: '舌诊、脉诊、面诊等诊断技巧' },
@@ -131,14 +135,14 @@ const getCategories = async (req, res) => {
 };
 
 /**
- * @desc    获取热门文章
- * @route   GET /api/knowledge/popular
- * @access  Public
+ * 获取热门文章排行 (Top List)
+ * @route GET /api/knowledge/popular
  */
 const getPopularArticles = async (req, res) => {
     try {
         const { limit = 5 } = req.query;
 
+        // 根据阅读量从高到低排序，获取头部数据
         const articles = await Knowledge.find({ isPublished: true })
             .select('title summary imageUrl viewCount category')
             .sort({ viewCount: -1 })

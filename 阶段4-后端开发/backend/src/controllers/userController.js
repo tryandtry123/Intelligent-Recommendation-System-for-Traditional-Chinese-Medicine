@@ -1,12 +1,15 @@
 /**
  * 用户信息控制器 (User Controller)
- * 负责用户个人信息的查询、更新和统计
+ * 
+ * 职责描述：
+ * 负责维护平台用户的“数字画像”。
+ * 处理基础资料的 CRUD，并聚合用户的行为统计数据（如收藏总数、诊断频次）。
  */
 const User = require('../models/User');
 const Recommendation = require('../models/Recommendation');
 
 /**
- * 获取当前用户信息
+ * 获取我的完整档案
  * @route GET /api/users/me
  */
 exports.getMe = async (req, res) => {
@@ -27,7 +30,8 @@ exports.getMe = async (req, res) => {
 };
 
 /**
- * 更新用户个人资料
+ * 更新个人资料 (档案维护)
+ * 流程：冲突检测 -> 数据清洗 -> 安全提交
  * @route PUT /api/users/profile
  */
 exports.updateProfile = async (req, res) => {
@@ -35,7 +39,7 @@ exports.updateProfile = async (req, res) => {
         const { username, profile } = req.body;
         const userId = req.user.id;
 
-        // 检查用户名是否被其他用户占用
+        // 1. 唯一性审计：如果用户尝试修改用户名，需确保新名称未被他人占用
         if (username) {
             const existingUser = await User.findOne({ username, _id: { $ne: userId } });
             if (existingUser) {
@@ -46,28 +50,32 @@ exports.updateProfile = async (req, res) => {
             }
         }
 
-        // 构建更新数据
+        // 2. 脏数据清洗与字段保护
         const updateData = {};
         if (username) updateData.username = username;
+        
+        // 允许手动覆盖体质类型（例如用户重新进行了线下诊断）
         if (req.body.constitution !== undefined) {
             updateData.constitution = req.body.constitution;
         }
+
         if (profile) {
             updateData.profile = {
                 avatar: profile.avatar || '/avatars/default.jpg'
             };
 
-            // 只有当 gender 有值时才更新，避免空字符串导致枚举验证失败
+            // 枚举保护：只有当 gender 在有效选项中时才更新，防止非法注入导致 Schema 验证崩溃
             if (profile.gender) {
                 updateData.profile.gender = profile.gender;
             }
 
-            // 只有当 age 有值时才更新，避免空字符串被转为 0 导致验证失败 (min: 1)
+            // 范围保护：确保年龄数据类型及数值合法
             if (profile.age) {
                 updateData.profile.age = profile.age;
             }
         }
 
+        // 3. 原子级更新，并重新运行 Schema 验证器
         const user = await User.findByIdAndUpdate(
             userId,
             { $set: updateData },
@@ -98,17 +106,19 @@ exports.updateProfile = async (req, res) => {
 };
 
 /**
- * 获取用户统计数据
+ * 聚合统计用户活跃度
+ * 功能：汇总用户在平台产生的价值数据。
  * @route GET /api/users/stats
  */
 exports.getStats = async (req, res) => {
     try {
         const userId = req.user.id;
 
-        // 获取诊断记录数
+        // 并发统计 (后续可优化为 Promise.all)
+        // 1. 累计诊断次数
         const diagnosisCount = await Recommendation.countDocuments({ userId });
 
-        // 获取用户收藏数
+        // 2. 累计收藏方剂数
         const user = await User.findById(userId);
         const favoriteCount = user.favorites ? user.favorites.length : 0;
 

@@ -1,3 +1,27 @@
+/**
+ * Doctors - 名医问诊列表页面
+ *
+ * 功能说明：
+ * - 展示已通过审核的执业医生列表，支持按擅长领域筛选
+ * - 支持按医生姓名、医院、擅长领域进行前端实时搜索过滤
+ * - 点击医生卡片可展开详情弹窗，查看完整信息和统计数据
+ * - 在线医生可发起问诊；离线医生显示"暂不在线"禁用状态
+ * - 未登录用户点击问诊时弹出登录提示弹窗
+ * - 页面顶部提供"我的问诊记录"和"医生入驻申请"快捷入口
+ *
+ * 数据流：
+ * 1. 页面加载时调用 fetchDoctors 获取医生列表
+ * 2. 切换擅长领域筛选时重新调用 fetchDoctors（后端筛选）
+ * 3. 搜索框输入时前端实时过滤 filteredDoctors（无需请求）
+ * 4. 点击医生卡片 → 展开详情弹窗（数据已在前端，无需请求）
+ * 5. 点击"立即咨询" → 未登录弹出登录提示，已登录跳转 /consultation/new?doctorId=xxx
+ *
+ * 依赖：
+ * - doctorsAPI: 来自 ../services/api，封装了医生列表和查询相关接口
+ * - useAuth: 来自 ../contexts/AuthContext，获取当前用户登录状态
+ * - SkeletonGrid: 来自 ../components/SkeletonCard，列表加载时的骨架屏占位组件
+ */
+
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -10,6 +34,20 @@ import {
 } from 'lucide-react';
 import { SkeletonGrid } from '../components/SkeletonCard';
 
+/**
+ * 名医问诊列表页面组件
+ *
+ * 状态说明：
+ * - doctors: 从后端获取的医生原始列表
+ * - loading: 接口请求中状态，控制骨架屏显示
+ * - searchTerm: 搜索框输入的关键字（前端过滤用）
+ * - selectedSpecialty: 当前选中的擅长领域筛选（空字符串表示"全部"）
+ * - showLoginModal: 登录提示弹窗展开状态
+ * - selectedDoctor: 当前选中的医生对象，用于展开详情弹窗
+ *
+ * 预设数据：
+ * - specialties: 擅长领域筛选选项（含 emoji 图标）
+ */
 const Doctors = () => {
     const navigate = useNavigate();
     const { isAuthenticated } = useAuth();
@@ -20,6 +58,7 @@ const Doctors = () => {
     const [showLoginModal, setShowLoginModal] = useState(false);
     const [selectedDoctor, setSelectedDoctor] = useState(null);
 
+    /** 擅长领域筛选选项配置：含 emoji 和名称 */
     const specialties = [
         { name: '全部', icon: '🏥' },
         { name: '脾胃病', icon: '🫃' },
@@ -31,10 +70,23 @@ const Doctors = () => {
         { name: '痤疮', icon: '✨' }
     ];
 
+    /**
+     * 副作用：擅长领域筛选变化时重新拉取医生列表
+     * 搜索词 searchTerm 不加入依赖，因为搜索是纯前端过滤无需请求
+     */
     useEffect(() => {
         fetchDoctors();
     }, [selectedSpecialty]);
 
+    /**
+     * 获取医生列表
+     *
+     * 调用接口：GET /api/doctors
+     * 查询参数：specialty（可选，传递时后端按该字段筛选）
+     * 返回数据：{ success: true, data: Doctor[] }
+     *
+     * 错误处理：接口异常时仅在控制台打印，列表显示为空
+     */
     const fetchDoctors = async () => {
         try {
             setLoading(true);
@@ -53,12 +105,26 @@ const Doctors = () => {
         }
     };
 
+    /**
+     * 前端搜索过滤：对医生姓名、医院、擅长领域进行模糊匹配
+     * 不同于筛选，搜索在本地完成，不触发额外请求
+     */
     const filteredDoctors = doctors.filter(doctor =>
         doctor.name.includes(searchTerm) ||
         doctor.hospital.includes(searchTerm) ||
         doctor.specialties.some(s => s.includes(searchTerm))
     );
 
+    /**
+     * 点击"立即咨询"按钮的处理（权限分流）
+     *
+     * @param {Object} doctor - 被点击的医生对象
+     * @param {Event} e - 原生事件对象，用于阻止事件冒泡
+     *
+     * 逻辑：
+     * - 未登录：弹出登录提示弹窗
+     * - 已登录：跳转至 /consultation/new?doctorId={doctor._id}
+     */
     const handleConsult = (doctor, e) => {
         e?.stopPropagation();
         if (!isAuthenticated) {
@@ -68,23 +134,27 @@ const Doctors = () => {
         navigate(`/consultation/new?doctorId=${doctor._id}`);
     };
 
+    /** 点击医生卡片：展开详情弹窗（医生数据已在前端，无需额外请求） */
     const viewDoctorDetail = (doctor) => {
         setSelectedDoctor(doctor);
     };
 
     return (
         <div className="min-h-screen pb-20 bg-gradient-to-b from-emerald-50 via-white to-emerald-50/30">
-            {/* 顶部标题区 - 更高级的设计 */}
+            {/* 页面顶部标题区：渐变背景 + 装饰圆 + 统计数据 + 搜索框 */}
             <div className="relative overflow-hidden">
+                {/* 渐变背景层 */}
                 <div className="absolute inset-0 bg-gradient-to-br from-emerald-600 via-teal-500 to-cyan-600" />
+                {/* 装饰模糊圆 */}
                 <div className="absolute inset-0 opacity-30">
                     <div className="absolute top-10 left-10 w-32 h-32 bg-white/20 rounded-full blur-3xl" />
                     <div className="absolute bottom-10 right-20 w-48 h-48 bg-yellow-300/20 rounded-full blur-3xl" />
                 </div>
 
+                {/* 内容层 */}
                 <div className="relative text-white py-10 px-4">
                     <div className="container mx-auto">
-                        {/* 快捷入口 */}
+                        {/* 快捷入口：已登录用户显示"我的问诊记录"，所有用户显示"医生入驻申请" */}
                         <div className="flex flex-wrap gap-3 mb-6">
                             {isAuthenticated && (
                                 <Link
@@ -106,6 +176,7 @@ const Doctors = () => {
                             </Link>
                         </div>
 
+                        {/* 页面标题 */}
                         <div className="flex items-center gap-4 mb-3">
                             <div className="p-3 bg-white/20 rounded-2xl backdrop-blur-sm">
                                 <Stethoscope className="w-10 h-10" />
@@ -116,7 +187,7 @@ const Doctors = () => {
                             </div>
                         </div>
 
-                        {/* 统计数据 */}
+                        {/* 顶部统计徽章 */}
                         <div className="flex gap-6 mb-6 text-sm">
                             <div className="flex items-center gap-2">
                                 <Shield className="w-4 h-4 text-emerald-200" />
@@ -147,17 +218,18 @@ const Doctors = () => {
                 </div>
             </div>
 
-            {/* 筛选标签 - 带图标 */}
+            {/* 擅长领域筛选标签栏：横向滚动，底部有 -mt-2 叠压在标题区下方 */}
             <div className="container mx-auto px-4 py-4 -mt-2">
                 <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide">
                     {specialties.map((specialty) => (
                         <button
                             key={specialty.name}
                             onClick={() => setSelectedSpecialty(specialty.name === '全部' ? '' : specialty.name)}
-                            className={`px-4 py-2 rounded-xl text-sm whitespace-nowrap transition flex items-center gap-2 ${(specialty.name === '全部' && !selectedSpecialty) || selectedSpecialty === specialty.name
-                                ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-200'
-                                : 'bg-white text-gray-600 border hover:border-emerald-300 hover:shadow-md'
-                                }`}
+                            className={`px-4 py-2 rounded-xl text-sm whitespace-nowrap transition flex items-center gap-2 ${
+                                (specialty.name === '全部' && !selectedSpecialty) || selectedSpecialty === specialty.name
+                                    ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-200'
+                                    : 'bg-white text-gray-600 border hover:border-emerald-300 hover:shadow-md'
+                            }`}
                         >
                             <span>{specialty.icon}</span>
                             {specialty.name}
@@ -166,11 +238,13 @@ const Doctors = () => {
                 </div>
             </div>
 
-            {/* 医生列表 */}
+            {/* 医生列表主体区域 */}
             <div className="container mx-auto px-4">
                 {loading ? (
+                    /* 加载中骨架屏 */
                     <SkeletonGrid count={4} type="card" columns="grid-cols-1 md:grid-cols-2" />
                 ) : filteredDoctors.length === 0 ? (
+                    /* 搜索/筛选无结果状态 */
                     <div className="text-center py-16">
                         <div className="w-24 h-24 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
                             <User className="w-12 h-12 text-gray-300" />
@@ -184,6 +258,7 @@ const Doctors = () => {
                         </button>
                     </div>
                 ) : (
+                    /* 医生卡片列表：双列网格布局 */
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                         {filteredDoctors.map((doctor, index) => (
                             <motion.div
@@ -195,7 +270,7 @@ const Doctors = () => {
                                 className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 hover:shadow-xl hover:border-emerald-200 transition-all duration-300 cursor-pointer group"
                             >
                                 <div className="flex gap-4">
-                                    {/* 头像 */}
+                                    {/* 头像区：含在线/离线状态标签 */}
                                     <div className="relative flex-shrink-0">
                                         <img
                                             src={doctor.avatar}
@@ -214,8 +289,9 @@ const Doctors = () => {
                                         )}
                                     </div>
 
-                                    {/* 信息 */}
+                                    {/* 医生基本信息区 */}
                                     <div className="flex-1 min-w-0">
+                                        {/* 姓名 + 职称标签 */}
                                         <div className="flex items-center gap-2 mb-1">
                                             <h3 className="text-xl font-bold text-gray-800">{doctor.name}</h3>
                                             <span className="px-2 py-0.5 bg-gradient-to-r from-emerald-100 to-teal-100 text-emerald-700 text-xs rounded-full font-medium">
@@ -224,7 +300,7 @@ const Doctors = () => {
                                         </div>
                                         <p className="text-sm text-gray-500 mb-3 truncate">{doctor.hospital}</p>
 
-                                        {/* 擅长领域 */}
+                                        {/* 擅长领域标签：最多显示 4 个 */}
                                         <div className="flex flex-wrap gap-1.5 mb-3">
                                             {doctor.specialties.slice(0, 4).map((specialty, idx) => (
                                                 <span
@@ -236,7 +312,7 @@ const Doctors = () => {
                                             ))}
                                         </div>
 
-                                        {/* 统计数据 */}
+                                        {/* 底部统计数据：评分 + 问诊人次 + 从业年限 */}
                                         <div className="flex items-center gap-4 text-sm">
                                             <span className="flex items-center gap-1 text-yellow-600">
                                                 <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
@@ -254,28 +330,32 @@ const Doctors = () => {
                                     </div>
                                 </div>
 
-                                {/* 底部操作区 */}
+                                {/* 底部操作区：问诊费用 + 咨询按钮 */}
                                 <div className="flex items-center justify-between mt-4 pt-4 border-t border-gray-100">
                                     <div>
                                         {doctor.consultationFee === 0 ? (
+                                            /* 免费问诊标签 */
                                             <div className="flex items-center gap-2">
                                                 <span className="text-2xl font-bold text-emerald-600">免费</span>
                                                 <span className="text-xs text-gray-400 bg-emerald-50 px-2 py-0.5 rounded">限时优惠</span>
                                             </div>
                                         ) : (
+                                            /* 付费问诊价格 */
                                             <div>
                                                 <span className="text-sm text-gray-400">问诊费</span>
                                                 <span className="text-2xl font-bold text-emerald-600 ml-1">¥{doctor.consultationFee}</span>
                                             </div>
                                         )}
                                     </div>
+                                    {/* 咨询按钮：离线时禁用且样式变化 */}
                                     <button
                                         onClick={(e) => handleConsult(doctor, e)}
                                         disabled={!doctor.isOnline}
-                                        className={`px-8 py-3 rounded-xl font-bold transition-all duration-300 ${doctor.isOnline
-                                            ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white hover:shadow-lg hover:shadow-emerald-200 hover:-translate-y-0.5'
-                                            : 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                                            }`}
+                                        className={`px-8 py-3 rounded-xl font-bold transition-all duration-300 ${
+                                            doctor.isOnline
+                                                ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white hover:shadow-lg hover:shadow-emerald-200 hover:-translate-y-0.5'
+                                                : 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                                        }`}
                                     >
                                         {doctor.isOnline ? '立即咨询' : '暂不在线'}
                                     </button>
@@ -286,7 +366,7 @@ const Doctors = () => {
                 )}
             </div>
 
-            {/* 医生详情弹窗 */}
+            {/* 医生详情弹窗：从底部滑出（移动端）/居中（桌面端） */}
             <AnimatePresence>
                 {selectedDoctor && (
                     <motion.div
@@ -303,7 +383,7 @@ const Doctors = () => {
                             onClick={(e) => e.stopPropagation()}
                             className="bg-white rounded-t-3xl md:rounded-3xl w-full max-w-lg max-h-[85vh] overflow-y-auto"
                         >
-                            {/* 头部 */}
+                            {/* 弹窗头部：渐变 Banner + 头像叠压效果 */}
                             <div className="relative">
                                 <div className="h-32 bg-gradient-to-br from-emerald-500 to-teal-600" />
                                 <div className="absolute -bottom-12 left-6">
@@ -315,8 +395,9 @@ const Doctors = () => {
                                 </div>
                             </div>
 
-                            {/* 内容 */}
+                            {/* 弹窗内容区 */}
                             <div className="pt-14 px-6 pb-6">
+                                {/* 姓名 + 职称 + 在线状态 */}
                                 <div className="flex items-center gap-2 mb-1">
                                     <h2 className="text-2xl font-bold">{selectedDoctor.name}</h2>
                                     <span className="px-2 py-0.5 bg-emerald-100 text-emerald-700 text-sm rounded-full">
@@ -331,7 +412,7 @@ const Doctors = () => {
                                 </div>
                                 <p className="text-gray-500 mb-4">{selectedDoctor.hospital} · {selectedDoctor.department}</p>
 
-                                {/* 统计 */}
+                                {/* 三列统计数据：从业年限 / 评分 / 问诊人次 */}
                                 <div className="grid grid-cols-3 gap-4 mb-6 p-4 bg-gray-50 rounded-2xl">
                                     <div className="text-center">
                                         <div className="text-2xl font-bold text-emerald-600">{selectedDoctor.experience}</div>
@@ -359,7 +440,7 @@ const Doctors = () => {
                                     </div>
                                 </div>
 
-                                {/* 简介 */}
+                                {/* 医生简介 */}
                                 <div className="mb-6">
                                     <h3 className="font-bold text-gray-700 mb-2">医生简介</h3>
                                     <p className="text-gray-600 text-sm leading-relaxed">
@@ -367,7 +448,7 @@ const Doctors = () => {
                                     </p>
                                 </div>
 
-                                {/* 操作按钮 */}
+                                {/* 操作按钮：关闭 + 立即咨询 */}
                                 <div className="flex gap-3">
                                     <button
                                         onClick={() => setSelectedDoctor(null)}
@@ -381,10 +462,11 @@ const Doctors = () => {
                                             handleConsult(selectedDoctor, e);
                                         }}
                                         disabled={!selectedDoctor.isOnline}
-                                        className={`flex-1 py-3 rounded-xl font-bold transition ${selectedDoctor.isOnline
-                                            ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white'
-                                            : 'bg-gray-200 text-gray-400 cursor-not-allowed'
-                                            }`}
+                                        className={`flex-1 py-3 rounded-xl font-bold transition ${
+                                            selectedDoctor.isOnline
+                                                ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white'
+                                                : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                                        }`}
                                     >
                                         {selectedDoctor.isOnline ? '立即咨询' : '暂不在线'}
                                     </button>
@@ -395,7 +477,7 @@ const Doctors = () => {
                 )}
             </AnimatePresence>
 
-            {/* 登录提示弹窗 */}
+            {/* 登录提示弹窗：未登录用户点击咨询时显示 */}
             <AnimatePresence>
                 {showLoginModal && (
                     <motion.div

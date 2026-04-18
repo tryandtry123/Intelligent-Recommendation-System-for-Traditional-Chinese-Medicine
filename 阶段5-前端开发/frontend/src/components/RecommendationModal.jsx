@@ -3,8 +3,30 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, CheckCircle2, ChevronRight, Award, Sparkles } from 'lucide-react';
 
 /**
- * 推荐结果弹窗组件
- * 点击开始分析后弹出显示推荐的方剂列表
+ * RecommendationModal - 智能辨证推荐结果弹窗
+ *
+ * 功能说明：
+ * - 以弹窗方式展示辨证推荐结果列表
+ * - 展示体质、症状摘要、方剂排名、匹配度与推荐理由
+ * - 支持点击“详情”回调父组件打开方剂详情弹窗
+ * - 提供空结果兜底提示与用药免责声明
+ *
+ * 数据流：
+ * 1. 父组件传入 isOpen、result 控制显示和数据来源
+ * 2. result.recommendations 渲染推荐列表卡片
+ * 3. 点击详情时通过 onViewPrescription 回传方剂详情对象
+ * 4. 点击遮罩或关闭按钮触发 onClose 关闭弹窗
+ *
+ * 依赖：
+ * - framer-motion: 遮罩与弹窗动画、卡片入场动画
+ * - lucide-react: 视觉图标
+ *
+ * @param {{
+ *   isOpen: boolean,
+ *   onClose: () => void,
+ *   result: object,
+ *   onViewPrescription: (prescription: object) => void
+ * }} props 组件参数
  */
 const RecommendationModal = ({
     isOpen,
@@ -12,10 +34,12 @@ const RecommendationModal = ({
     result,
     onViewPrescription
 }) => {
+    // 弹窗关闭或结果为空时不渲染
     if (!isOpen || !result) return null;
 
     return (
         <AnimatePresence>
+            {/* 全屏遮罩层：点击关闭 */}
             <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -23,6 +47,7 @@ const RecommendationModal = ({
                 className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
                 onClick={onClose}
             >
+                {/* 弹窗主体：阻止点击冒泡，避免误关闭 */}
                 <motion.div
                     initial={{ scale: 0.9, opacity: 0, y: 20 }}
                     animate={{ scale: 1, opacity: 1, y: 0 }}
@@ -31,7 +56,7 @@ const RecommendationModal = ({
                     className="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[85vh] overflow-hidden"
                     onClick={e => e.stopPropagation()}
                 >
-                    {/* 头部 */}
+                    {/* 头部：标题、统计、关闭按钮、体质/症状摘要 */}
                     <div className="bg-gradient-to-r from-primary to-primary-light p-6 text-white relative overflow-hidden">
                         <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2" />
                         <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/10 rounded-full translate-y-1/2 -translate-x-1/2" />
@@ -72,7 +97,7 @@ const RecommendationModal = ({
                         </div>
                     </div>
 
-                    {/* 推荐列表 */}
+                    {/* 推荐列表区：按匹配结果展示推荐方剂 */}
                     <div className="p-6 overflow-y-auto max-h-[calc(85vh-180px)]">
                         {result.recommendations?.length > 0 ? (
                             <div className="space-y-4">
@@ -86,7 +111,7 @@ const RecommendationModal = ({
                                     >
                                         <div className="flex items-start justify-between">
                                             <div className="flex items-start gap-4">
-                                                {/* 排名徽章 */}
+                                                {/* 排名徽章：前三名采用差异化视觉强调 */}
                                                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold text-white ${index === 0 ? 'bg-gradient-to-br from-yellow-400 to-orange-500' :
                                                         index === 1 ? 'bg-gradient-to-br from-gray-300 to-gray-400' :
                                                             index === 2 ? 'bg-gradient-to-br from-amber-600 to-amber-700' :
@@ -114,7 +139,7 @@ const RecommendationModal = ({
                                                         </p>
                                                     )}
 
-                                                    {/* 推荐理由 */}
+                                                    {/* 推荐理由：解释该方剂为何匹配当前辨证结果 */}
                                                     <div className="bg-amber-50 border border-amber-100 rounded-lg p-3 mt-3">
                                                         <div className="flex items-start gap-2">
                                                             <CheckCircle2 className="w-4 h-4 text-amber-600 mt-0.5 flex-shrink-0" />
@@ -122,7 +147,7 @@ const RecommendationModal = ({
                                                         </div>
                                                     </div>
 
-                                                    {/* 功效和组成预览 */}
+                                                    {/* 功效与组成预览：帮助用户快速判断适用性 */}
                                                     {rec.details && (
                                                         <div className="mt-3 grid grid-cols-2 gap-4 text-sm">
                                                             <div>
@@ -143,7 +168,7 @@ const RecommendationModal = ({
                                                 </div>
                                             </div>
 
-                                            {/* 查看详情按钮 */}
+                                            {/* 查看详情：由父组件决定后续详情展示方式 */}
                                             {rec.details && (
                                                 <button
                                                     onClick={() => onViewPrescription({ ...rec.details, name: rec.prescriptionName })}
@@ -157,6 +182,7 @@ const RecommendationModal = ({
                                 ))}
                             </div>
                         ) : (
+                            /* 空结果兜底 */
                             <div className="text-center py-12 text-gray-500">
                                 <p>暂无匹配的推荐方剂</p>
                                 <p className="text-sm mt-2">请尝试调整体质类型或症状描述</p>
@@ -164,7 +190,7 @@ const RecommendationModal = ({
                         )}
                     </div>
 
-                    {/* 底部提示 */}
+                    {/* 底部提示：医疗安全免责声明 */}
                     <div className="border-t border-gray-100 p-4 bg-gray-50 text-center text-sm text-gray-500">
                         <p>以上推荐仅供参考，具体用药请遵医嘱</p>
                     </div>

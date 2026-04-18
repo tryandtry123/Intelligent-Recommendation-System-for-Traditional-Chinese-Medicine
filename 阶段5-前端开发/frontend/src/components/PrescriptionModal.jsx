@@ -2,7 +2,27 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { X, Tag, BookOpen, Info, ChevronDown, ChevronUp } from 'lucide-react';
 
-// 君臣佐使理论解释
+/**
+ * PrescriptionModal - 方剂详情弹窗组件
+ *
+ * 功能说明：
+ * - 展示方剂基础信息（名称、出处、分类、功效、主治）
+ * - 支持展开中医理论解析（分类理论 + 君臣佐使配伍原则）
+ * - 按“君臣佐使”对方剂组成进行分组展示
+ * - 展示用法、禁忌、适宜体质等补充信息
+ *
+ * 数据流：
+ * 1. 接收父组件传入的 prescription 对象与 onClose 回调
+ * 2. 基于 prescription.composition 计算 groupedHerbs 分组结果
+ * 3. 基于 prescription.category 匹配 categoryTheory 理论信息
+ * 4. 点击遮罩或关闭按钮触发 onClose 关闭弹窗
+ *
+ * 依赖：
+ * - framer-motion: 弹窗与遮罩动画
+ * - lucide-react: 图标展示
+ */
+
+// 君臣佐使理论映射：控制各角色的文案与视觉主题
 const roleExplanations = {
     '君药': {
         color: 'red',
@@ -50,7 +70,7 @@ const roleExplanations = {
     }
 };
 
-// 方剂分类理论
+// 方剂分类理论映射：用于分类理论说明和作用机理展示
 const categoryTheory = {
     '补益剂': {
         icon: '💪',
@@ -84,12 +104,20 @@ const categoryTheory = {
     }
 };
 
+/**
+ * 方剂详情弹窗。
+ *
+ * @param {{ prescription: object, onClose: () => void }} props 组件参数
+ * @returns {JSX.Element | null}
+ */
 const PrescriptionModal = ({ prescription, onClose }) => {
+    // 中医理论解析面板默认展开
     const [showTheoryPanel, setShowTheoryPanel] = useState(true);
 
+    // 无数据时不渲染弹窗
     if (!prescription) return null;
 
-    // 按君臣佐使分组药材
+    // 按“君臣佐使”初始化药材分组容器
     const groupedHerbs = {
         '君药': [],
         '臣药': [],
@@ -98,6 +126,7 @@ const PrescriptionModal = ({ prescription, onClose }) => {
         '其他': []
     };
 
+    // 遍历方剂组成并按 role 写入对应分组
     prescription.composition.forEach(item => {
         const role = item.role || '其他';
         if (groupedHerbs[role]) {
@@ -107,7 +136,11 @@ const PrescriptionModal = ({ prescription, onClose }) => {
         }
     });
 
-    // 获取方剂类别理论
+    /**
+     * 根据方剂 category 匹配理论信息。
+     *
+     * @returns {object|null} 分类理论对象
+     */
     const getCategoryInfo = () => {
         if (!prescription.category) return null;
         for (const [key, value] of Object.entries(categoryTheory)) {
@@ -122,6 +155,7 @@ const PrescriptionModal = ({ prescription, onClose }) => {
 
     return (
         <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+            {/* 弹窗遮罩：点击遮罩关闭 */}
             <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -130,12 +164,14 @@ const PrescriptionModal = ({ prescription, onClose }) => {
                 className="absolute inset-0 bg-black/40 backdrop-blur-sm"
             />
 
+            {/* 弹窗主体容器 */}
             <motion.div
                 initial={{ opacity: 0, scale: 0.95, y: 20 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95, y: 20 }}
                 className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto relative z-10"
             >
+                {/* 右上角关闭按钮 */}
                 <button
                     onClick={onClose}
                     className="absolute top-4 right-4 p-2 bg-gray-100 rounded-full hover:bg-gray-200 transition-colors z-20"
@@ -144,7 +180,7 @@ const PrescriptionModal = ({ prescription, onClose }) => {
                 </button>
 
                 <div className="p-8">
-                    {/* 标题区 */}
+                    {/* 标题区：名称、出处、分类 */}
                     <div className="text-center mb-8 border-b border-gray-100 pb-6">
                         <h2 className="text-3xl font-bold text-primary mb-2">{prescription.name}</h2>
                         <p className="text-gray-500">出处：{prescription.source}</p>
@@ -155,7 +191,7 @@ const PrescriptionModal = ({ prescription, onClose }) => {
                         )}
                     </div>
 
-                    {/* 功效主治 */}
+                    {/* 功效主治区：双栏展示功效与主治标签 */}
                     <div className="grid md:grid-cols-2 gap-6 mb-8">
                         <div className="bg-green-50 p-5 rounded-xl border border-green-100">
                             <h3 className="font-bold text-green-800 mb-3 flex items-center">
@@ -179,7 +215,7 @@ const PrescriptionModal = ({ prescription, onClose }) => {
                         </div>
                     </div>
 
-                    {/* 中医理论解释面板 */}
+                    {/* 中医理论解析区：可折叠面板 */}
                     <div className="mb-8">
                         <button
                             onClick={() => setShowTheoryPanel(!showTheoryPanel)}
@@ -198,7 +234,7 @@ const PrescriptionModal = ({ prescription, onClose }) => {
                                 animate={{ opacity: 1, height: 'auto' }}
                                 className="mt-4 space-y-4"
                             >
-                                {/* 方剂分类理论 */}
+                                {/* 方剂分类理论说明 */}
                                 {categoryInfo && (
                                     <div className="p-4 bg-gradient-to-r from-amber-50 to-orange-50 rounded-xl border border-amber-100">
                                         <div className="flex items-center gap-2 mb-2">
@@ -212,7 +248,7 @@ const PrescriptionModal = ({ prescription, onClose }) => {
                                     </div>
                                 )}
 
-                                {/* 君臣佐使说明 */}
+                                {/* 君臣佐使配伍原则说明 */}
                                 <div className="p-4 bg-gray-50 rounded-xl border border-gray-200">
                                     <h4 className="font-bold text-gray-800 mb-3 flex items-center">
                                         <Info className="w-4 h-4 mr-2" />
@@ -231,7 +267,7 @@ const PrescriptionModal = ({ prescription, onClose }) => {
                         )}
                     </div>
 
-                    {/* 方剂组成 - 按君臣佐使分组 */}
+                    {/* 方剂组成分析：按君臣佐使分组 */}
                     <div className="mb-8">
                         <h3 className="text-xl font-bold text-gray-800 mb-4 border-l-4 border-primary pl-3">
                             方剂组成分析
@@ -268,7 +304,7 @@ const PrescriptionModal = ({ prescription, onClose }) => {
                         </div>
                     </div>
 
-                    {/* 用法禁忌 */}
+                    {/* 用法与禁忌信息区 */}
                     <div className="space-y-4 text-sm text-gray-600 bg-gray-50 p-6 rounded-xl border border-gray-200">
                         <div className="flex items-start">
                             <span className="font-bold text-gray-800 min-w-16">用法：</span>

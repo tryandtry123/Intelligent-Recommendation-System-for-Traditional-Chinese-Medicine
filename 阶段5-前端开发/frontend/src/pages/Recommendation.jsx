@@ -8,9 +8,49 @@ import PrescriptionModal from '../components/PrescriptionModal';
 import RecommendationModal from '../components/RecommendationModal';
 import SymptomSelector from '../components/SymptomSelector';
 
+/**
+ * Recommendation - 智能辨证推荐页面
+ *
+ * 功能说明：
+ * - 提供中医体质 + 症状输入，生成个性化方剂推荐结果
+ * - 支持两种体质输入方式：问卷自测 / 已知体质直接选择
+ * - 支持两种症状输入方式：标签选择 / 文本输入
+ * - 推荐成功后支持弹窗总览与卡片详情查看
+ * - 支持查看单个方剂完整详情（PrescriptionModal）
+ *
+ * 数据流：
+ * 1. 用户选择体质、录入症状后提交表单
+ * 2. 组件将输入整理为 API 所需结构并请求 /recommend
+ * 3. 成功后写入 result，并打开推荐结果弹窗
+ * 4. 用户可在结果区查看推荐卡片并打开方剂详情弹窗
+ * 5. 体质自测完成后回填到 formData.constitution
+ *
+ * 依赖：
+ * - api: 来自 ../services/api，封装推荐请求接口
+ * - ConstitutionQuestionnaire: 体质自测问卷组件
+ * - SymptomSelector: 症状标签选择组件
+ * - RecommendationModal: 推荐结果汇总弹窗组件
+ * - PrescriptionModal: 方剂详情弹窗组件
+ * - framer-motion / lucide-react: 动画与图标
+ */
 const Recommendation = () => {
     const navigate = useNavigate();
-    const questionnaireRef = useRef(null);  // 问卷区域引用
+
+    /**
+     * 页面核心状态
+     * - formData: 表单基础数据（体质、文本症状）
+     * - selectedSymptomTags: 标签模式下已选择症状
+     * - symptomInputMode: 症状输入模式（tags/text）
+     * - loading: 推荐请求加载状态
+     * - result: 推荐结果对象
+     * - error: 提交失败提示信息
+     * - showQuestionnaire: 体质问卷显示开关
+     * - showConstitutionPicker: 已知体质选择面板开关
+     * - selectedPrescription: 当前打开详情的方剂
+     * - showResultModal: 推荐结果弹窗开关
+     * - showGuide: 首次引导弹窗开关
+     */
+    const questionnaireRef = useRef(null);
     const [formData, setFormData] = useState({
         constitution: '',
         symptoms: ''
@@ -24,12 +64,20 @@ const Recommendation = () => {
     const [showConstitutionPicker, setShowConstitutionPicker] = useState(false);  // 体质选择器展开状态
     const [selectedPrescription, setSelectedPrescription] = useState(null);
     const [showResultModal, setShowResultModal] = useState(false);
-    const [showGuide, setShowGuide] = useState(true);  // 每次访问都显示引导
+    const [showGuide, setShowGuide] = useState(true);
 
+    /**
+     * 关闭首次引导弹窗。
+     */
     const closeGuide = () => {
         setShowGuide(false);
     };
 
+    /**
+     * 接收问卷识别到的体质，并回填到表单中。
+     *
+     * @param {string} constitution 识别得到的体质名称
+     */
     const handleConstitutionDetected = (constitution) => {
         setFormData({ ...formData, constitution });
         setShowQuestionnaire(false);
@@ -37,7 +85,9 @@ const Recommendation = () => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
-    // 点击体质自测时滚动到问卷位置
+    /**
+     * 打开体质问卷并滚动到问卷区域。
+     */
     const handleStartQuestionnaire = () => {
         setShowQuestionnaire(true);
         setTimeout(() => {
@@ -45,6 +95,7 @@ const Recommendation = () => {
         }, 100);
     };
 
+    // 体质选项配置：用于“已知体质”选择器和已选体质展示
     const constitutions = [
         { name: '平和质', emoji: '☯️', color: 'from-emerald-400 to-teal-500', desc: '阴阳平衡' },
         { name: '气虚质', emoji: '💨', color: 'from-sky-400 to-blue-500', desc: '元气不足' },
@@ -57,6 +108,11 @@ const Recommendation = () => {
         { name: '特禀质', emoji: '🌸', color: 'from-pink-400 to-rose-500', desc: '先天特禀' }
     ];
 
+    /**
+     * 提交辨证请求并获取推荐结果。
+     *
+     * @param {React.FormEvent<HTMLFormElement>} e 表单提交事件
+     */
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (!formData.constitution) {
@@ -69,7 +125,7 @@ const Recommendation = () => {
         setResult(null);
 
         try {
-            // 根据输入模式获取症状
+            // 根据症状输入模式整理请求参数
             let symptomList;
             if (symptomInputMode === 'tags') {
                 symptomList = selectedSymptomTags;
@@ -98,11 +154,12 @@ const Recommendation = () => {
         }
     };
 
+    // 当前选中的体质对象（用于展示样式和文本）
     const selectedConstitution = constitutions.find(c => c.name === formData.constitution);
 
     return (
         <div className="min-h-screen w-full overflow-x-hidden">
-            {/* 首次访问引导弹窗 */}
+            {/* 首次访问引导弹窗：介绍智能辨证使用步骤 */}
             <AnimatePresence>
                 {showGuide && (
                     <motion.div
@@ -177,7 +234,7 @@ const Recommendation = () => {
                 )}
             </AnimatePresence>
 
-            {/* 顶部标题区域 */}
+            {/* 页面顶部标题区：产品标识、主标题和说明文案 */}
             <div className="text-center mb-8 px-2">
                 <motion.div
                     initial={{ opacity: 0, y: -20 }}
@@ -206,7 +263,7 @@ const Recommendation = () => {
             </div>
 
             <div className="w-full max-w-7xl mx-auto grid lg:grid-cols-5 gap-4 md:gap-6 lg:gap-8 px-0">
-                {/* 左侧：输入表单 */}
+                {/* 左侧输入区：体质选择 + 症状录入 + 提交操作 */}
                 <motion.div
                     initial={{ opacity: 0, x: -20 }}
                     animate={{ opacity: 1, x: 0 }}
@@ -226,7 +283,7 @@ const Recommendation = () => {
                         </div>
 
                         <form onSubmit={handleSubmit} className="space-y-6">
-                            {/* 体质选择 - 简化版 */}
+                            {/* 体质选择区：问卷自测入口 + 已知体质入口 */}
                             <div>
                                 <label className="text-base font-semibold text-gray-700 flex items-center gap-2 mb-4">
                                     <Heart className="w-5 h-5 text-rose-500" />
@@ -258,7 +315,7 @@ const Recommendation = () => {
                                         </div>
                                     </motion.div>
                                 ) : (
-                                    /* 两个入口卡片 */
+                                    /* 未选择体质时展示两个入口卡片 */
                                     <div className="space-y-3">
                                         {/* 体质自测入口 */}
                                         <button
@@ -300,7 +357,7 @@ const Recommendation = () => {
                                             </div>
                                         </button>
 
-                                        {/* 体质选择下拉 */}
+                                        {/* 已知体质下拉选择面板 */}
                                         <AnimatePresence>
                                             {showConstitutionPicker && (
                                                 <motion.div
@@ -332,7 +389,7 @@ const Recommendation = () => {
                                 )}
                             </div>
 
-                            {/* 症状输入 */}
+                            {/* 症状输入区：标签模式与文本模式可切换 */}
                             <div>
                                 <div className="flex items-center justify-between mb-3">
                                     <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
@@ -389,7 +446,7 @@ const Recommendation = () => {
                                 </div>
                             </div>
 
-                            {/* 错误提示 */}
+                            {/* 错误提示区：展示接口失败原因 */}
                             <AnimatePresence>
                                 {error && (
                                     <motion.div
@@ -407,7 +464,7 @@ const Recommendation = () => {
                                 )}
                             </AnimatePresence>
 
-                            {/* 提交按钮 */}
+                            {/* 提交按钮：发起智能辨证推荐 */}
                             <button
                                 type="submit"
                                 disabled={loading || !formData.constitution}
@@ -432,14 +489,14 @@ const Recommendation = () => {
                     </div>
                 </motion.div>
 
-                {/* 右侧：问卷或推荐结果 */}
+                {/* 右侧展示区：问卷区 / 空状态 / 推荐结果区 */}
                 <motion.div
                     initial={{ opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.4 }}
                     className="lg:col-span-3 space-y-6"
                 >
-                    {/* 问卷区域 - 添加ref */}
+                    {/* 问卷区域：显示体质问卷组件（带滚动定位 ref） */}
                     <AnimatePresence>
                         {showQuestionnaire && (
                             <motion.div
@@ -454,7 +511,7 @@ const Recommendation = () => {
                         )}
                     </AnimatePresence>
 
-                    {/* 空状态 */}
+                    {/* 空状态：尚未开始辨证时的引导占位 */}
                     {!showQuestionnaire && !result && !loading && (
                         <motion.div
                             initial={{ opacity: 0 }}
@@ -494,7 +551,7 @@ const Recommendation = () => {
                         </motion.div>
                     )}
 
-                    {/* 推荐结果 */}
+                    {/* 推荐结果卡片列表 */}
                     <AnimatePresence>
                         {result && result.recommendations.map((rec, index) => (
                             rec.details && (
@@ -505,7 +562,7 @@ const Recommendation = () => {
                                     transition={{ delay: index * 0.1 }}
                                     className="glass-card overflow-hidden border border-gray-100/50 shadow-xl hover:shadow-2xl transition-all duration-300 group"
                                 >
-                                    {/* 卡片头部 */}
+                                    {/* 推荐卡片头部：排名、方剂名、来源、匹配分 */}
                                     <div className="bg-gradient-to-r from-primary/5 via-emerald-50/50 to-transparent p-6 border-b border-gray-100">
                                         <div className="flex justify-between items-start">
                                             <div className="flex items-start gap-4">
@@ -527,7 +584,7 @@ const Recommendation = () => {
                                         </div>
                                     </div>
 
-                                    {/* 卡片内容 */}
+                                    {/* 推荐卡片内容：理由、功效主治、组成、详情入口 */}
                                     <div className="p-6">
                                         {/* 推荐理由 */}
                                         <div className="mb-6 p-4 rounded-xl bg-gradient-to-r from-amber-50 to-yellow-50/50 border border-amber-100">
@@ -595,7 +652,7 @@ const Recommendation = () => {
                                             </div>
                                         </div>
 
-                                        {/* 查看详情按钮 */}
+                                        {/* 查看详情：打开 PrescriptionModal 展示完整方剂 */}
                                         <div className="mt-6 pt-4 border-t border-gray-100 flex justify-end">
                                             <button
                                                 onClick={() => setSelectedPrescription({ ...rec.details, name: rec.prescriptionName })}
@@ -641,7 +698,7 @@ const Recommendation = () => {
                 )}
             </AnimatePresence>
 
-            {/* 推荐结果弹窗 */}
+            {/* 推荐结果总览弹窗 */}
             <RecommendationModal
                 isOpen={showResultModal}
                 onClose={() => setShowResultModal(false)}

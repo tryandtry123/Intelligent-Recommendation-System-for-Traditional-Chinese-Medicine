@@ -2,11 +2,34 @@ import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Clock, Flame, Utensils, BookOpen, Heart, Info } from 'lucide-react';
 
+/**
+ * RecipeModal - 药膳详情弹窗组件
+ *
+ * 功能说明：
+ * - 以弹窗形式展示单个药膳的完整信息
+ * - 包含药膳基础信息（名称、分类、时长、难度）
+ * - 展示功效作用、温馨提示、食材清单与烹饪步骤
+ * - 底部补充适宜体质信息，方便用户快速判断适配性
+ *
+ * 数据流：
+ * 1. 由父组件传入 recipe 对象作为唯一数据源
+ * 2. recipe 为空时不渲染弹窗
+ * 3. 点击遮罩或关闭按钮时调用 onClose 关闭弹窗
+ *
+ * 依赖：
+ * - framer-motion: 遮罩与弹窗进出场动画
+ * - lucide-react: 信息图标
+ *
+ * @param {{ recipe: object, onClose: () => void }} props 组件参数
+ * @returns {JSX.Element | null}
+ */
 const RecipeModal = ({ recipe, onClose }) => {
+    // 无有效药膳数据时直接不渲染
     if (!recipe) return null;
 
     return (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-8">
+            {/* 背景遮罩：点击关闭弹窗 */}
             <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -15,13 +38,14 @@ const RecipeModal = ({ recipe, onClose }) => {
                 className="absolute inset-0 bg-stone-900/60 backdrop-blur-sm"
             />
 
+            {/* 弹窗主体 */}
             <motion.div
                 initial={{ opacity: 0, scale: 0.9, y: 20 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.9, y: 20 }}
                 className="bg-white rounded-[2.5rem] shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden relative z-10 flex flex-col font-serif"
             >
-                {/* Header Image/Banner */}
+                {/* 顶部横幅：分类、烹饪信息、药膳名称、关闭按钮 */}
                 <div className="h-48 md:h-64 bg-stone-100 relative overflow-hidden shrink-0">
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent z-10"></div>
                     <div className="absolute inset-0 flex items-center justify-center text-8xl opacity-20 grayscale">
@@ -48,9 +72,9 @@ const RecipeModal = ({ recipe, onClose }) => {
                     </div>
                 </div>
 
-                {/* Content */}
+                {/* 内容区：功效提示 + 食材清单 + 烹饪步骤 */}
                 <div className="flex-1 overflow-y-auto p-8 md:p-12 space-y-10">
-                    {/* Functions & Tips */}
+                    {/* 功效作用与温馨提示 */}
                     <div className="grid md:grid-cols-2 gap-6">
                         <div className="bg-emerald-50/50 p-6 rounded-3xl border border-emerald-100">
                             <h3 className="text-lg font-bold text-emerald-800 mb-3 flex items-center gap-2">
@@ -70,7 +94,7 @@ const RecipeModal = ({ recipe, onClose }) => {
                         </div>
                     </div>
 
-                    {/* Ingredients */}
+                    {/* 食材清单 */}
                     <div>
                         <h3 className="text-xl font-bold text-stone-800 mb-6 flex items-center gap-2">
                             <Utensils className="w-6 h-6 text-emerald-600" /> 食材清单
@@ -92,7 +116,7 @@ const RecipeModal = ({ recipe, onClose }) => {
                         </div>
                     </div>
 
-                    {/* Steps */}
+                    {/* 烹饪步骤 */}
                     <div>
                         <h3 className="text-xl font-bold text-stone-800 mb-6 flex items-center gap-2">
                             <BookOpen className="w-6 h-6 text-emerald-600" /> 烹饪步骤
@@ -112,7 +136,7 @@ const RecipeModal = ({ recipe, onClose }) => {
                     </div>
                 </div>
 
-                {/* Footer */}
+                {/* 底部信息：适宜体质 */}
                 <div className="p-6 bg-stone-50 border-t border-stone-100 text-center shrink-0">
                     <p className="text-stone-400 text-xs">
                         适宜体质：{recipe.targetConstitution.join('、')}

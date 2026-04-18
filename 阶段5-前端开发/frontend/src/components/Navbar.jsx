@@ -6,19 +6,47 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 
+/**
+ * Navbar - 全局导航栏组件
+ *
+ * 功能说明：
+ * - 提供桌面端顶部核心导航与“更多”侧滑菜单入口
+ * - 提供移动端汉堡菜单与全量分组导航
+ * - 根据登录状态动态展示用户区（登录按钮 / 用户信息 + 退出）
+ * - 根据用户角色动态追加管理员菜单分组
+ *
+ * 数据流：
+ * 1. 从 useAuth 获取 user、isAuthenticated、logout
+ * 2. 依据登录态和角色动态生成 menuGroups
+ * 3. 依据 location.pathname 高亮当前激活菜单
+ * 4. 退出登录后跳转首页并关闭侧滑菜单
+ *
+ * 依赖：
+ * - react-router-dom: Link/useLocation/useNavigate 处理导航与跳转
+ * - useAuth: 认证状态与登出能力
+ * - lucide-react: 导航图标
+ */
 const Navbar = () => {
     const location = useLocation();
     const navigate = useNavigate();
     const { user, isAuthenticated, logout } = useAuth();
+
+    // 控制“更多”侧滑菜单开关状态
     const [isMenuOpen, setIsMenuOpen] = useState(false);
 
+    /**
+     * 退出登录处理：
+     * 1. 清除认证状态
+     * 2. 回到首页
+     * 3. 关闭侧滑菜单
+     */
     const handleLogout = () => {
         logout();
         navigate('/');
         setIsMenuOpen(false);
     };
 
-    // 导航菜单分组
+    // 侧滑菜单分组配置（含角色与登录态动态项）
     const menuGroups = [
         {
             title: '首页',
@@ -65,7 +93,7 @@ const Navbar = () => {
         }] : [])
     ];
 
-    // 顶部导航只显示核心入口
+    // 顶部导航仅展示高频核心入口
     const topNavItems = [
         { path: '/', label: '首页', icon: Home },
         { path: '/recommend', label: '智能辨证', icon: Search },
@@ -76,9 +104,10 @@ const Navbar = () => {
 
     return (
         <>
+            {/* 顶部固定导航栏 */}
             <nav className="fixed top-0 left-0 right-0 z-50 glass-card border-t-0 border-x-0 rounded-none px-6 py-4">
                 <div className="container flex items-center justify-between">
-                    {/* Logo */}
+                    {/* 品牌 Logo 区 */}
                     <Link to="/" className="flex items-center gap-3 group">
                         <div className="relative p-2 rounded-xl bg-gradient-to-br from-primary/10 to-secondary/20 group-hover:from-primary/20 group-hover:to-secondary/30 transition-all duration-300 group-hover:scale-110 group-hover:rotate-3">
                             <Sprout className="w-6 h-6 text-primary group-hover:text-primary-dark transition-colors" />
@@ -94,7 +123,7 @@ const Navbar = () => {
                         </div>
                     </Link>
 
-                    {/* Desktop: 核心导航 + 更多按钮 */}
+                    {/* 桌面端主导航：核心入口 + 更多按钮 */}
                     <div className="hidden md:flex items-center gap-2">
                         {topNavItems.map((item) => (
                             <Link
@@ -116,7 +145,7 @@ const Navbar = () => {
                             </Link>
                         ))}
 
-                        {/* 更多菜单按钮 */}
+                        {/* “更多”按钮：打开右侧全量导航菜单 */}
                         <button
                             onClick={() => setIsMenuOpen(true)}
                             className="px-5 py-3 min-h-[48px] rounded-full flex items-center gap-2 text-gray-600 hover:text-primary hover:bg-gray-50 transition-all text-base"
@@ -126,7 +155,7 @@ const Navbar = () => {
                         </button>
                     </div>
 
-                    {/* Mobile: 汉堡菜单按钮 */}
+                    {/* 移动端汉堡菜单入口 */}
                     <button
                         onClick={() => setIsMenuOpen(true)}
                         className="md:hidden p-2 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors"
@@ -134,7 +163,7 @@ const Navbar = () => {
                         <Menu className="w-6 h-6" />
                     </button>
 
-                    {/* 用户区域 */}
+                    {/* 桌面端用户区：登录态与未登录态分支 */}
                     <div className="hidden md:flex items-center gap-4">
                         {isAuthenticated ? (
                             <div className="flex items-center gap-3">
@@ -163,16 +192,16 @@ const Navbar = () => {
                 </div>
             </nav>
 
-            {/* 侧滑菜单遮罩 */}
+            {/* 侧滑菜单遮罩：点击遮罩关闭菜单 */}
             <div
                 className={`fixed inset-0 bg-black/50 z-[60] transition-opacity duration-300 ${isMenuOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
                 onClick={() => setIsMenuOpen(false)}
             />
 
-            {/* 侧滑菜单 */}
+            {/* 右侧侧滑菜单：展示完整导航与用户操作 */}
             <div className={`fixed top-0 right-0 h-full w-80 bg-white z-[70] shadow-2xl transform transition-transform duration-300 ease-out ${isMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}>
                 <div className="flex flex-col h-full">
-                    {/* 菜单头部 */}
+                    {/* 菜单头部：标题 + 关闭按钮 */}
                     <div className="flex items-center justify-between p-6 border-b">
                         <span className="text-lg font-bold text-gray-800">导航菜单</span>
                         <button
@@ -183,7 +212,7 @@ const Navbar = () => {
                         </button>
                     </div>
 
-                    {/* 菜单内容 */}
+                    {/* 菜单内容：按分组渲染导航项 */}
                     <div className="flex-1 overflow-y-auto p-4">
                         {menuGroups.map((group, groupIdx) => (
                             <div key={groupIdx} className="mb-6">
@@ -213,7 +242,7 @@ const Navbar = () => {
                         ))}
                     </div>
 
-                    {/* 菜单底部用户区 */}
+                    {/* 菜单底部用户区：个人入口与认证操作 */}
                     <div className="p-4 border-t">
                         {isAuthenticated ? (
                             <div className="space-y-2">

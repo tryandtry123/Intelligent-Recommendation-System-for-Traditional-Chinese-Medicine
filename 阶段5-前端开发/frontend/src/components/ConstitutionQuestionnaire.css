@@ -1,11 +1,27 @@
-/* Constitution Questionnaire Styles */
+/* =========================================================================
+ * ConstitutionQuestionnaire.css - 体质问卷组件样式
+ *
+ * 功能说明：
+ * - 定义问卷答题流程页面（进度、题卡、选项、导航按钮）的视觉样式
+ * - 定义评估结果页（主结果卡片、体质倾向列表、操作区）的展示样式
+ * - 提供加载态、错误态、交互动效与移动端响应式适配
+ *
+ * 样式结构：
+ * 1. 基础容器与状态区
+ * 2. 进度条区
+ * 3. 题目卡片与选项区
+ * 4. 错误提示与导航区
+ * 5. 结果页与评分区
+ * 6. 响应式适配
+ * ========================================================================= */
 
+/* ===================== 基础容器区 ===================== */
 .constitution-questionnaire {
     position: relative;
     min-height: 400px;
 }
 
-/* Loading & Error States */
+/* 加载态与错误态容器 */
 .questionnaire-loading,
 .questionnaire-error {
     display: flex;
@@ -16,7 +32,7 @@
     text-align: center;
 }
 
-/* Progress Bar */
+/* ===================== 进度条区 ===================== */
 .questionnaire-progress {
     margin-bottom: 2rem;
 }
@@ -43,7 +59,7 @@
     text-align: center;
 }
 
-/* Question Card */
+/* ===================== 题目卡片区 ===================== */
 .question-card {
     background: white;
     border-radius: 12px;
@@ -69,7 +85,7 @@
     line-height: 1.6;
 }
 
-/* Options */
+/* 选项列表与选项按钮 */
 .options-container {
     display: flex;
     flex-direction: column;
@@ -132,7 +148,9 @@
     font-weight: 600;
 }
 
-/* Error Message */
+/* ===================== 错误与导航区 ===================== */
+
+/* 运行期错误提示（如未完成作答直接提交） */
 .error-message {
     display: flex;
     align-items: center;
@@ -145,7 +163,7 @@
     margin-bottom: 1rem;
 }
 
-/* Navigation */
+/* 底部导航按钮区：上一题 / 下一题 / 完成测评 */
 .navigation-buttons {
     display: flex;
     gap: 1rem;
@@ -164,7 +182,7 @@
     cursor: not-allowed;
 }
 
-/* Result Display */
+/* ===================== 结果展示区 ===================== */
 .questionnaire-result {
     background: white;
     border-radius: 12px;
@@ -226,7 +244,7 @@
     margin-bottom: 1.5rem;
 }
 
-/* Score List */
+/* 体质评分列表 */
 .result-scores {
     text-align: left;
     margin-bottom: 1.5rem;
@@ -284,7 +302,7 @@
     text-align: right;
 }
 
-/* Responsive */
+/* ===================== 响应式适配（移动端） ===================== */
 @media (max-width: 640px) {
     .question-card {
         padding: 1.5rem;
@@ -311,7 +329,10 @@
         justify-content: center;
     }
 }
-/* Primary Result Card */
+
+/* ===================== 主结果强化样式 ===================== */
+
+/* 主结果卡片：突出首要体质与判断信息 */
 .result-primary-card {
     background: white;
     border-radius: 12px;
@@ -328,6 +349,7 @@
     border-top: 1px solid #e5e7eb;
 }
 
+/* 排名第一项高亮样式 */
 .score-item-primary {
     background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
     border: 2px solid #10b981;
@@ -343,6 +365,7 @@
     background: linear-gradient(90deg, #10b981, #059669) !important;
 }
 
+/* 结果操作区：确认回填与重新测评 */
 .result-actions {
     display: flex;
     gap: 1rem;
@@ -364,6 +387,7 @@
     border-top: 1px solid #e5e7eb;
 }
 
+/* 结果区移动端纵向排版 */
 @media (max-width: 640px) {
     .result-actions {
         flex-direction: column;

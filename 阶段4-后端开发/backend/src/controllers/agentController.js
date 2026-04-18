@@ -1,6 +1,9 @@
 /**
  * 智能体控制器 (Agent Controller)
- * 处理用户与中医药智能助手的对话请求
+ * 
+ * 职责描述：
+ * 作为前端对话界面与后端 AI 逻辑的“接线员”。
+ * 负责接收用户的健康咨询消息，进行基础清洗后，调用智能体服务获取专业回复。
  */
 
 const { processMessage } = require('../services/agentService');
@@ -8,12 +11,12 @@ const { processMessage } = require('../services/agentService');
 /**
  * 处理智能体聊天请求
  * @route POST /api/agent/chat
- * @body { message: string }
  */
 exports.chat = async (req, res) => {
     try {
         const { message } = req.body;
 
+        // 1. 请求合法性校验
         if (!message || typeof message !== 'string') {
             return res.status(400).json({
                 success: false,
@@ -21,13 +24,13 @@ exports.chat = async (req, res) => {
             });
         }
 
-        // 截断过长的输入
+        // 2. 性能与安全保护：截断过长的聊天输入，防止注入风险或处理超时
         const trimmedMessage = message.trim().substring(0, 500);
 
-        // 获取用户ID（如果已登录）
+        // 3. 上下文识别：获取当前用户 ID（即使未登录也可以使用，实现“游客咨询”功能）
         const userId = req.user?.id || null;
 
-        // 调用智能体服务处理消息
+        // 4. 调用逻辑层：委托 agentService 处理复杂的中医对话逻辑
         const response = await processMessage(trimmedMessage, userId);
 
         res.status(200).json({
@@ -35,10 +38,11 @@ exports.chat = async (req, res) => {
             data: response
         });
     } catch (error) {
-        console.error('[AgentController] 处理失败:', error.message);
+        console.error('[AgentController] 处理异常:', error.message);
         res.status(500).json({
             success: false,
             message: '智能助手暂时无法回答，请稍后再试',
+            // 开发环境下返回错误详情，方便调试
             ...(process.env.NODE_ENV !== 'production' && { error: error.message })
         });
     }
