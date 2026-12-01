@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, X, ChefHat, Clock, Flame, Heart, Leaf } from 'lucide-react';
+import { Search, X, ChefHat, Clock, Flame, Heart, Leaf, Stethoscope, Sparkles } from 'lucide-react';
 import { SkeletonGrid } from '../components/SkeletonCard';
+import { buildDoctorsConversionUrl } from '../utils/conversion';
 
 /**
  * Recipes - 药膳食疗列表页面
@@ -48,6 +50,7 @@ const CATEGORIES = ['全部', '汤品', '粥品', '茶饮', '菜肴', '甜品'];
  * - selectedRecipe: 当前选中药膳对象（用于详情弹窗）
  */
 const Recipes = () => {
+    const navigate = useNavigate();
     const [recipes, setRecipes] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
@@ -139,53 +142,64 @@ const Recipes = () => {
 
     return (
         <div className="min-h-screen pb-20">
-            {/* 页面顶部筛选区：标题、搜索框、数量统计、体质筛选、分类筛选 */}
-            <div className="bg-gradient-to-r from-amber-50 to-orange-50 py-12 mb-8">
+            {/* 页面顶部筛选区：新中式药膳食疗横幅 */}
+            <div className="apothecary-header py-12 mb-10">
                 <div className="container text-center">
-                    <h1 className="text-4xl font-bold mb-2 text-amber-800">
-                        🍲 药膳食疗
+                    <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#C49152]/15 text-[#9B6C33] text-xs font-semibold tracking-widest uppercase mb-3 border border-[#C49152]/25">
+                        Medicated Cuisine · 药食同源
+                    </span>
+                    <h1 className="text-4xl md:text-5xl font-bold mb-3 text-[#234F2D]">
+                        药膳食疗
                     </h1>
-                    <p className="text-amber-600 mb-6">根据体质，科学食补</p>
+                    <p className="text-[#5A655D] mb-6">辨识体质，顺应天时，科学食补调养</p>
 
                     {/* 搜索框 */}
-                    <div className="max-w-xl mx-auto relative mb-8">
+                    <div className="max-w-xl mx-auto relative mb-6">
                         <input
                             type="text"
                             placeholder="搜索药膳（名称、拼音或功效）..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full pl-12 pr-4 py-4 rounded-full border-none shadow-lg focus:ring-2 focus:ring-amber-400 outline-none text-lg"
+                            className="w-full pl-12 pr-12 py-4 rounded-full bg-white/95 border border-[#234F2D]/15 shadow-lg shadow-[#234F2D]/5 focus:ring-2 focus:ring-[#C49152]/30 outline-none text-base sm:text-lg"
                         />
-                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-6 h-6" />
+                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-[#5A655D] w-5 h-5" />
+                        {searchTerm && (
+                            <button
+                                onClick={() => setSearchTerm('')}
+                                className="absolute right-4 top-1/2 -translate-y-1/2 p-1 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100"
+                            >
+                                <X className="w-4 h-4" />
+                            </button>
+                        )}
                     </div>
 
-                    {/* 数量统计：总量 + 当前筛选结果量（有筛选条件时显示） */}
-                    <div className="flex justify-center items-center gap-4 text-sm mb-6">
-                        <div className="bg-white/80 backdrop-blur px-4 py-2 rounded-full shadow-sm border border-amber-200">
-                            <span className="text-gray-500">全部药膳：</span>
-                            <span className="font-bold text-amber-600">{recipes.length}</span>
+                    {/* 数量统计 */}
+                    <div className="flex justify-center items-center gap-3 text-sm mb-6">
+                        <div className="bg-white/90 backdrop-blur px-4 py-1.5 rounded-full shadow-sm border border-[#234F2D]/10">
+                            <span className="text-[#5A655D]">全部药膳：</span>
+                            <span className="font-bold text-[#234F2D]">{recipes.length} 道</span>
                         </div>
                         {(searchTerm || selectedConstitution !== '全部' || selectedCategory !== '全部') && (
-                            <div className="bg-amber-100 px-4 py-2 rounded-full border border-amber-200">
-                                <span className="text-amber-600">筛选结果：</span>
-                                <span className="font-bold text-amber-700">{filteredRecipes.length}</span>
+                            <div className="bg-[#C49152]/15 px-4 py-1.5 rounded-full border border-[#C49152]/30">
+                                <span className="text-[#9B6C33]">筛选结果：</span>
+                                <span className="font-bold text-[#9B6C33]">{filteredRecipes.length}</span>
                             </div>
                         )}
                     </div>
 
                     {/* 体质筛选按钮组 */}
                     <div className="mb-4">
-                        <div className="text-sm text-amber-700 mb-2 font-medium">按体质筛选</div>
+                        <div className="text-xs text-[#5A655D] mb-2 font-semibold uppercase tracking-wider">按体质筛选</div>
                         <div className="flex flex-wrap justify-center gap-2">
                             {CONSTITUTIONS.map(constitution => (
                                 <motion.button
                                     key={constitution}
-                                    whileHover={{ scale: 1.05 }}
-                                    whileTap={{ scale: 0.95 }}
+                                    whileHover={{ scale: 1.04 }}
+                                    whileTap={{ scale: 0.96 }}
                                     onClick={() => setSelectedConstitution(constitution)}
-                                    className={`px-4 py-2 rounded-full text-sm font-medium transition-all border ${selectedConstitution === constitution
-                                        ? 'bg-amber-500 text-white border-amber-500 shadow-md'
-                                        : 'bg-white text-gray-600 border-gray-200 hover:border-amber-300'
+                                    className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all border ${selectedConstitution === constitution
+                                        ? 'bg-[#234F2D] text-white border-[#234F2D] shadow-md shadow-[#234F2D]/20'
+                                        : 'bg-white/90 text-[#5A655D] border-[#234F2D]/12 hover:border-[#234F2D]/35 hover:text-[#234F2D]'
                                         }`}
                                 >
                                     {constitution}
@@ -196,17 +210,17 @@ const Recipes = () => {
 
                     {/* 分类筛选按钮组 */}
                     <div>
-                        <div className="text-sm text-amber-700 mb-2 font-medium">按分类筛选</div>
+                        <div className="text-xs text-[#5A655D] mb-2 font-semibold uppercase tracking-wider">按分类筛选</div>
                         <div className="flex flex-wrap justify-center gap-2">
                             {CATEGORIES.map(category => (
                                 <motion.button
                                     key={category}
-                                    whileHover={{ scale: 1.05 }}
-                                    whileTap={{ scale: 0.95 }}
+                                    whileHover={{ scale: 1.04 }}
+                                    whileTap={{ scale: 0.96 }}
                                     onClick={() => setSelectedCategory(category)}
-                                    className={`px-4 py-2 rounded-full text-sm font-medium transition-all border ${selectedCategory === category
-                                        ? 'bg-orange-500 text-white border-orange-500 shadow-md'
-                                        : 'bg-white text-gray-600 border-gray-200 hover:border-orange-300'
+                                    className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all border ${selectedCategory === category
+                                        ? 'bg-[#C49152] text-white border-[#C49152] shadow-md shadow-[#C49152]/25'
+                                        : 'bg-white/90 text-[#5A655D] border-[#C49152]/20 hover:border-[#C49152]/50 hover:text-[#9B6C33]'
                                         }`}
                                 >
                                     {category !== '全部' && getCategoryIcon(category)} {category}
@@ -402,6 +416,45 @@ const Recipes = () => {
                                         <p className="text-amber-700 text-sm">{selectedRecipe.tips}</p>
                                     </div>
                                 )}
+
+                                {/* 商业转化承接区 */}
+                                <div className="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                    <div>
+                                        <div className="font-bold text-emerald-900 text-sm">想确认这道药膳是否适合您的体质？</div>
+                                        <p className="text-xs text-emerald-700 mt-0.5">可先进行 AI 体质辨识，或携带本食疗方案咨询医师</p>
+                                    </div>
+                                    <div className="flex items-center gap-2 flex-shrink-0">
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setSelectedRecipe(null);
+                                                navigate('/recommend');
+                                            }}
+                                            className="px-3.5 py-2 bg-white border border-emerald-200 text-emerald-700 rounded-xl text-xs font-semibold hover:bg-emerald-50 transition flex items-center gap-1"
+                                        >
+                                            <Sparkles className="w-3.5 h-3.5" />
+                                            测体质
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                const recipe = selectedRecipe;
+                                                setSelectedRecipe(null);
+                                                navigate(
+                                                    buildDoctorsConversionUrl({
+                                                        constitution: recipe.targetConstitution?.[0] || '',
+                                                        context: `咨询药膳食疗：${recipe.name}`,
+                                                        source: 'recipe'
+                                                    })
+                                                );
+                                            }}
+                                            className="px-4 py-2 bg-gradient-to-r from-emerald-500 to-teal-500 text-white rounded-xl text-xs font-bold shadow hover:shadow-md transition flex items-center gap-1.5"
+                                        >
+                                            <Stethoscope className="w-3.5 h-3.5" />
+                                            咨询调理医师
+                                        </button>
+                                    </div>
+                                </div>
                             </div>
                         </motion.div>
                     </div>

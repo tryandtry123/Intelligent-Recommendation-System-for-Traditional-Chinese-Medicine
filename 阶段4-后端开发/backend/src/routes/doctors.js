@@ -19,13 +19,6 @@ const { protect, authorize } = require('../middleware/auth');
  */
 router.get('/', doctorController.getDoctors);
 
-/**
- * @route   GET /api/doctors/:id
- * @desc    获取特定医生的详细资料、专长及排班
- * @access  Public
- */
-router.get('/:id', doctorController.getDoctorById);
-
 
 // ============ 入驻申请（公开）：支持外部医师申请加入平台 ============
 
@@ -97,5 +90,19 @@ router.post('/consultations/:id/messages', protect, consultationController.sendM
  * @access  Private
  */
 router.post('/consultations/:id/complete', protect, consultationController.completeConsultation);
+
+/**
+ * @route   POST /api/doctors/consultations/:id/rate
+ * @desc    提交问诊服务评价并更新医师评分
+ * @access  Private
+ */
+router.post('/consultations/:id/rate', protect, consultationController.rateConsultation);
+
+/**
+ * @route   GET /api/doctors/:id
+ * @desc    获取特定医生的详细资料、专长及排班（放在具名路由之后避免遮蔽）
+ * @access  Public
+ */
+router.get('/:id', doctorController.getDoctorById);
 
 module.exports = router;

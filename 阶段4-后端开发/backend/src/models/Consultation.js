@@ -73,6 +73,54 @@ const consultationSchema = new mongoose.Schema({
         type: String,
         default: ''
     },
+    // 关联订单 ID（付费或免费记录统一归档）
+    order: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Order',
+        default: null
+    },
+    // 本次问诊费用快照（元）
+    fee: {
+        type: Number,
+        default: 0,
+        min: 0
+    },
+    // 服务模式标识：ai_triage(AI 预问诊收集与健康指引) / doctor(真实医师接诊)
+    serviceMode: {
+        type: String,
+        enum: ['ai_triage', 'doctor'],
+        default: 'ai_triage'
+    },
+    // 增值服务包编码
+    addonCode: {
+        type: String,
+        enum: ['none', 'care_pack'],
+        default: 'none'
+    },
+    // 转化来源标记（direct / doctors / recommend / prescription / seasonal / recipe）
+    source: {
+        type: String,
+        default: 'direct'
+    },
+    // 用户服务评价
+    rating: {
+        score: {
+            type: Number,
+            min: 1,
+            max: 5
+        },
+        comment: {
+            type: String,
+            trim: true,
+            maxlength: 500
+        },
+        tags: [{
+            type: String
+        }],
+        ratedAt: {
+            type: Date
+        }
+    },
     // 结单时间戳
     completedAt: {
         type: Date

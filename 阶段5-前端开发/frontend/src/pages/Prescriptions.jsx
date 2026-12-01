@@ -176,47 +176,58 @@ const Prescriptions = () => {
 
     return (
         <div className="min-h-screen pb-20">
-            {/* 页面顶部搜索区：渐变背景 + 标题 + 搜索框 + 分类标签 */}
-            <div className="bg-primary/5 py-12 mb-8">
+            {/* 页面顶部搜索区：新中式方剂典籍横幅 */}
+            <div className="apothecary-header py-12 mb-10">
                 <div className="container text-center">
-                    <h1 className="text-4xl font-bold mb-6 text-primary">方剂大全</h1>
-                    <div className="max-w-xl mx-auto relative mb-8">
+                    <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#C49152]/15 text-[#9B6C33] text-xs font-semibold tracking-widest uppercase mb-3 border border-[#C49152]/25">
+                        Classic Formulas · 传世名方
+                    </span>
+                    <h1 className="text-4xl md:text-5xl font-bold mb-6 text-[#234F2D]">方剂大全</h1>
+                    <div className="max-w-xl mx-auto relative mb-6">
                         <input
                             type="text"
                             placeholder="搜索方剂（名称或拼音）..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full pl-12 pr-4 py-4 rounded-full border-none shadow-lg focus:ring-2 focus:ring-primary/50 outline-none text-lg"
+                            className="w-full pl-12 pr-12 py-4 rounded-full bg-white/95 border border-[#234F2D]/15 shadow-lg shadow-[#234F2D]/5 focus:ring-2 focus:ring-[#234F2D]/25 focus:border-[#234F2D]/40 outline-none text-base sm:text-lg transition"
                         />
-                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-6 h-6" />
+                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-[#5A655D] w-5 h-5" />
+                        {searchTerm && (
+                            <button
+                                onClick={() => setSearchTerm('')}
+                                className="absolute right-4 top-1/2 -translate-y-1/2 p-1 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100"
+                            >
+                                <X className="w-4 h-4" />
+                            </button>
+                        )}
                     </div>
 
-                    {/* 数量统计：全部方剂数 + 搜索结果数（仅搜索时显示） */}
-                    <div className="mb-8 flex justify-center items-center gap-4 text-sm">
-                        <div className="bg-white/80 backdrop-blur px-4 py-2 rounded-full shadow-sm border border-primary/10">
-                            <span className="text-gray-500">全部方剂：</span>
-                            <span className="font-bold text-primary">{prescriptions.length}</span>
+                    {/* 数量统计 */}
+                    <div className="mb-7 flex justify-center items-center gap-3 text-sm">
+                        <div className="bg-white/90 backdrop-blur px-4 py-1.5 rounded-full shadow-sm border border-[#234F2D]/10">
+                            <span className="text-[#5A655D]">全部方剂：</span>
+                            <span className="font-bold text-[#234F2D]">{prescriptions.length} 首</span>
                         </div>
                         {searchTerm && (
-                            <div className="bg-primary/10 px-4 py-2 rounded-full border border-primary/20">
-                                <span className="text-primary/70">搜索结果：</span>
-                                <span className="font-bold text-primary">{filteredPrescriptions.length}</span>
+                            <div className="bg-[#234F2D]/10 px-4 py-1.5 rounded-full border border-[#234F2D]/20">
+                                <span className="text-[#234F2D]/80">匹配结果：</span>
+                                <span className="font-bold text-[#234F2D]">{filteredPrescriptions.length}</span>
                             </div>
                         )}
                     </div>
 
-                    {/* 分类标签栏：动态生成，支持 hover 放大和 tap 缩小动画 */}
-                    <div className="flex flex-wrap justify-center gap-3 max-w-4xl mx-auto px-4">
+                    {/* 分类标签栏 */}
+                    <div className="flex flex-wrap justify-center gap-2.5 max-w-4xl mx-auto px-4">
                         {categories.map(cat => (
                             <motion.button
                                 key={cat}
-                                whileHover={{ scale: 1.05 }}
-                                whileTap={{ scale: 0.95 }}
+                                whileHover={{ scale: 1.04 }}
+                                whileTap={{ scale: 0.96 }}
                                 onClick={() => setSelectedCategory(cat)}
-                                className={`px-5 py-2.5 rounded-xl text-sm font-bold tracking-wide transition-all border ${
+                                className={`px-4 py-2 rounded-full text-sm font-semibold tracking-wide transition-all border ${
                                     selectedCategory === cat
-                                        ? 'bg-primary text-white border-primary shadow-lg shadow-primary/30'
-                                        : 'bg-white text-gray-600 border-gray-200 hover:border-primary/50 hover:bg-gray-50 hover:text-primary'
+                                        ? 'bg-[#234F2D] text-white border-[#234F2D] shadow-md shadow-[#234F2D]/25'
+                                        : 'bg-white/90 text-[#5A655D] border-[#234F2D]/12 hover:border-[#234F2D]/35 hover:text-[#234F2D]'
                                 }`}
                             >
                                 {cat}

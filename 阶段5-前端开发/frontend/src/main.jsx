@@ -56,6 +56,7 @@ const PostDetail = React.lazy(() => import('./pages/PostDetail'));
 const Doctors = React.lazy(() => import('./pages/Doctors'));
 const Consultation = React.lazy(() => import('./pages/Consultation'));
 const MyConsultations = React.lazy(() => import('./pages/MyConsultations'));
+const MyOrders = React.lazy(() => import('./pages/MyOrders'));
 const DoctorApply = React.lazy(() => import('./pages/DoctorApply'));
 const AdminDoctors = React.lazy(() => import('./pages/AdminDoctors'));
 
@@ -124,6 +125,7 @@ const App = () => {
                             <Route path="/account-security" element={<ProtectedRoute><AccountSecurity /></ProtectedRoute>} />
                             <Route path="/consultation/:id" element={<ProtectedRoute><Consultation /></ProtectedRoute>} />
                             <Route path="/my-consultations" element={<ProtectedRoute><MyConsultations /></ProtectedRoute>} />
+                            <Route path="/my-orders" element={<ProtectedRoute><MyOrders /></ProtectedRoute>} />
 
                             {/* 管理员路由：需满足 admin 角色 */}
                             <Route path="/admin/prescriptions" element={<ProtectedRoute roles={['admin']}><AdminPrescriptions /></ProtectedRoute>} />

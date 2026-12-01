@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
     User, Phone, Calendar, UserCircle, Save, AlertCircle, CheckCircle2,
     Heart, Sparkles, Camera, Activity, BookOpen, History,
-    ChevronRight, Shield, Star, TrendingUp, Stethoscope, LogOut
+    ChevronRight, Shield, Star, TrendingUp, Stethoscope, LogOut, Receipt, MessageCircle
 } from 'lucide-react';
 
 /**
@@ -52,6 +52,8 @@ const constitutionInfo = {
 // 个人中心快捷入口配置，用于渲染顶部功能导航卡片
 const quickActions = [
     { icon: Stethoscope, label: '智能辨证', path: '/recommend', color: 'from-primary to-emerald-500' },
+    { icon: MessageCircle, label: '我的问诊', path: '/my-consultations', color: 'from-teal-500 to-emerald-500' },
+    { icon: Receipt, label: '问诊订单', path: '/my-orders', color: 'from-rose-500 to-orange-500' },
     { icon: History, label: '诊断历史', path: '/history', color: 'from-amber-500 to-orange-500' },
     { icon: BookOpen, label: '中医知识', path: '/knowledge', color: 'from-blue-500 to-cyan-500' },
     { icon: Shield, label: '账号安全', path: '/account-security', color: 'from-indigo-500 to-purple-500' }
@@ -358,17 +360,17 @@ const Profile = () => {
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-emerald-50/30 py-8 px-4">
+        <div className="min-h-screen py-8 px-4">
             <motion.div
                 className="max-w-6xl mx-auto"
                 variants={containerVariants}
                 initial="hidden"
                 animate="visible"
             >
-                {/* 顶部信息卡：展示头像、用户名、联系方式、体质标签和统计数据 */}
+                {/* 顶部信息卡：新中式深松烟绿主题 */}
                 <motion.div
                     variants={itemVariants}
-                    className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-primary via-emerald-600 to-teal-500 p-8 mb-8 shadow-2xl"
+                    className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#17351D] via-[#234F2D] to-[#346840] p-8 mb-8 shadow-2xl border border-[#E6C79C]/25"
                 >
                     {/* 背景装饰 */}
                     <div className="absolute inset-0 overflow-hidden">
@@ -462,7 +464,7 @@ const Profile = () => {
                 </motion.div>
 
                 {/* 快捷入口区：渲染常用功能跳转卡片 */}
-                <motion.div variants={itemVariants} className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                <motion.div variants={itemVariants} className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
                     {quickActions.map((action, index) => (
                         <Link key={index} to={action.path}>
                             <motion.div
@@ -708,13 +710,13 @@ const Profile = () => {
                                 </AnimatePresence>
 
                                 {/* 操作按钮区：保存资料与退出登录 */}
-                                <div className="pt-4">
+                                <div className="pt-4 flex flex-wrap items-center gap-4">
                                     <motion.button
                                         type="submit"
                                         disabled={loading}
                                         whileHover={{ scale: loading ? 1 : 1.02 }}
                                         whileTap={{ scale: loading ? 1 : 0.98 }}
-                                        className={`w-full md:w-auto px-10 py-4 bg-gradient-to-r from-primary to-emerald-500 text-white rounded-xl font-bold shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/35 transition-all flex items-center justify-center gap-2 ${loading ? 'opacity-70 cursor-not-allowed' : ''
+                                        className={`w-full md:w-auto px-10 py-4 bg-gradient-to-r from-[#234F2D] to-[#3E7249] text-white rounded-xl font-bold shadow-lg shadow-[#234F2D]/25 hover:shadow-xl transition-all flex items-center justify-center gap-2 ${loading ? 'opacity-70 cursor-not-allowed' : ''
                                             }`}
                                     >
                                         {loading ? (
@@ -722,6 +724,7 @@ const Profile = () => {
                                         ) : (
                                             <Save className="w-5 h-5" />
                                         )}
+                                        <span>{loading ? '保存中...' : '保存资料'}</span>
                                     </motion.button>
 
                                     <motion.button

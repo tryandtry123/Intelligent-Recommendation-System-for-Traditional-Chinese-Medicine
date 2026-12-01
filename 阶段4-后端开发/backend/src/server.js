@@ -104,6 +104,7 @@ app.use('/api/seasonal', require('./routes/seasonalRoutes')); // 四季养生
 app.use('/api/knowledge', require('./routes/knowledge')); // 中医科普知识
 app.use('/api/community', require('./routes/community')); // 社区问答
 app.use('/api/doctors', require('./routes/doctors')); // 中医师问诊
+app.use('/api/orders', require('./routes/orders')); // 问诊订单与模拟支付
 app.use('/api/upload', require('./routes/upload')); // 文件上传
 app.use('/api/agent', require('./routes/agent')); // 智能体对话
 

@@ -138,6 +138,8 @@ export const doctorsAPI = {
     sendMessage: (id, content, type = 'text') => api.post(`/doctors/consultations/${id}/messages`, { content, type }),
     // 结束问诊
     completeConsultation: (id) => api.post(`/doctors/consultations/${id}/complete`),
+    // 提交问诊服务评价
+    rateConsultation: (id, data) => api.post(`/doctors/consultations/${id}/rate`, data),
 
     // 医生入驻申请
     applyDoctor: (data) => api.post('/doctors/apply', data),
@@ -147,6 +149,16 @@ export const doctorsAPI = {
     getApplications: (status = 'pending') => api.get('/doctors/applications', { params: { status } }),
     // 审核申请（管理员）
     reviewApplication: (id, data) => api.put(`/doctors/applications/${id}`, data)
+};
+
+// Orders API (问诊订单与模拟支付)
+export const ordersAPI = {
+    createOrder: (data) => api.post('/orders', data),
+    getMyOrders: (params) => api.get('/orders/my', { params }),
+    getOrderById: (id) => api.get(`/orders/${id}`),
+    payOrder: (id, paymentMethod) => api.post(`/orders/${id}/pay`, { paymentMethod }),
+    cancelOrder: (id) => api.post(`/orders/${id}/cancel`),
+    refundOrder: (id) => api.post(`/orders/${id}/refund`)
 };
 
 export default api;

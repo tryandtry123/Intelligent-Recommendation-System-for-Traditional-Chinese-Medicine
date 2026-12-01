@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Calendar, Utensils, Heart, Wind, ChevronLeft, ChevronRight, Sparkles, BookOpen } from 'lucide-react';
+import { Calendar, Utensils, Heart, Wind, ChevronLeft, ChevronRight, Sparkles, BookOpen, Stethoscope } from 'lucide-react';
 import api from '../services/api';
 import SeasonalAnimation from '../components/SeasonalAnimation';
 import RecipeModal from '../components/RecipeModal';
+import { buildDoctorsConversionUrl } from '../utils/conversion';
 
 /**
  * SeasonalHealth - 节气养生页面
@@ -133,16 +134,16 @@ const SeasonalHealth = () => {
     }
 
     return (
-        <div className="min-h-screen bg-[#fcfaf2] pb-20 font-serif">
+        <div className="min-h-screen bg-[#FAF7F0] pb-20 font-serif">
             {/* 首屏英雄区：节气动态背景 + 当前节气名称 + 摘要文案 */}
-            <section className="relative h-[60vh] flex items-center justify-center overflow-hidden">
+            <section className="relative h-[64vh] pt-16 flex items-center justify-center overflow-hidden">
                 <div className="absolute inset-0 z-0">
                     <SeasonalAnimation
                         key={selectedTerm?.name}
                         solarTermName={selectedTerm?.name || '立春'}
                         particleCount={40}
                     />
-                    <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/20 to-[#fcfaf2]"></div>
+                    <div className="absolute inset-0 bg-gradient-to-b from-[#132919]/60 via-[#1b3a23]/35 to-[#FAF7F0]"></div>
                 </div>
 
                 <div className="container relative z-10 text-center">
@@ -152,20 +153,20 @@ const SeasonalHealth = () => {
                         key={selectedTerm?.name}
                         transition={{ duration: 0.8 }}
                     >
-                        <span className="inline-block px-4 py-1 bg-white/20 backdrop-blur-md rounded-full text-white text-sm mb-4 border border-white/30">
+                        <span className="inline-block px-4 py-1 bg-white/20 backdrop-blur-md rounded-full text-[#FAF7F0] text-sm mb-4 border border-[#E6C79C]/40 font-sans">
                             {selectedTerm?.name === currentTerm?.name ? '✨ 今日节气' : '🔍 节气预览'}
                         </span>
-                        <h1 className="text-8xl md:text-9xl font-bold text-white mb-4 tracking-widest" style={{ textShadow: '0 4px 20px rgba(0,0,0,0.5), 0 2px 6px rgba(0,0,0,0.3)' }}>
+                        <h1 className="text-7xl md:text-9xl font-bold !text-white mb-4 tracking-widest" style={{ textShadow: '0 4px 20px rgba(0,0,0,0.45), 0 2px 6px rgba(0,0,0,0.3)' }}>
                             {selectedTerm?.name}
                         </h1>
-                        <p className="text-xl md:text-2xl text-white/90 max-w-2xl mx-auto drop-shadow-lg italic">
+                        <p className="text-xl md:text-2xl text-white/95 max-w-2xl mx-auto drop-shadow-lg italic">
                             "{selectedTerm?.advice.split('。')[0]}。"
                         </p>
                     </motion.div>
                 </div>
 
                 {/* 底部渐变遮罩：衔接首屏与正文背景 */}
-                <div className="absolute bottom-0 left-0 w-full h-32 bg-gradient-to-t from-[#fcfaf2] to-transparent"></div>
+                <div className="absolute bottom-0 left-0 w-full h-32 bg-gradient-to-t from-[#FAF7F0] to-transparent"></div>
             </section>
 
             {/* 节气选择区：横向滚动展示二十四节气按钮 */}
@@ -330,6 +331,43 @@ const SeasonalHealth = () => {
                 )}
             </section>
 
+            {/* 节气个性化调理导流区：打通"节气内容 -> 体质辨识/名医问诊"商业闭环 */}
+            <section className="container mb-12">
+                <div className="bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 rounded-[2.5rem] p-8 md:p-10 text-white shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                    <div className="max-w-2xl">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs mb-3 font-sans">
+                            <Sparkles className="w-3.5 h-3.5" />
+                            时令定制 · 治未病服务
+                        </span>
+                        <h3 className="text-2xl md:text-3xl font-bold mb-2">
+                            顺应【{selectedTerm?.name || '当季'}】节气 · 定制您的个人调理方案
+                        </h3>
+                        <p className="text-emerald-100 text-sm md:text-base font-sans">
+                            不同体质在同节气下的进补侧重点各异，先完成体质辨识或直接携带当前节气向中医师发起 AI 预问诊。
+                        </p>
+                    </div>
+                    <div className="flex flex-wrap gap-3 font-sans flex-shrink-0">
+                        <Link
+                            to="/recommend"
+                            className="px-6 py-3.5 bg-white/15 hover:bg-white/25 text-white border border-white/30 rounded-xl font-semibold transition flex items-center gap-2"
+                        >
+                            <Sparkles className="w-4 h-4" />
+                            先测体质匹配方案
+                        </Link>
+                        <Link
+                            to={buildDoctorsConversionUrl({
+                                context: `${selectedTerm?.name || '当季'}节气养生调理`,
+                                source: 'seasonal'
+                            })}
+                            className="px-6 py-3.5 bg-white text-emerald-700 hover:bg-emerald-50 rounded-xl font-bold shadow-lg transition flex items-center gap-2"
+                        >
+                            <Stethoscope className="w-4 h-4" />
+                            咨询节气养生医师
+                        </Link>
+                    </div>
+                </div>
+            </section>
+
             {/* 知识库联动区：引导用户深入学习中医四季养生理论 */}
             <section className="container">
                 <div className="bg-stone-800 rounded-[3rem] p-12 text-white relative overflow-hidden">
@@ -337,7 +375,7 @@ const SeasonalHealth = () => {
                     <div className="absolute bottom-0 left-0 w-64 h-64 bg-emerald-500/10 rounded-full -ml-32 -mb-32 blur-3xl"></div>
 
                     <div className="max-w-2xl relative z-10">
-                        <h2 className="text-4xl font-bold mb-6">深入了解中医养生</h2>
+                        <h2 className="text-4xl font-bold mb-6 !text-white">深入了解中医养生</h2>
                         <p className="text-stone-300 text-lg mb-8 leading-relaxed">
                             中医养生讲究“天人合一”，通过顺应自然界的阴阳消长，调理人体的气血运行。
                             想要了解更多关于四季养生的理论基础？

@@ -268,10 +268,13 @@ const KnowledgeBase = () => {
     };
 
     return (
-        <div className="min-h-screen bg-gray-50/50 pb-20">
-            {/* 页面顶部横幅：标题 + 副标题 */}
-            <div className="bg-gradient-to-br from-primary/10 via-secondary/5 to-transparent py-16 mb-8">
+        <div className="min-h-screen pb-20">
+            {/* 页面顶部横幅：新中式科普横幅 */}
+            <div className="apothecary-header py-14 mb-8">
                 <div className="container text-center">
+                    <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#234F2D]/10 text-[#234F2D] text-xs font-semibold tracking-widest uppercase mb-3 border border-[#234F2D]/15">
+                        TCM Wisdom · 岐黄文库
+                    </span>
                     <motion.h1
                         initial={{ opacity: 0, y: -20 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -283,7 +286,7 @@ const KnowledgeBase = () => {
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         transition={{ delay: 0.2 }}
-                        className="text-gray-600 text-lg max-w-2xl mx-auto"
+                        className="text-[#5A655D] text-lg max-w-2xl mx-auto"
                     >
                         探索千年智慧，掌握科学养生。从基础理论到日常实践，为您提供专业的中医科普内容。
                     </motion.p>

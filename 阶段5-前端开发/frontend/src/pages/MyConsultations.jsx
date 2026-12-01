@@ -29,7 +29,7 @@ import { doctorsAPI } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 import {
     ArrowLeft, MessageCircle, Clock, CheckCircle, XCircle,
-    ChevronRight, Stethoscope, Calendar, User
+    ChevronRight, Stethoscope, Calendar, User, Receipt, Star, Bot
 } from 'lucide-react';
 import { SkeletonGrid } from '../components/SkeletonCard';
 
@@ -154,11 +154,20 @@ const MyConsultations = () => {
         <div className="min-h-screen pb-20 bg-gray-50">
             {/* 顶部导航栏 */}
             <div className="bg-white border-b sticky top-0 z-10">
-                <div className="flex items-center gap-3 p-4">
-                    <button onClick={() => navigate(-1)} className="p-2 hover:bg-gray-100 rounded-full">
-                        <ArrowLeft className="w-5 h-5" />
-                    </button>
-                    <h1 className="text-lg font-bold">我的问诊</h1>
+                <div className="flex items-center justify-between p-4">
+                    <div className="flex items-center gap-3">
+                        <button onClick={() => navigate(-1)} className="p-2 hover:bg-gray-100 rounded-full">
+                            <ArrowLeft className="w-5 h-5" />
+                        </button>
+                        <h1 className="text-lg font-bold">我的问诊</h1>
+                    </div>
+                    <Link
+                        to="/my-orders"
+                        className="text-sm text-emerald-600 hover:underline flex items-center gap-1"
+                    >
+                        <Receipt className="w-4 h-4" />
+                        我的订单
+                    </Link>
                 </div>
 
                 {/* 状态筛选标签页：全部 / 进行中 / 已结束 */}
@@ -234,16 +243,20 @@ const MyConsultations = () => {
                                         {/* 问诊信息主体 */}
                                         <div className="flex-1 min-w-0">
                                             {/* 医生姓名/职称 + 状态标签 */}
-                                            <div className="flex items-center justify-between mb-1">
-                                                <div className="flex items-center gap-2">
+                                            <div className="flex items-center justify-between gap-2 mb-1">
+                                                <div className="flex items-center gap-2 flex-wrap">
                                                     <h3 className="font-bold text-gray-800">
                                                         {consultation.doctor?.name || '医生'}
                                                     </h3>
                                                     <span className="text-xs text-gray-400">
                                                         {consultation.doctor?.title}
                                                     </span>
+                                                    <span className="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 text-[10px] inline-flex items-center gap-0.5">
+                                                        <Bot className="w-3 h-3" />
+                                                        AI 预问诊
+                                                    </span>
                                                 </div>
-                                                <span className={`px-2 py-0.5 rounded-full text-xs flex items-center gap-1 ${statusInfo.color}`}>
+                                                <span className={`px-2 py-0.5 rounded-full text-xs flex items-center gap-1 flex-shrink-0 ${statusInfo.color}`}>
                                                     <StatusIcon className="w-3 h-3" />
                                                     {statusInfo.label}
                                                 </span>
@@ -254,12 +267,31 @@ const MyConsultations = () => {
                                                 {lastMessage?.content || consultation.symptoms || '暂无消息'}
                                             </p>
 
-                                            {/* 底部：创建时间 + 箭头指示器 */}
+                                            {/* 底部：创建时间 + 费用/评价状态 + 箭头指示器 */}
                                             <div className="flex items-center justify-between">
-                                                <span className="text-xs text-gray-400 flex items-center gap-1">
-                                                    <Calendar className="w-3 h-3" />
-                                                    {formatDate(consultation.createdAt)}
-                                                </span>
+                                                <div className="flex items-center gap-3">
+                                                    <span className="text-xs text-gray-400 flex items-center gap-1">
+                                                        <Calendar className="w-3 h-3" />
+                                                        {formatDate(consultation.createdAt)}
+                                                    </span>
+                                                    <span className="text-xs font-medium text-emerald-600">
+                                                        {Number(consultation.fee || 0) === 0
+                                                            ? '义诊 ¥0'
+                                                            : `¥${Number(consultation.fee).toFixed(2)}`}
+                                                    </span>
+                                                    {consultation.status === 'completed' && (
+                                                        consultation.rating?.ratedAt ? (
+                                                            <span className="text-xs text-yellow-600 flex items-center gap-0.5">
+                                                                <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
+                                                                {consultation.rating.score}.0
+                                                            </span>
+                                                        ) : (
+                                                            <span className="text-xs px-2 py-0.5 bg-amber-100 text-amber-700 rounded-full">
+                                                                待评价
+                                                            </span>
+                                                        )
+                                                    )}
+                                                </div>
                                                 <ChevronRight className="w-4 h-4 text-gray-400" />
                                             </div>
                                         </div>

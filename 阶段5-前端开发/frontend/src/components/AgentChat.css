@@ -36,13 +36,13 @@
     width: 64px;
     height: 64px;
     border-radius: 50%;
-    border: 2.5px solid rgba(212, 175, 55, 0.7);
+    border: 2px solid rgba(230, 199, 156, 0.78);
     cursor: pointer;
-    background: linear-gradient(135deg, #065f46 0%, #047857 40%, #059669 100%);
+    background: linear-gradient(135deg, #17351d 0%, #234f2d 50%, #346840 100%);
     box-shadow:
-        0 6px 24px rgba(5, 150, 105, 0.5),
+        0 8px 26px rgba(23, 53, 29, 0.42),
         0 2px 8px rgba(0, 0, 0, 0.2),
-        inset 0 1px 1px rgba(255, 255, 255, 0.15);
+        inset 0 1px 1px rgba(230, 199, 156, 0.25);
     display: flex;
     align-items: center;
     justify-content: center;

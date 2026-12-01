@@ -1,6 +1,8 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Clock, Flame, Utensils, BookOpen, Heart, Info } from 'lucide-react';
+import { X, Clock, Flame, Utensils, BookOpen, Heart, Info, Stethoscope, Sparkles } from 'lucide-react';
+import { buildDoctorsConversionUrl } from '../utils/conversion';
 
 /**
  * RecipeModal - 药膳详情弹窗组件
@@ -24,6 +26,8 @@ import { X, Clock, Flame, Utensils, BookOpen, Heart, Info } from 'lucide-react';
  * @returns {JSX.Element | null}
  */
 const RecipeModal = ({ recipe, onClose }) => {
+    const navigate = useNavigate();
+
     // 无有效药膳数据时直接不渲染
     if (!recipe) return null;
 
@@ -136,11 +140,41 @@ const RecipeModal = ({ recipe, onClose }) => {
                     </div>
                 </div>
 
-                {/* 底部信息：适宜体质 */}
-                <div className="p-6 bg-stone-50 border-t border-stone-100 text-center shrink-0">
-                    <p className="text-stone-400 text-xs">
+                {/* 底部信息：适宜体质 + 咨询转化按钮 */}
+                <div className="p-6 bg-stone-50 border-t border-stone-100 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0 font-sans">
+                    <p className="text-stone-500 text-xs">
                         适宜体质：{recipe.targetConstitution.join('、')}
                     </p>
+                    <div className="flex items-center gap-2.5">
+                        <button
+                            type="button"
+                            onClick={() => {
+                                onClose?.();
+                                navigate('/recommend');
+                            }}
+                            className="px-3.5 py-2 border border-emerald-200 text-emerald-700 bg-white hover:bg-emerald-50 rounded-xl text-xs font-semibold transition flex items-center gap-1"
+                        >
+                            <Sparkles className="w-3.5 h-3.5" />
+                            测体质看是否适合
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                onClose?.();
+                                navigate(
+                                    buildDoctorsConversionUrl({
+                                        constitution: recipe.targetConstitution?.[0] || '',
+                                        context: `咨询药膳食疗：${recipe.name}`,
+                                        source: 'recipe'
+                                    })
+                                );
+                            }}
+                            className="px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-xl text-xs font-bold shadow hover:shadow-md transition flex items-center gap-1.5"
+                        >
+                            <Stethoscope className="w-3.5 h-3.5" />
+                            咨询食疗调理医师
+                        </button>
+                    </div>
                 </div>
             </motion.div>
         </div>

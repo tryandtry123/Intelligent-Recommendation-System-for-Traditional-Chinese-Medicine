@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { X, Tag, BookOpen, Info, ChevronDown, ChevronUp } from 'lucide-react';
+import { X, Tag, BookOpen, Info, ChevronDown, ChevronUp, Stethoscope } from 'lucide-react';
+import { buildDoctorsConversionUrl } from '../utils/conversion';
 
 /**
  * PrescriptionModal - 方剂详情弹窗组件
@@ -111,6 +113,7 @@ const categoryTheory = {
  * @returns {JSX.Element | null}
  */
 const PrescriptionModal = ({ prescription, onClose }) => {
+    const navigate = useNavigate();
     // 中医理论解析面板默认展开
     const [showTheoryPanel, setShowTheoryPanel] = useState(true);
 
@@ -328,6 +331,35 @@ const PrescriptionModal = ({ prescription, onClose }) => {
                                 </div>
                             </div>
                         )}
+                    </div>
+
+                    {/* 商业化转化承接：一键带入方剂向专业中医师咨询 */}
+                    <div className="mt-6 p-4 rounded-2xl bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <div className="font-bold text-emerald-900 text-sm">
+                                不确定「{prescription.name}」是否适合您当前体质？
+                            </div>
+                            <p className="text-xs text-emerald-700 mt-0.5">
+                                方剂仅供参考，具体用药需结合舌脉与兼证加减，可携带本方咨询对症医师
+                            </p>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                onClose?.();
+                                navigate(
+                                    buildDoctorsConversionUrl({
+                                        constitution: prescription.targetConstitution?.[0] || '',
+                                        context: `咨询方剂：${prescription.name}`,
+                                        source: 'prescription'
+                                    })
+                                );
+                            }}
+                            className="px-4 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-500 text-white rounded-xl text-sm font-bold shadow hover:shadow-md transition flex items-center justify-center gap-1.5 flex-shrink-0"
+                        >
+                            <Stethoscope className="w-4 h-4" />
+                            找专家解读/调方
+                        </button>
                     </div>
                 </div>
             </motion.div>

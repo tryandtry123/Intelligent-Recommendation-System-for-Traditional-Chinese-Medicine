@@ -1,91 +1,75 @@
 /**
  * Home - 首页（落地页）
  *
- * 功能说明：
- * - 作为网站主落地页，展示品牌形象、核心功能入口和统计数据
- * - Hero 区域：展示系统名称"岐黄薪火 · 智慧传承"、副标题、双 CTA 按钮
- * - 节气卡片：右上角悬浮显示当前节气名称、养生建议、推荐食物，点击可切换预览其他节气
- * - 实时时钟：节气卡片内嵌实时更新的数字时钟
- * - 节气动画背景：根据当前节气（displayTerm.name）渲染对应季节粒子动画
- * - 快速入口区：三个渐变色卡片链接至本草百科、方剂大全、体质辨识
- * - 功能特点区：展示智能辨证、知识图谱、科学准确三大卖点
- * - 底部 CTA 区：引导用户开始体质辨识
- *
- * 数据流：
- * 1. 组件挂载时：调用 /seasonal/current 获取今日节气数据 + 启动每秒时钟更新
- * 2. 用户点击节气名称 → 打开 SolarTermPicker 弹窗选择其他节气
- * 3. 选择节气后 → handleSelectTerm 构建预览对象 → 显示预览节气（previewTerm 非 null）
- * 4. 点击"恢复今日节气" → setPreviewTerm(null) → 恢复显示实际节气
- *
- * 依赖：
- * - SeasonalAnimation: 季节粒子动画组件，接收 solarTermName 和 particleCount
- * - SolarTermPicker: 24 节气选择器弹窗组件
- * - framer-motion: 用于 Hero 内容淡入动画和各卡片入场动画
+ * 新中式本草雅集设计升级：
+ * - 响应式双栏沉浸式 Hero（左栏典雅宋体主视觉 + 双 CTA，右栏悬浮式 24 节气时令卡），避免窄屏重叠
+ * - 修复统计栏与特征卡类名映射，统一四列与三列新中式渐变卡片
+ * - 修复底部深绿 CTA 标题在暗背景上的对比度问题
  */
 
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Activity, Database, ShieldCheck, BookOpen, Leaf, Heart, Sparkles, Calendar, Clock, ChevronDown } from 'lucide-react';
+import {
+    ArrowRight, Activity, Database, ShieldCheck,
+    Sparkles, Calendar, Clock, ChevronDown, Leaf
+} from 'lucide-react';
 import { motion } from 'framer-motion';
+import api from '../services/api';
 import SeasonalAnimation from '../components/SeasonalAnimation';
-import SolarTermPicker, { solarTermsData } from '../components/SolarTermPicker';
+import SolarTermPicker from '../components/SolarTermPicker';
 
-/**
- * 首页组件
- *
- * 状态说明：
- * - seasonalData: 从后端 API 获取的当前节气原始数据
- * - currentTime: 实时更新的 Date 对象（每秒刷新），用于节气卡片内嵌时钟
- * - isPickerOpen: 节气选择弹窗的展开状态
- * - previewTerm: 预览模式下的节气对象，为 null 时显示实际节气数据
- *
- * 派生状态：
- * - displayTerm: previewTerm 非 null 时显示预览节气，否则显示 seasonalData
- * - isPreviewMode: previewTerm !== null，表示当前为节气预览模式
- */
 const Home = () => {
-    /** 功能特点区配置：图标 + 标题 + 描述 */
     const features = [
         {
-            icon: <Activity className="w-8 h-8 text-primary" />,
+            icon: <Activity className="w-8 h-8 text-[#234F2D]" />,
             title: '智能辨证',
-            desc: '基于TransE知识图谱算法，精准分析体质'
+            desc: '融合 TransE 知识图谱嵌入与中医九种体质规则，精准评估症状关联。'
         },
         {
-            icon: <Database className="w-8 h-8 text-primary" />,
-            title: '知识图谱',
-            desc: '整合海量中医数据，挖掘深层关联'
+            icon: <Database className="w-8 h-8 text-[#234F2D]" />,
+            title: '典籍智库',
+            desc: '系统整合海量本草性味归经、经典名方君臣佐使与二十四节气食疗数据。'
         },
         {
-            icon: <ShieldCheck className="w-8 h-8 text-primary" />,
-            title: '科学准确',
-            desc: '遵循中医理论，结合现代AI技术'
+            icon: <ShieldCheck className="w-8 h-8 text-[#234F2D]" />,
+            title: '安全闭环',
+            desc: '明晰用药禁忌提示，一键承接 AI 预问诊梳理与对症医师咨询服务。'
         }
     ];
 
-    /** 快速入口区配置：名称 + 描述 + 路径 + emoji + 渐变色 */
     const quickEntries = [
         {
             name: '本草百科',
-            desc: '浏览2000+中草药信息',
+            desc: '探索千余味中药性味归经与配伍宜忌',
             path: '/herbs',
             icon: '🌿',
-            color: 'from-green-400 to-emerald-500'
+            badge: 'Herbarium',
+            color: 'from-[#1C4726] via-[#265A32] to-[#3B7648]'
         },
         {
             name: '方剂大全',
-            desc: '查询经典方剂配伍',
+            desc: '研读经典名方与君臣佐使加减化裁',
             path: '/prescriptions',
-            icon: '📋',
-            color: 'from-blue-400 to-cyan-500'
+            icon: '📜',
+            badge: 'Formulas',
+            color: 'from-[#7E5528] via-[#9C6C36] to-[#C49152]'
         },
         {
             name: '体质辨识',
-            desc: '开始AI智能体质分析',
+            desc: '60 题国标测评 + AI 症状匹配推荐',
             path: '/recommend',
-            icon: '🔬',
-            color: 'from-purple-400 to-pink-500'
+            icon: '☯️',
+            badge: 'AI Diagnosis',
+            color: 'from-[#1D4E47] via-[#28665D] to-[#3D8479]'
         },
+        {
+            name: '名医问诊',
+            desc: 'AI 预问诊梳理主诉，直连专科医师',
+            path: '/doctors',
+            icon: '🩺',
+            badge: 'Consultation',
+            color: 'from-[#3E5232] via-[#4F6840] to-[#6B8759]'
+        }
     ];
 
     const [seasonalData, setSeasonalData] = useState(null);
@@ -93,20 +77,9 @@ const Home = () => {
     const [isPickerOpen, setIsPickerOpen] = useState(false);
     const [previewTerm, setPreviewTerm] = useState(null);
 
-    /** 当前显示的节气：预览模式优先，否则使用后端返回的实际节气 */
     const displayTerm = previewTerm || seasonalData?.solarTerm;
-    /** 是否处于预览模式 */
     const isPreviewMode = previewTerm !== null;
 
-    /**
-     * 处理节气选择
-     *
-     * @param {Object|null} term - 选中的节气对象，null 表示恢复今日节气
-     *
-     * 逻辑：
-     * - null：清空预览状态，恢复显示今日实际节气
-     * - 有值：构建兼容 API 格式的预览对象，包含 name、advice、foods 三个字段
-     */
     const handleSelectTerm = (term) => {
         if (term === null) {
             setPreviewTerm(null);
@@ -119,15 +92,6 @@ const Home = () => {
         }
     };
 
-    /**
-     * 根据节气名称获取养生建议
-     *
-     * 背景：后端 /seasonal/current 接口只返回节气名，养生建议由前端本地化提供
-     * 覆盖全部 24 节气，每个节气一条通俗易懂的养生指导
-     *
-     * @param {string} termName - 节气名称
-     * @returns {string} 养生建议文案
-     */
     const getTermAdvice = (termName) => {
         const adviceMap = {
             '小寒': '小寒时节，进入三九天，要注意防寒保暖。饮食宜温热。',
@@ -158,12 +122,6 @@ const Home = () => {
         return adviceMap[termName] || '顺应天时，调养身心。';
     };
 
-    /**
-     * 根据节气名称获取推荐食物列表
-     *
-     * @param {string} termName - 节气名称
-     * @returns {string[]} 3 个推荐食物的数组
-     */
     const getTermFoods = (termName) => {
         const foodsMap = {
             '小寒': ['腊八粥', '糯米饭', '板栗'],
@@ -194,19 +152,12 @@ const Home = () => {
         return foodsMap[termName] || ['时令蔬菜', '新鲜水果', '温热食物'];
     };
 
-    /**
-     * 副作用：获取节气数据 + 启动时钟定时器
-     *
-     * 定时器：每秒更新 currentTime（驱动节气卡片内嵌时钟）
-     * 清理函数：组件卸载时清除定时器防止内存泄漏
-     */
     useEffect(() => {
         const fetchSeasonalData = async () => {
             try {
-                const response = await fetch(`${import.meta.env.VITE_API_URL}/seasonal/current`);
-                if (response.ok) {
-                    const data = await response.json();
-                    setSeasonalData(data);
+                const res = await api.get('/seasonal/current');
+                if (res.data) {
+                    setSeasonalData(res.data);
                 }
             } catch (err) {
                 console.error('Error fetching seasonal data:', err);
@@ -220,22 +171,18 @@ const Home = () => {
 
     return (
         <div className="space-y-0">
-            {/* ================================================
-             * Hero 区域：品牌展示 + 节气卡片 + CTA
-             * ================================================ */}
+            {/* Hero 区域 */}
             <section className="hero-section relative">
                 <div className="hero-bg"></div>
                 <div className="hero-overlay"></div>
 
-                {/* 节气粒子动画背景：displayTerm.name 变化时重新渲染 */}
                 {displayTerm && (
                     <div className="absolute inset-0 z-0" key={`animation-${displayTerm.name}`}>
-                        <SeasonalAnimation solarTermName={displayTerm.name} particleCount={25} />
+                        <SeasonalAnimation solarTermName={displayTerm.name} particleCount={24} />
                     </div>
                 )}
 
-                <div className="hero-content container relative z-10">
-                    {/* 节气选择弹窗 */}
+                <div className="hero-content container relative z-10 w-full">
                     <SolarTermPicker
                         isOpen={isPickerOpen}
                         onClose={() => setIsPickerOpen(false)}
@@ -243,174 +190,145 @@ const Home = () => {
                         onSelectTerm={handleSelectTerm}
                     />
 
-                    {/* ========================================
-                     * 右上角节气信息卡片（桌面端 absolute 定位）
-                     * ======================================== */}
-                    {displayTerm && (
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                        {/* 左侧品牌主视觉 */}
                         <motion.div
-                            initial={{ opacity: 0, y: -20 }}
+                            initial={{ opacity: 0, y: 24 }}
                             animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.8, delay: 0.3 }}
-                            className="w-full md:absolute md:top-6 md:right-6 md:w-72 mb-4 md:mb-0 px-4 md:px-0"
-                            style={{ maxWidth: '100%' }}
+                            transition={{ duration: 0.75 }}
+                            className="lg:col-span-7 text-center lg:text-left"
                         >
-                            <div className="glass-card-float p-4 rounded-2xl border border-white/30 mx-auto md:mx-0" style={{ maxWidth: '320px' }}>
-                                {/* 预览模式标签：仅预览时显示 */}
-                                {isPreviewMode && (
-                                    <div className="mb-2 px-2 py-1 bg-amber-500/30 rounded-lg text-center">
-                                        <span className="text-xs text-amber-200 font-medium">🔍 预览模式</span>
-                                    </div>
-                                )}
-
-                                {/* 实时时钟区 */}
-                                <div className="mb-2 pb-2 border-b border-white/15">
-                                    <div className="flex items-center gap-2 mb-1">
-                                        <Clock className="w-4 h-4 text-white/60" />
-                                        <div className="text-xl font-bold text-white font-mono">
-                                            {currentTime.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
-                                        </div>
-                                    </div>
-                                    {/* 日期 + 星期 */}
-                                    <div className="text-xs text-white/70 pl-6">
-                                        {currentTime.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' })} {['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'][currentTime.getDay()]}
-                                    </div>
-                                </div>
-
-                                {/* 节气名称（可点击打开选择器） */}
-                                <button
-                                    onClick={() => setIsPickerOpen(true)}
-                                    className="w-full flex items-center gap-2 mb-2 p-2 -mx-2 rounded-lg hover:bg-white/10 transition-colors cursor-pointer group"
-                                >
-                                    <Calendar className="w-4 h-4 text-white/70" />
-                                    <div className="text-xs text-white/50">{isPreviewMode ? '预览节气' : '今日节气'}</div>
-                                    <div className="text-xl font-bold text-white">{displayTerm.name}</div>
-                                    <ChevronDown className="w-4 h-4 text-white/50 ml-auto group-hover:text-white/80 transition-colors" />
-                                </button>
-
-                                {/* 养生建议 */}
-                                <div className="mb-2 p-2 bg-white/10 rounded-lg">
-                                    <p className="text-xs text-white/90 leading-relaxed">{displayTerm.advice}</p>
-                                </div>
-
-                                {/* 推荐食物标签（最多显示 3 个） */}
-                                <div className="flex flex-wrap gap-1">
-                                    {displayTerm.foods.slice(0, 3).map((food, index) => (
-                                        <span key={index} className="px-2 py-0.5 bg-white/15 text-white/90 rounded text-xs">
-                                            {food}
-                                        </span>
-                                    ))}
-                                </div>
-
-                                {/* 预览模式下显示"恢复今日节气"按钮 */}
-                                {isPreviewMode && (
-                                    <button
-                                        onClick={() => setPreviewTerm(null)}
-                                        className="w-full mt-3 py-1.5 bg-green-500/30 hover:bg-green-500/50 rounded-lg text-xs text-green-200 font-medium transition-colors"
-                                    >
-                                        🔄 恢复今日节气
-                                    </button>
-                                )}
-                            </div>
-                        </motion.div>
-                    )}
-
-                    {/* ========================================
-                     * 中央主内容区：品牌标题 + 副标题 + 双 CTA
-                     * ======================================== */}
-                    <div className="flex items-center justify-center min-h-[60vh] md:min-h-[75vh]">
-                        <motion.div
-                            initial={{ opacity: 0, y: 30 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.8 }}
-                            className="text-center max-w-4xl px-4"
-                        >
-                            {/* 副标签 */}
-                            <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/15 backdrop-blur-sm rounded-full mb-6">
-                                <Sparkles className="w-4 h-4 text-white" />
-                                <span className="text-sm font-medium text-white">AI 驱动的中医健康顾问</span>
+                            <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-white/12 border border-[#E6C79C]/35 backdrop-blur-md rounded-full mb-6">
+                                <Sparkles className="w-4 h-4 text-[#E6C79C]" />
+                                <span className="text-xs sm:text-sm font-medium text-[#FAF7F0] tracking-wider">
+                                    AI 驱动的传统中医药健康顾问
+                                </span>
                             </div>
 
-                            {/* 品牌主标题：渐变色 text + 换行 */}
-                            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold mb-6 tracking-tight text-white drop-shadow-2xl">
+                            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold mb-6 tracking-wide !text-white drop-shadow-2xl leading-[1.15]">
                                 岐黄薪火
                                 <br />
-                                <span className="bg-gradient-to-r from-green-300 via-emerald-400 to-teal-400 bg-clip-text text-transparent">
+                                <span className="bg-gradient-to-r from-[#B8E1B4] via-[#E6C79C] to-[#F3D8A8] bg-clip-text text-transparent">
                                     智慧传承
                                 </span>
                             </h1>
 
-                            {/* 副标题 */}
-                            <p className="text-lg sm:text-xl md:text-2xl text-white/90 leading-relaxed mb-10 drop-shadow-lg max-w-2xl mx-auto">
-                                融合传统中医智慧与现代人工智能
-                                <br />
-                                为您提供个性化的健康调理方案
+                            <p className="text-base sm:text-lg md:text-xl text-white/85 leading-relaxed mb-9 max-w-xl mx-auto lg:mx-0">
+                                融汇千年本草典籍与现代知识图谱算法，为您提供九种体质辨识、经典方剂配伍、时令食疗与在线 AI 预问诊服务。
                             </p>
 
-                            {/* 双 CTA 按钮组 */}
-                            <div className="flex flex-col sm:flex-row justify-center gap-4">
+                            <div className="flex flex-col sm:flex-row justify-center lg:justify-start gap-4">
                                 <Link
                                     to="/recommend"
-                                    className="btn btn-primary text-lg sm:text-xl px-8 sm:px-10 py-4 sm:py-5 shadow-2xl hover:shadow-3xl transform hover:scale-105 transition-all min-h-[56px]"
+                                    className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl text-base sm:text-lg font-bold bg-gradient-to-r from-[#E6C79C] to-[#D4A373] text-[#17351D] shadow-2xl hover:shadow-[#E6C79C]/30 hover:-translate-y-0.5 transition-all min-h-[54px]"
                                 >
                                     开始体质辨识
-                                    <ArrowRight className="ml-2 w-5 h-5 sm:w-6 sm:h-6" />
+                                    <ArrowRight className="w-5 h-5" />
                                 </Link>
                                 <Link
                                     to="/herbs"
-                                    className="btn-glass-custom text-lg px-10 py-4"
+                                    className="btn-glass-custom text-base sm:text-lg min-h-[54px]"
                                 >
+                                    <Leaf className="w-5 h-5 mr-2 text-[#E6C79C]" />
                                     浏览本草百科
                                 </Link>
                             </div>
                         </motion.div>
+
+                        {/* 右侧悬浮节气卡片 */}
+                        {displayTerm && (
+                            <motion.div
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 0.8, delay: 0.2 }}
+                                className="lg:col-span-5 flex justify-center lg:justify-end"
+                            >
+                                <div className="glass-card-float w-full max-w-[360px] p-6 rounded-3xl border border-[#E6C79C]/30 text-left">
+                                    {isPreviewMode && (
+                                        <div className="mb-3 px-3 py-1 bg-[#E6C79C]/20 border border-[#E6C79C]/40 rounded-full text-center">
+                                            <span className="text-xs text-[#E6C79C] font-medium">🔍 节气预览模式</span>
+                                        </div>
+                                    )}
+
+                                    <div className="flex items-center justify-between pb-4 mb-4 border-b border-white/15">
+                                        <div>
+                                            <div className="flex items-center gap-2 text-xs text-white/65 mb-1">
+                                                <Clock className="w-3.5 h-3.5 text-[#E6C79C]" />
+                                                <span>
+                                                    {currentTime.toLocaleDateString('zh-CN', { month: 'long', day: 'numeric' })} ·{' '}
+                                                    {['日', '一', '二', '三', '四', '五', '六'][currentTime.getDay()]}
+                                                </span>
+                                            </div>
+                                            <div className="text-2xl font-bold text-white font-mono tracking-wider">
+                                                {currentTime.toLocaleTimeString('zh-CN', {
+                                                    hour: '2-digit',
+                                                    minute: '2-digit',
+                                                    second: '2-digit'
+                                                })}
+                                            </div>
+                                        </div>
+
+                                        <button
+                                            onClick={() => setIsPickerOpen(true)}
+                                            className="px-3.5 py-2 rounded-2xl bg-white/12 hover:bg-white/20 border border-[#E6C79C]/35 transition flex items-center gap-2 group"
+                                            title="切换二十四节气"
+                                        >
+                                            <Calendar className="w-4 h-4 text-[#E6C79C]" />
+                                            <span className="font-serif text-xl font-bold text-white">{displayTerm.name}</span>
+                                            <ChevronDown className="w-4 h-4 text-white/60 group-hover:text-white transition" />
+                                        </button>
+                                    </div>
+
+                                    <div className="mb-4 p-3.5 bg-white/10 rounded-2xl border border-white/10">
+                                        <div className="text-[11px] uppercase tracking-widest text-[#E6C79C] font-semibold mb-1">
+                                            时令调养之道
+                                        </div>
+                                        <p className="text-sm text-white/90 leading-relaxed">{displayTerm.advice}</p>
+                                    </div>
+
+                                    <div className="flex items-center justify-between gap-2">
+                                        <div className="flex flex-wrap gap-1.5">
+                                            {displayTerm.foods.slice(0, 3).map((food, index) => (
+                                                <span
+                                                    key={index}
+                                                    className="px-2.5 py-1 bg-[#E6C79C]/18 text-[#FAF7F0] border border-[#E6C79C]/25 rounded-full text-xs"
+                                                >
+                                                    {food}
+                                                </span>
+                                            ))}
+                                        </div>
+                                        <Link
+                                            to="/seasonal"
+                                            className="text-xs text-[#E6C79C] hover:underline flex-shrink-0"
+                                        >
+                                            详情 →
+                                        </Link>
+                                    </div>
+
+                                    {isPreviewMode && (
+                                        <button
+                                            onClick={() => setPreviewTerm(null)}
+                                            className="w-full mt-4 py-2 bg-[#84A968]/30 hover:bg-[#84A968]/45 border border-[#84A968]/40 rounded-xl text-xs text-white font-medium transition-colors"
+                                        >
+                                            恢复今日节气
+                                        </button>
+                                    )}
+                                </div>
+                            </motion.div>
+                        )}
                     </div>
                 </div>
-
-                {/* 内联样式：毛玻璃卡片 + 玻璃按钮样式 */}
-                <style jsx>{`
-                    .glass-card-float {
-                        background: linear-gradient(135deg,
-                            rgba(255, 255, 255, 0.25) 0%,
-                            rgba(255, 255, 255, 0.15) 100%);
-                        backdrop-filter: blur(25px) saturate(180%);
-                        box-shadow:
-                            0 8px 32px rgba(0, 0, 0, 0.3),
-                            inset 0 1px 0 rgba(255, 255, 255, 0.5);
-                    }
-
-                    .btn-glass-custom {
-                        display: inline-flex;
-                        align-items: center;
-                        justify-content: center;
-                        padding: 1rem 2.5rem;
-                        border-radius: 0.5rem;
-                        font-weight: 600;
-                        transition: all 0.3s ease;
-                        background: rgba(255, 255, 255, 0.2);
-                        backdrop-filter: blur(10px);
-                        color: white;
-                        border: 2px solid rgba(255, 255, 255, 0.5);
-                    }
-
-                    .btn-glass-custom:hover {
-                        background: rgba(255, 255, 255, 0.3);
-                        transform: scale(1.05);
-                        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.2);
-                    }
-                `}</style>
             </section>
 
-            {/* ================================================
-             * 统计数据条：四个核心数据指标
-             * ================================================ */}
+            {/* 统计数据条 */}
             <section className="stats-bar">
                 <div className="container">
                     <div className="stats-grid">
                         {[
-                            { value: '2000+', label: '本草药材' },
-                            { value: '500+', label: '经典方剂' },
-                            { value: '98%', label: '准确率' },
-                            { value: '24/7', label: '在线服务' },
+                            { value: '2000+', label: '本草药材图谱' },
+                            { value: '500+', label: '经典传世方剂' },
+                            { value: 'TransE', label: '知识图谱嵌入' },
+                            { value: '24/7', label: 'AI 预问诊服务' },
                         ].map((stat, i) => (
                             <div key={i} className="stat-item">
                                 <div className="stat-value">{stat.value}</div>
@@ -421,33 +339,41 @@ const Home = () => {
                 </div>
             </section>
 
-            {/* ================================================
-             * 快速入口区：三列渐变色卡片
-             * ================================================ */}
-            <section className="py-20 bg-gradient-to-b from-gray-50 to-white">
+            {/* 快速入口区：统一新中式四雅板块 */}
+            <section className="py-20 bg-gradient-to-b from-[#F4F1EA]/70 to-[#FAF7F0]">
                 <div className="container">
                     <div className="section-title">
                         <div className="decorative-line"></div>
-                        <h2>快速入口</h2>
-                        <p>选择你感兴趣的功能，开启中医养生之旅</p>
+                        <h2 className="text-3xl md:text-4xl font-bold text-[#234F2D]">岐黄四雅 · 快速入口</h2>
+                        <p>循古籍之理，择时宜之方，开启个性化中医调理之旅</p>
                     </div>
 
-                    <div className="grid md:grid-cols-3 gap-8">
+                    <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
                         {quickEntries.map((entry, index) => (
                             <motion.div
                                 key={index}
                                 initial={{ opacity: 0, y: 20 }}
                                 whileInView={{ opacity: 1, y: 0 }}
                                 viewport={{ once: true }}
-                                transition={{ duration: 0.5, delay: index * 0.1 }}
+                                transition={{ duration: 0.45, delay: index * 0.08 }}
                             >
                                 <Link
                                     to={entry.path}
-                                    className={`quick-entry-card bg-gradient-to-br ${entry.color} min-h-[200px]`}
+                                    className={`quick-entry-card bg-gradient-to-br ${entry.color} min-h-[225px] text-white group`}
                                 >
-                                    <div className="text-5xl sm:text-6xl mb-4">{entry.icon}</div>
-                                    <h3 className="text-2xl sm:text-3xl font-bold text-white mb-2">{entry.name}</h3>
-                                    <p className="text-white/90 text-base sm:text-lg">{entry.desc}</p>
+                                    <div className="flex items-start justify-between">
+                                        <span className="text-4xl sm:text-5xl drop-shadow">{entry.icon}</span>
+                                        <span className="text-[10px] uppercase tracking-widest px-2.5 py-1 rounded-full bg-white/15 border border-white/20 text-white/90">
+                                            {entry.badge}
+                                        </span>
+                                    </div>
+                                    <div className="mt-6">
+                                        <h3 className="text-2xl font-bold !text-white mb-1.5 flex items-center justify-between">
+                                            <span>{entry.name}</span>
+                                            <ArrowRight className="w-5 h-5 opacity-75 group-hover:translate-x-1 transition-transform" />
+                                        </h3>
+                                        <p className="text-white/85 text-sm leading-relaxed">{entry.desc}</p>
+                                    </div>
                                 </Link>
                             </motion.div>
                         ))}
@@ -455,15 +381,13 @@ const Home = () => {
                 </div>
             </section>
 
-            {/* ================================================
-             * 功能特点区：三大卖点
-             * ================================================ */}
-            <section className="py-20">
+            {/* 功能特点区 */}
+            <section className="py-20 bg-[#FAF7F0]">
                 <div className="container">
                     <div className="section-title">
                         <div className="decorative-line"></div>
-                        <h2>为什么选择我们</h2>
-                        <p>传统智慧与现代科技的完美融合</p>
+                        <h2 className="text-3xl md:text-4xl font-bold text-[#234F2D]">为什么选择我们</h2>
+                        <p>将经典中医辨证思想与现代人工智能深度融合</p>
                     </div>
 
                     <div className="grid md:grid-cols-3 gap-8">
@@ -477,34 +401,50 @@ const Home = () => {
                                 className="feature-card group"
                             >
                                 <div className="feature-icon">{feature.icon}</div>
-                                <h3 className="text-xl font-bold mb-3 text-gray-800">{feature.title}</h3>
-                                <p className="text-gray-600">{feature.desc}</p>
+                                <h3 className="text-xl font-bold mb-3 text-[#1B241E]">{feature.title}</h3>
+                                <p className="text-[#5A655D] leading-relaxed text-sm sm:text-base">{feature.desc}</p>
                             </motion.div>
                         ))}
                     </div>
                 </div>
             </section>
 
-            {/* ================================================
-             * CTA 区域：引导开始体质辨识
-             * ================================================ */}
-            <section className="py-20 bg-gradient-to-r from-primary to-secondary text-white">
-                <div className="container text-center">
+            {/* 底部 CTA 区域 */}
+            <section className="py-20 bg-gradient-to-r from-[#17351D] via-[#234F2D] to-[#2F6842] text-white relative overflow-hidden">
+                <div className="absolute -top-24 -right-24 w-80 h-80 bg-[#E6C79C]/10 rounded-full blur-3xl pointer-events-none" />
+                <div className="absolute -bottom-24 -left-24 w-80 h-80 bg-[#84A968]/15 rounded-full blur-3xl pointer-events-none" />
+
+                <div className="container text-center relative z-10">
                     <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
                         transition={{ duration: 0.6 }}
                     >
-                        <h2 className="text-4xl font-bold mb-6">准备好开始你的中医养生之旅了吗？</h2>
-                        <p className="text-xl mb-8 opacity-90">立即体验AI驱动的智能辨证系统</p>
-                        <Link
-                            to="/recommend"
-                            className="inline-flex items-center gap-2 bg-white text-primary px-8 py-4 rounded-full text-lg font-semibold hover:bg-gray-100 transition-colors shadow-xl"
-                        >
-                            开始体质辨识
-                            <ArrowRight className="w-5 h-5" />
-                        </Link>
+                        <span className="inline-block px-4 py-1 rounded-full bg-white/10 border border-[#E6C79C]/30 text-[#E6C79C] text-xs tracking-widest uppercase mb-4">
+                            Personalized TCM Wellness
+                        </span>
+                        <h2 className="text-3xl md:text-4xl font-bold mb-5 !text-white">
+                            准备好开启您的专属中医养生之旅了吗？
+                        </h2>
+                        <p className="text-lg mb-8 text-white/80 max-w-2xl mx-auto">
+                            仅需 3 分钟完成体质辨识，即刻获取知识图谱方剂建议与名医预问诊衔接
+                        </p>
+                        <div className="flex flex-wrap justify-center gap-4">
+                            <Link
+                                to="/recommend"
+                                className="inline-flex items-center gap-2 bg-[#E6C79C] text-[#17351D] px-8 py-4 rounded-full text-base sm:text-lg font-bold hover:bg-[#f0d8b6] transition-all shadow-xl hover:-translate-y-0.5"
+                            >
+                                立即开始体质辨识
+                                <ArrowRight className="w-5 h-5" />
+                            </Link>
+                            <Link
+                                to="/seasonal"
+                                className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white border border-white/25 px-8 py-4 rounded-full text-base sm:text-lg font-medium transition-all"
+                            >
+                                查看二十四节气养生
+                            </Link>
+                        </div>
                     </motion.div>
                 </div>
             </section>

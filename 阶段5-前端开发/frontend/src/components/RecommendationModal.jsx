@@ -1,6 +1,8 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, CheckCircle2, ChevronRight, Award, Sparkles } from 'lucide-react';
+import { X, CheckCircle2, ChevronRight, Award, Sparkles, Stethoscope } from 'lucide-react';
+import { buildDoctorsConversionUrl } from '../utils/conversion';
 
 /**
  * RecommendationModal - 智能辨证推荐结果弹窗
@@ -34,6 +36,8 @@ const RecommendationModal = ({
     result,
     onViewPrescription
 }) => {
+    const navigate = useNavigate();
+
     // 弹窗关闭或结果为空时不渲染
     if (!isOpen || !result) return null;
 
@@ -190,9 +194,29 @@ const RecommendationModal = ({
                         )}
                     </div>
 
-                    {/* 底部提示：医疗安全免责声明 */}
-                    <div className="border-t border-gray-100 p-4 bg-gray-50 text-center text-sm text-gray-500">
-                        <p>以上推荐仅供参考，具体用药请遵医嘱</p>
+                    {/* 底部提示与导流转化区 */}
+                    <div className="border-t border-gray-100 p-4 bg-gray-50 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm">
+                        <p className="text-gray-500">以上推荐仅供参考，具体用药请遵医嘱</p>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                onClose();
+                                navigate(
+                                    buildDoctorsConversionUrl({
+                                        constitution: result.constitution,
+                                        symptoms: result.normalizedSymptoms,
+                                        context: result.recommendations?.length
+                                            ? `推荐方剂：${result.recommendations.slice(0, 2).map((r) => r.prescriptionName).join('、')}`
+                                            : '',
+                                        source: 'recommend'
+                                    })
+                                );
+                            }}
+                            className="px-4 py-2 bg-gradient-to-r from-emerald-500 to-teal-500 text-white rounded-xl font-semibold shadow-sm hover:shadow transition flex items-center gap-1.5"
+                        >
+                            <Stethoscope className="w-4 h-4" />
+                            带入辨证结果问医生
+                        </button>
                     </div>
                 </motion.div>
             </motion.div>

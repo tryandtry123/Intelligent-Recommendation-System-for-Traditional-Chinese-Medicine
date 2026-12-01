@@ -1,52 +1,43 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
     Sprout, Search, BookOpen, User, LogOut, History as HistoryIcon,
-    Settings, Calendar, Menu, X, MessageCircle, Home, Cpu, Utensils, Leaf, Stethoscope
+    Settings, Calendar, Menu, X, MessageCircle, Home, Cpu, Utensils, Leaf, Stethoscope, Receipt
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 
 /**
  * Navbar - 全局导航栏组件
  *
- * 功能说明：
- * - 提供桌面端顶部核心导航与“更多”侧滑菜单入口
- * - 提供移动端汉堡菜单与全量分组导航
- * - 根据登录状态动态展示用户区（登录按钮 / 用户信息 + 退出）
- * - 根据用户角色动态追加管理员菜单分组
- *
- * 数据流：
- * 1. 从 useAuth 获取 user、isAuthenticated、logout
- * 2. 依据登录态和角色动态生成 menuGroups
- * 3. 依据 location.pathname 高亮当前激活菜单
- * 4. 退出登录后跳转首页并关闭侧滑菜单
- *
- * 依赖：
- * - react-router-dom: Link/useLocation/useNavigate 处理导航与跳转
- * - useAuth: 认证状态与登出能力
- * - lucide-react: 导航图标
+ * 视觉升级：
+ * - 在全画幅 Hero 页面顶部采用深林半透明玻璃态，滚动后平滑过渡为温润宣纸磨砂导航栏
+ * - 统一的松烟绿(#234F2D) + 琥珀金(#C49152)印章式品牌视觉语言
  */
-const Navbar = () => {
+const Navbar = ({ transparentOverHero = false }) => {
     const location = useLocation();
     const navigate = useNavigate();
     const { user, isAuthenticated, logout } = useAuth();
 
-    // 控制“更多”侧滑菜单开关状态
     const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const [isScrolled, setIsScrolled] = useState(false);
 
-    /**
-     * 退出登录处理：
-     * 1. 清除认证状态
-     * 2. 回到首页
-     * 3. 关闭侧滑菜单
-     */
+    useEffect(() => {
+        const handleScroll = () => {
+            setIsScrolled(window.scrollY > 36);
+        };
+        handleScroll();
+        window.addEventListener('scroll', handleScroll, { passive: true });
+        return () => window.removeEventListener('scroll', handleScroll);
+    }, []);
+
+    const overDarkHero = transparentOverHero && !isScrolled;
+
     const handleLogout = () => {
         logout();
         navigate('/');
         setIsMenuOpen(false);
     };
 
-    // 侧滑菜单分组配置（含角色与登录态动态项）
     const menuGroups = [
         {
             title: '首页',
@@ -59,7 +50,11 @@ const Navbar = () => {
             items: [
                 { path: '/recommend', label: '智能辨证', icon: Search },
                 { path: '/doctors', label: '名医问诊', icon: Stethoscope },
-                { path: '/algorithm', label: '算法演示', icon: Cpu }
+                { path: '/algorithm', label: '算法演示', icon: Cpu },
+                ...(isAuthenticated ? [
+                    { path: '/my-consultations', label: '我的问诊', icon: MessageCircle },
+                    { path: '/my-orders', label: '我的订单', icon: Receipt }
+                ] : [])
             ]
         },
         {
@@ -93,7 +88,6 @@ const Navbar = () => {
         }] : [])
     ];
 
-    // 顶部导航仅展示高频核心入口
     const topNavItems = [
         { path: '/', label: '首页', icon: Home },
         { path: '/recommend', label: '智能辨证', icon: Search },
@@ -104,53 +98,76 @@ const Navbar = () => {
 
     return (
         <>
-            {/* 顶部固定导航栏 */}
-            <nav className="fixed top-0 left-0 right-0 z-50 glass-card border-t-0 border-x-0 rounded-none px-6 py-4">
+            <nav
+                className={`fixed top-0 left-0 right-0 z-50 px-4 sm:px-6 transition-all duration-300 ${
+                    overDarkHero
+                        ? 'py-3.5 bg-[#122618]/45 backdrop-blur-md border-b border-white/10'
+                        : 'py-3 bg-[#FAF7F0]/90 backdrop-blur-xl border-b border-[#234F2D]/10 shadow-sm'
+                }`}
+            >
                 <div className="container flex items-center justify-between">
-                    {/* 品牌 Logo 区 */}
+                    {/* 品牌 Logo 印章区 */}
                     <Link to="/" className="flex items-center gap-3 group">
-                        <div className="relative p-2 rounded-xl bg-gradient-to-br from-primary/10 to-secondary/20 group-hover:from-primary/20 group-hover:to-secondary/30 transition-all duration-300 group-hover:scale-110 group-hover:rotate-3">
-                            <Sprout className="w-6 h-6 text-primary group-hover:text-primary-dark transition-colors" />
-                            <div className="absolute inset-0 rounded-xl bg-primary/5 blur-sm group-hover:blur-md transition-all opacity-0 group-hover:opacity-100" />
+                        <div
+                            className={`relative p-2.5 rounded-xl border transition-all duration-300 group-hover:scale-105 ${
+                                overDarkHero
+                                    ? 'bg-white/15 border-[#E6C79C]/40 text-[#E6C79C]'
+                                    : 'bg-gradient-to-br from-[#234F2D] to-[#3E7249] border-[#C49152]/30 text-[#FAF7F0] shadow-md shadow-[#234F2D]/20'
+                            }`}
+                        >
+                            <Sprout className="w-5 h-5" />
                         </div>
                         <div className="flex flex-col">
-                            <span className="text-2xl font-bold gradient-text tracking-wide font-serif group-hover:opacity-80 transition-opacity">
-                                中医智推
+                            <span
+                                className={`text-xl sm:text-2xl font-bold tracking-wider font-serif transition-colors ${
+                                    overDarkHero ? 'text-white' : 'gradient-text'
+                                }`}
+                            >
+                                岐黄智推
                             </span>
-                            <span className="text-[10px] font-medium text-primary/60 tracking-[0.2em] uppercase -mt-1 group-hover:tracking-[0.3em] transition-all duration-300">
-                                TCM AI System
+                            <span
+                                className={`text-[10px] font-medium tracking-[0.22em] uppercase -mt-0.5 ${
+                                    overDarkHero ? 'text-[#E6C79C]/85' : 'text-[#9B6C33]/80'
+                                }`}
+                            >
+                                TCM AI Apothecary
                             </span>
                         </div>
                     </Link>
 
-                    {/* 桌面端主导航：核心入口 + 更多按钮 */}
-                    <div className="hidden md:flex items-center gap-2">
-                        {topNavItems.map((item) => (
-                            <Link
-                                key={item.path}
-                                to={item.path}
-                                className={`relative px-5 py-3 min-h-[48px] rounded-full flex items-center gap-2 transition-all duration-300 group overflow-hidden text-base
-                                    ${location.pathname === item.path
-                                        ? 'text-primary font-bold bg-primary/10 shadow-sm ring-1 ring-primary/20'
-                                        : 'text-gray-600 hover:text-primary hover:bg-gray-50'
+                    {/* 桌面端主导航 */}
+                    <div className="hidden md:flex items-center gap-1.5">
+                        {topNavItems.map((item) => {
+                            const active = location.pathname === item.path;
+                            return (
+                                <Link
+                                    key={item.path}
+                                    to={item.path}
+                                    className={`relative px-4 py-2.5 rounded-full flex items-center gap-2 transition-all duration-200 text-sm font-medium ${
+                                        overDarkHero
+                                            ? active
+                                                ? 'text-[#E6C79C] bg-white/15 border border-[#E6C79C]/35 font-semibold'
+                                                : 'text-white/85 hover:text-white hover:bg-white/10'
+                                            : active
+                                                ? 'text-[#234F2D] bg-[#234F2D]/10 ring-1 ring-[#234F2D]/20 font-semibold'
+                                                : 'text-[#5A655D] hover:text-[#234F2D] hover:bg-[#234F2D]/5'
                                     }`}
-                            >
-                                {item.icon && (
-                                    <item.icon className={`w-5 h-5 transition-all duration-300 ${location.pathname === item.path ? 'scale-110' : 'group-hover:scale-110 group-hover:rotate-6'}`} />
-                                )}
-                                <span className="relative z-10">{item.label}</span>
-                                {location.pathname === item.path && (
-                                    <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-6 h-0.5 bg-primary rounded-full" />
-                                )}
-                            </Link>
-                        ))}
+                                >
+                                    {item.icon && <item.icon className="w-4 h-4" />}
+                                    <span>{item.label}</span>
+                                </Link>
+                            );
+                        })}
 
-                        {/* “更多”按钮：打开右侧全量导航菜单 */}
                         <button
                             onClick={() => setIsMenuOpen(true)}
-                            className="px-5 py-3 min-h-[48px] rounded-full flex items-center gap-2 text-gray-600 hover:text-primary hover:bg-gray-50 transition-all text-base"
+                            className={`px-4 py-2.5 rounded-full flex items-center gap-1.5 text-sm font-medium transition-all ${
+                                overDarkHero
+                                    ? 'text-white/85 hover:text-white hover:bg-white/10'
+                                    : 'text-[#5A655D] hover:text-[#234F2D] hover:bg-[#234F2D]/5'
+                            }`}
                         >
-                            <Menu className="w-5 h-5" />
+                            <Menu className="w-4 h-4" />
                             <span>更多</span>
                         </button>
                     </div>
@@ -158,105 +175,130 @@ const Navbar = () => {
                     {/* 移动端汉堡菜单入口 */}
                     <button
                         onClick={() => setIsMenuOpen(true)}
-                        className="md:hidden p-2 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors"
+                        className={`md:hidden p-2.5 rounded-xl transition-colors ${
+                            overDarkHero
+                                ? 'text-white hover:bg-white/15'
+                                : 'text-[#234F2D] hover:bg-[#234F2D]/10'
+                        }`}
                     >
                         <Menu className="w-6 h-6" />
                     </button>
 
-                    {/* 桌面端用户区：登录态与未登录态分支 */}
-                    <div className="hidden md:flex items-center gap-4">
+                    {/* 桌面端用户区 */}
+                    <div className="hidden md:flex items-center gap-3">
                         {isAuthenticated ? (
-                            <div className="flex items-center gap-3">
+                            <div className="flex items-center gap-2.5">
                                 <Link
                                     to="/profile"
-                                    className="flex items-center gap-2 px-3 py-2 bg-primary/10 rounded-full hover:bg-primary/20 transition-colors"
+                                    className={`flex items-center gap-2 px-3.5 py-2 rounded-full border transition-colors ${
+                                        overDarkHero
+                                            ? 'bg-white/15 border-white/25 text-white hover:bg-white/25'
+                                            : 'bg-[#234F2D]/8 border-[#234F2D]/15 text-[#234F2D] hover:bg-[#234F2D]/15'
+                                    }`}
                                 >
-                                    <User className="w-4 h-4 text-primary" />
-                                    <span className="text-sm font-medium text-primary">{user?.username}</span>
+                                    <User className="w-4 h-4" />
+                                    <span className="text-sm font-semibold">{user?.username}</span>
                                 </Link>
                                 <button
                                     onClick={handleLogout}
-                                    className="flex items-center gap-1 px-3 py-2 text-sm text-gray-600 hover:text-red-500 transition-colors"
+                                    className={`flex items-center gap-1 px-3 py-2 rounded-full text-sm transition-colors ${
+                                        overDarkHero
+                                            ? 'text-white/80 hover:text-red-300 hover:bg-white/10'
+                                            : 'text-[#5A655D] hover:text-red-600 hover:bg-red-50'
+                                    }`}
                                 >
                                     <LogOut className="w-4 h-4" />
-                                    退出
+                                    <span>退出</span>
                                 </button>
                             </div>
                         ) : (
-                            <Link to="/login" className="btn btn-primary py-2 px-4 text-sm">
-                                <User className="w-4 h-4 mr-2" />
-                                登录
+                            <Link
+                                to="/login"
+                                className={`inline-flex items-center gap-2 py-2 px-5 rounded-full text-sm font-semibold transition-all ${
+                                    overDarkHero
+                                        ? 'bg-[#E6C79C] text-[#17351D] hover:bg-[#f0d8b6] shadow-lg'
+                                        : 'bg-gradient-to-r from-[#234F2D] to-[#3E7249] text-white shadow-md hover:shadow-lg'
+                                }`}
+                            >
+                                <User className="w-4 h-4" />
+                                <span>登录</span>
                             </Link>
                         )}
                     </div>
                 </div>
             </nav>
 
-            {/* 侧滑菜单遮罩：点击遮罩关闭菜单 */}
+            {/* 侧滑菜单遮罩 */}
             <div
-                className={`fixed inset-0 bg-black/50 z-[60] transition-opacity duration-300 ${isMenuOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+                className={`fixed inset-0 bg-black/50 backdrop-blur-xs z-[60] transition-opacity duration-300 ${
+                    isMenuOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                }`}
                 onClick={() => setIsMenuOpen(false)}
             />
 
-            {/* 右侧侧滑菜单：展示完整导航与用户操作 */}
-            <div className={`fixed top-0 right-0 h-full w-80 bg-white z-[70] shadow-2xl transform transition-transform duration-300 ease-out ${isMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}>
+            {/* 右侧侧滑菜单 */}
+            <div
+                className={`fixed top-0 right-0 h-full w-80 bg-[#FAF7F0] z-[70] shadow-2xl border-l border-[#234F2D]/10 transform transition-transform duration-300 ease-out ${
+                    isMenuOpen ? 'translate-x-0' : 'translate-x-full'
+                }`}
+            >
                 <div className="flex flex-col h-full">
-                    {/* 菜单头部：标题 + 关闭按钮 */}
-                    <div className="flex items-center justify-between p-6 border-b">
-                        <span className="text-lg font-bold text-gray-800">导航菜单</span>
+                    <div className="flex items-center justify-between p-6 border-b border-[#234F2D]/10 bg-white/60">
+                        <span className="text-lg font-bold font-serif text-[#234F2D]">岐黄导航菜单</span>
                         <button
                             onClick={() => setIsMenuOpen(false)}
-                            className="p-2 rounded-lg text-gray-500 hover:bg-gray-100 transition-colors"
+                            className="p-2 rounded-lg text-[#5A655D] hover:bg-[#234F2D]/10 transition-colors"
                         >
                             <X className="w-5 h-5" />
                         </button>
                     </div>
 
-                    {/* 菜单内容：按分组渲染导航项 */}
                     <div className="flex-1 overflow-y-auto p-4">
                         {menuGroups.map((group, groupIdx) => (
-                            <div key={groupIdx} className="mb-6">
+                            <div key={groupIdx} className="mb-5">
                                 {group.title !== '首页' && (
-                                    <div className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 px-3">
+                                    <div className="text-[11px] font-semibold text-[#9B6C33] uppercase tracking-widest mb-2 px-3">
                                         {group.title}
                                     </div>
                                 )}
-                                <div className="space-y-2">
-                                    {group.items.map((item) => (
-                                        <Link
-                                            key={item.path}
-                                            to={item.path}
-                                            onClick={() => setIsMenuOpen(false)}
-                                            className={`flex items-center gap-3 px-4 py-4 min-h-[56px] rounded-xl transition-all duration-200 text-lg
-                                                ${location.pathname === item.path
-                                                    ? 'bg-primary/10 text-primary font-medium'
-                                                    : 'text-gray-600 hover:bg-gray-50 hover:text-primary'
+                                <div className="space-y-1">
+                                    {group.items.map((item) => {
+                                        const active = location.pathname === item.path;
+                                        return (
+                                            <Link
+                                                key={item.path}
+                                                to={item.path}
+                                                onClick={() => setIsMenuOpen(false)}
+                                                className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 text-base ${
+                                                    active
+                                                        ? 'bg-[#234F2D] text-white font-semibold shadow-md shadow-[#234F2D]/20'
+                                                        : 'text-[#1B241E] hover:bg-[#234F2D]/8 hover:text-[#234F2D]'
                                                 }`}
-                                        >
-                                            <item.icon className="w-6 h-6" />
-                                            <span>{item.label}</span>
-                                        </Link>
-                                    ))}
+                                            >
+                                                <item.icon className="w-5 h-5" />
+                                                <span>{item.label}</span>
+                                            </Link>
+                                        );
+                                    })}
                                 </div>
                             </div>
                         ))}
                     </div>
 
-                    {/* 菜单底部用户区：个人入口与认证操作 */}
-                    <div className="p-4 border-t">
+                    <div className="p-4 border-t border-[#234F2D]/10 bg-white/70">
                         {isAuthenticated ? (
                             <div className="space-y-2">
                                 <Link
                                     to="/profile"
                                     onClick={() => setIsMenuOpen(false)}
-                                    className="flex items-center gap-3 px-3 py-3 rounded-xl bg-primary/5 text-primary"
+                                    className="flex items-center gap-3 px-4 py-3 rounded-xl bg-[#234F2D]/8 text-[#234F2D]"
                                 >
                                     <User className="w-5 h-5" />
-                                    <span className="font-medium">{user?.username}</span>
+                                    <span className="font-semibold">{user?.username}</span>
                                 </Link>
                                 <button
                                     onClick={handleLogout}
-                                    className="flex items-center gap-3 px-3 py-3 rounded-xl text-red-500 hover:bg-red-50 w-full transition-colors"
+                                    className="flex items-center gap-3 px-4 py-3 rounded-xl text-red-600 hover:bg-red-50 w-full transition-colors"
                                 >
                                     <LogOut className="w-5 h-5" />
                                     <span>退出登录</span>
@@ -266,7 +308,7 @@ const Navbar = () => {
                             <Link
                                 to="/login"
                                 onClick={() => setIsMenuOpen(false)}
-                                className="flex items-center justify-center gap-2 w-full py-3 bg-primary text-white rounded-xl font-medium hover:bg-primary-dark transition-colors"
+                                className="flex items-center justify-center gap-2 w-full py-3 bg-[#234F2D] text-white rounded-xl font-semibold hover:bg-[#3E7249] transition-colors"
                             >
                                 <User className="w-5 h-5" />
                                 <span>登录 / 注册</span>

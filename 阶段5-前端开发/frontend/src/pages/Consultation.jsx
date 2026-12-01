@@ -1,62 +1,31 @@
 /**
- * Consultation - 医生在线问诊页面
+ * Consultation - AI 预问诊与模拟下单页面
  *
  * 功能说明：
- * - 支持两种模式：发起新问诊（id='new'）和继续已有问诊（id=问诊ID）
- * - 新问诊模式：选择医生后填写症状描述，发起后进入聊天界面
- * - 已有问诊模式：展示历史消息记录，医生回复后自动刷新
- * - 消息支持乐观更新：用户发送消息时立即显示，后台异步等待医生回复
- * - 问诊状态分为 active（进行中）和 completed（已结束）
- * - 进行中的问诊每 5 秒自动刷新消息列表
- * - 用户可随时结束问诊，结束后不可再发送消息
- *
- * 数据流：
- * 1. id='new' + doctorId 参数 → 获取医生信息 → 显示症状填写页
- * 2. 填写症状并提交 → 创建问诊记录 → URL 更新为真实问诊 ID → 进入聊天页
- * 3. 进入聊天页后：加载问诊详情和消息列表
- * 4. 发送消息：乐观更新 UI → 调用接口 → 4 秒后刷新获取医生回复
- * 5. 问诊 active 状态时：每 5 秒定时调用 refreshMessages 保持同步
- * 6. 结束问诊：调用 completeConsultation → 更新本地状态为 completed
- *
- * 依赖：
- * - doctorsAPI: 来自 ../services/api，封装问诊相关的所有后端接口
- * - useAuth: 来自 ../contexts/AuthContext，获取当前登录用户信息
- * - framer-motion: 用于消息入场动画和结束确认弹窗动画
+ * - 新问诊模式（id='new'）：展示医生名片、转化上下文、预填主诉、服务方案选择，下单后唤起模拟收银台支付并进入聊天室
+ * - 已有问诊模式（id=问诊ID）：顶部清晰标识 AI 预问诊模式，支持实时消息对话与每 5 秒轮询同步
+ * - 结束问诊后支持对本次服务进行 1-5 星评价及标签点评，评价后实时更新医师综合评分
  */
 
 import React, { useState, useEffect, useRef } from 'react';
-import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
+import { useParams, useSearchParams, useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { doctorsAPI } from '../services/api';
+import { doctorsAPI, ordersAPI } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
+import { formatConsultationPrefill, SOURCE_LABELS } from '../utils/conversion';
+import PaymentCheckoutModal from '../components/PaymentCheckoutModal';
 import {
-    ArrowLeft, Send, Image, MoreVertical, CheckCircle,
-    Clock, User, Loader2, X, AlertCircle
+    ArrowLeft, Send, CheckCircle, Loader2, AlertCircle, Bot,
+    Sparkles, ShieldCheck, Star, CreditCard, Receipt
 } from 'lucide-react';
 
-/**
- * 在线问诊页面组件
- *
- * 状态说明：
- * - doctor: 当前问诊医生的完整信息
- * - consultation: 当前问诊记录（含状态、消息列表等）
- * - messages: 消息列表数据
- * - inputMessage: 输入框中的消息文本
- * - loading: 初始加载状态
- * - sending: 消息发送中状态（防止重复提交）
- * - showEndModal: 结束问诊确认弹窗
- * - initialSymptoms: 新问诊时用户填写的初始症状描述
- *
- * 路由参数：
- * - id: 'new' 表示新问诊，否则为已有问诊的 ID
- * - searchParams.doctorId: 仅在新问诊时传递，用于获取医生信息
- */
+const RATING_TAGS = ['回复及时', '辨证思路清晰', '调理建议实用', '指引耐心细致', '流程顺畅'];
+
 const Consultation = () => {
     const { id } = useParams();
     const [searchParams] = useSearchParams();
     const navigate = useNavigate();
     const { user } = useAuth();
-    /** 用于自动滚动到底部的 DOM 引用 */
     const messagesEndRef = useRef(null);
 
     const [doctor, setDoctor] = useState(null);
@@ -66,44 +35,52 @@ const Consultation = () => {
     const [loading, setLoading] = useState(true);
     const [sending, setSending] = useState(false);
     const [showEndModal, setShowEndModal] = useState(false);
+
+    // 新问诊与模拟下单状态
     const [initialSymptoms, setInitialSymptoms] = useState('');
+    const [addonCode, setAddonCode] = useState('none');
+    const [pendingOrder, setPendingOrder] = useState(null);
+    const [showCheckoutModal, setShowCheckoutModal] = useState(false);
 
-    /** 判断是否为发起新问诊的场景（id 为字符串 'new'） */
+    // 服务评价弹窗状态
+    const [showRateModal, setShowRateModal] = useState(false);
+    const [ratingScore, setRatingScore] = useState(5);
+    const [ratingTags, setRatingTags] = useState([]);
+    const [ratingComment, setRatingComment] = useState('');
+    const [submittingRating, setSubmittingRating] = useState(false);
+
     const isNewConsultation = id === 'new';
-    /** 从 URL 查询参数中获取医生 ID */
     const doctorId = searchParams.get('doctorId');
+    const orderIdParam = searchParams.get('orderId');
+    const urlConstitution = searchParams.get('constitution') || '';
+    const urlSymptoms = searchParams.get('symptoms') || '';
+    const urlContext = searchParams.get('context') || '';
+    const urlSource = searchParams.get('source') || 'doctors';
 
-    /**
-     * 副作用：初始化数据获取
-     *
-     * 路由组合逻辑：
-     * - isNewConsultation + doctorId → 获取医生信息（显示症状填写页）
-     * - id 存在且不为 'new' → 获取已有问诊详情（显示聊天页）
-     */
     useEffect(() => {
-        if (isNewConsultation && doctorId) {
+        if (isNewConsultation && orderIdParam) {
+            fetchPendingOrder(orderIdParam);
+        } else if (isNewConsultation && doctorId) {
             fetchDoctor(doctorId);
+            const prefill = formatConsultationPrefill({
+                constitution: urlConstitution,
+                symptoms: urlSymptoms,
+                context: urlContext
+            });
+            if (prefill) {
+                setInitialSymptoms(prefill);
+            }
         } else if (id && id !== 'new') {
             fetchConsultation(id);
+        } else {
+            setLoading(false);
         }
-    }, [id, doctorId]);
+    }, [id, doctorId, orderIdParam]);
 
-    /**
-     * 副作用：消息列表变化时自动滚动到底部
-     * 每次 messages 数组更新时都将滚动区域定位到最新消息
-     */
     useEffect(() => {
         scrollToBottom();
     }, [messages]);
 
-    /**
-     * 副作用：定时刷新消息（仅对 active 状态的问诊生效）
-     *
-     * 轮询机制：
-     * - 每 5 秒调用 refreshMessages 拉取最新消息
-     * - 问诊结束后（status !== 'active'）自动清除定时器
-     * - 避免对已结束的会话浪费网络请求
-     */
     useEffect(() => {
         if (consultation && consultation.status === 'active') {
             const interval = setInterval(() => {
@@ -111,17 +88,12 @@ const Consultation = () => {
             }, 5000);
             return () => clearInterval(interval);
         }
-    }, [consultation]);
+    }, [consultation?._id, consultation?.status]);
 
-    /**
-     * 获取医生信息（用于新问诊场景）
-     *
-     * 调用接口：GET /api/doctors/{doctorId}
-     * 返回数据：{ success: true, data: Doctor }
-     */
-    const fetchDoctor = async (doctorId) => {
+    const fetchDoctor = async (targetDoctorId) => {
         try {
-            const res = await doctorsAPI.getDoctorById(doctorId);
+            setLoading(true);
+            const res = await doctorsAPI.getDoctorById(targetDoctorId);
             if (res.data.success) {
                 setDoctor(res.data.data);
             }
@@ -132,16 +104,35 @@ const Consultation = () => {
         }
     };
 
-    /**
-     * 获取已有问诊详情（用于继续问诊场景）
-     *
-     * 调用接口：GET /api/consultations/{consultationId}
-     * 返回数据：{ success: true, data: { doctor, messages, status, ... } }
-     *
-     * 同时设置 doctor、consultation 和 messages 三个状态
-     */
+    const fetchPendingOrder = async (targetOrderId) => {
+        try {
+            setLoading(true);
+            const res = await ordersAPI.getOrderById(targetOrderId);
+            if (res.data.success) {
+                const ord = res.data.data;
+                setDoctor(ord.doctor);
+                if (ord.status === 'paid' && ord.consultation) {
+                    const cId = ord.consultation._id || ord.consultation;
+                    navigate(`/consultation/${cId}`, { replace: true });
+                    return;
+                }
+                setInitialSymptoms(ord.symptoms || '');
+                setAddonCode(ord.addonCode || 'none');
+                setPendingOrder(ord);
+                if (ord.status === 'pending') {
+                    setShowCheckoutModal(true);
+                }
+            }
+        } catch (error) {
+            console.error('获取待支付订单失败:', error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
     const fetchConsultation = async (consultationId) => {
         try {
+            setLoading(true);
             const res = await doctorsAPI.getConsultationById(consultationId);
             if (res.data.success) {
                 setConsultation(res.data.data);
@@ -155,16 +146,13 @@ const Consultation = () => {
         }
     };
 
-    /**
-     * 刷新消息列表（用于轮询和发送后更新）
-     * 仅在 consultation 存在时调用，避免无效请求
-     */
     const refreshMessages = async () => {
         if (!consultation?._id) return;
         try {
             const res = await doctorsAPI.getConsultationById(consultation._id);
             if (res.data.success) {
                 setMessages(res.data.data.messages || []);
+                setConsultation(res.data.data);
             }
         } catch (error) {
             console.error('刷新消息失败:', error);
@@ -172,69 +160,58 @@ const Consultation = () => {
     };
 
     /**
-     * 发起新问诊
-     *
-     * 前置条件：initialSymptoms 不为空
-     * 调用接口：POST /api/consultations
-     * 请求体：{ doctorId, symptoms: initialSymptoms }
-     *
-     * 成功后：
-     * 1. 将新建的问诊记录存入状态
-     * 2. 更新 URL 为 /consultation/{newId}（replace 模式不产生历史记录）
-     * 3. 进入聊天界面
+     * 下单并弹出模拟收银台
      */
-    const startConsultation = async () => {
-        if (!initialSymptoms.trim()) return;
+    const handleCreateOrderAndPay = async () => {
+        if (!initialSymptoms.trim() || !doctor) return;
         try {
             setSending(true);
-            const res = await doctorsAPI.createConsultation({
-                doctorId,
-                symptoms: initialSymptoms
+            const res = await ordersAPI.createOrder({
+                doctorId: doctor._id,
+                symptoms: initialSymptoms.trim(),
+                addonCode,
+                source: urlSource
             });
             if (res.data.success) {
-                const newConsultation = res.data.data;
-                setConsultation(newConsultation);
-                setMessages(newConsultation.messages || []);
-                navigate(`/consultation/${newConsultation._id}`, { replace: true });
+                setPendingOrder(res.data.data);
+                setShowCheckoutModal(true);
             }
         } catch (error) {
-            console.error('创建问诊失败:', error);
-            alert('创建问诊失败，请重试');
+            console.error('创建订单失败:', error);
+            alert(error.response?.data?.message || '下单失败，请重试');
         } finally {
             setSending(false);
         }
     };
 
-    /**
-     * 发送消息（支持乐观更新）
-     *
-     * 流程：
-     * 1. 立即清空输入框，将待发送消息加入消息列表（乐观更新）
-     * 2. 调用接口 POST /api/consultations/{id}/messages
-     * 3. 4 秒后调用 refreshMessages 获取医生回复
-     *
-     * 乐观更新优点：用户感知延迟小，消息"秒发"
-     */
+    const handleOrderPaid = (data) => {
+        setShowCheckoutModal(false);
+        if (data?.consultation?._id) {
+            const newConsultation = data.consultation;
+            setConsultation(newConsultation);
+            setMessages(newConsultation.messages || []);
+            navigate(`/consultation/${newConsultation._id}`, { replace: true });
+        }
+    };
+
     const sendMessage = async () => {
         if (!inputMessage.trim() || sending) return;
 
         const messageContent = inputMessage.trim();
         setInputMessage('');
 
-        /** 构造乐观消息：发送时立即显示，后端返回后会被刷新覆盖 */
         const optimisticMessage = {
             sender: 'user',
             content: messageContent,
             type: 'text',
             createdAt: new Date().toISOString()
         };
-        setMessages(prev => [...prev, optimisticMessage]);
+        setMessages((prev) => [...prev, optimisticMessage]);
 
         try {
             setSending(true);
             await doctorsAPI.sendMessage(consultation._id, messageContent);
-            /** 等待 4 秒后刷新，以获取医生的异步回复 */
-            setTimeout(refreshMessages, 4000);
+            setTimeout(refreshMessages, 3500);
         } catch (error) {
             console.error('发送消息失败:', error);
         } finally {
@@ -242,38 +219,60 @@ const Consultation = () => {
         }
     };
 
-    /**
-     * 结束问诊
-     *
-     * 调用接口：PUT /api/consultations/{id}/complete
-     * 成功后：将本地问诊状态更新为 completed，关闭确认弹窗
-     */
     const endConsultation = async () => {
         try {
-            await doctorsAPI.completeConsultation(consultation._id);
-            setConsultation(prev => ({ ...prev, status: 'completed' }));
+            const res = await doctorsAPI.completeConsultation(consultation._id);
+            setConsultation((prev) => ({
+                ...prev,
+                status: 'completed',
+                completedAt: res.data?.data?.completedAt || new Date().toISOString()
+            }));
             setShowEndModal(false);
+            setShowRateModal(true);
         } catch (error) {
             console.error('结束问诊失败:', error);
         }
     };
 
-    /** 将消息滚动区域自动定位到底部 */
+    const toggleRatingTag = (tag) => {
+        setRatingTags((prev) =>
+            prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
+        );
+    };
+
+    const submitRating = async () => {
+        if (!consultation?._id) return;
+        try {
+            setSubmittingRating(true);
+            const res = await doctorsAPI.rateConsultation(consultation._id, {
+                score: ratingScore,
+                tags: ratingTags,
+                comment: ratingComment
+            });
+            if (res.data.success) {
+                setConsultation((prev) => ({
+                    ...prev,
+                    rating: res.data.data.rating
+                }));
+                setShowRateModal(false);
+            }
+        } catch (error) {
+            alert(error.response?.data?.message || '提交评价失败，请重试');
+        } finally {
+            setSubmittingRating(false);
+        }
+    };
+
     const scrollToBottom = () => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     };
 
-    /**
-     * 格式化时间显示
-     * @param {string} dateString - ISO 格式的日期字符串
-     * @returns {string} 格式化为 HH:mm 的时间字符串
-     */
     const formatTime = (dateString) => {
+        if (!dateString) return '';
         const date = new Date(dateString);
         return date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
     };
 
-    /** 初始加载中状态 */
     if (loading) {
         return (
             <div className="min-h-screen flex items-center justify-center">
@@ -282,39 +281,62 @@ const Consultation = () => {
         );
     }
 
-    /**
-     * 分支一：新问诊 - 症状填写页
-     *
-     * 显示医生信息卡片 + 症状描述表单
-     * 用户填写症状后点击"开始问诊"触发 startConsultation
-     */
+    // 分支一：新问诊 - 主诉填写与服务下单页
     if (isNewConsultation && doctor && !consultation) {
+        const baseFee = Number(doctor.consultationFee || 0);
+        const addonFee = addonCode === 'care_pack' ? 19.9 : 0;
+        const totalFee = Number((baseFee + addonFee).toFixed(2));
+        const hasConversionContext = Boolean(urlConstitution || urlSymptoms || urlContext);
+
         return (
-            <div className="min-h-screen bg-gray-50">
+            <div className="min-h-screen bg-gray-50 pb-16">
                 {/* 顶部导航栏 */}
                 <div className="bg-white border-b sticky top-0 z-10">
-                    <div className="flex items-center gap-3 p-4">
+                    <div className="max-w-3xl mx-auto flex items-center gap-3 p-4">
                         <button onClick={() => navigate(-1)} className="p-2 hover:bg-gray-100 rounded-full">
                             <ArrowLeft className="w-5 h-5" />
                         </button>
                         <div className="flex-1">
-                            <h1 className="font-bold">向 {doctor.name} {doctor.title} 问诊</h1>
-                            <p className="text-sm text-gray-500">{doctor.hospital}</p>
+                            <h1 className="font-bold flex items-center gap-2">
+                                向 {doctor.name} {doctor.title} 发起 AI 预问诊
+                            </h1>
+                            <p className="text-sm text-gray-500">{doctor.hospital} · {doctor.department}</p>
                         </div>
+                        <Link to="/my-orders" className="text-xs text-emerald-600 hover:underline flex items-center gap-1">
+                            <Receipt className="w-3.5 h-3.5" />
+                            我的订单
+                        </Link>
                     </div>
                 </div>
 
-                {/* 医生信息卡片 */}
-                <div className="p-4">
-                    <div className="bg-white rounded-xl p-4 shadow-sm">
-                        <div className="flex gap-4 mb-4">
-                            <img src={doctor.avatar} alt={doctor.name} className="w-16 h-16 rounded-xl" />
-                            <div>
-                                <h3 className="font-bold text-lg">{doctor.name}</h3>
+                <div className="max-w-3xl mx-auto p-4 space-y-4">
+                    {/* AI 预问诊模式清晰标识 */}
+                    <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3">
+                        <Bot className="w-5 h-5 text-amber-600 mt-0.5 flex-shrink-0" />
+                        <div className="text-xs text-amber-900 leading-relaxed">
+                            <span className="font-bold">AI 预问诊服务说明：</span>
+                            下单后将进入智能预问诊室，由系统 AI 助手先协助整理您的体质与主诉资料并给出日常调护参考；演示环境支付流程为模拟下单，不会发生真实扣款。
+                        </div>
+                    </div>
+
+                    {/* 医生信息卡片 */}
+                    <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+                        <div className="flex gap-4 mb-3">
+                            <img src={doctor.avatar} alt={doctor.name} className="w-16 h-16 rounded-xl object-cover" />
+                            <div className="flex-1">
+                                <div className="flex items-center justify-between">
+                                    <h3 className="font-bold text-lg">{doctor.name}</h3>
+                                    <span className={`text-xs px-2.5 py-0.5 rounded-full ${
+                                        doctor.isOnline
+                                            ? 'bg-emerald-50 text-emerald-700'
+                                            : 'bg-gray-100 text-gray-500'
+                                    }`}>
+                                        {doctor.isOnline ? '在线接诊' : '离线 · 支持 AI 预问诊留单'}
+                                    </span>
+                                </div>
                                 <p className="text-sm text-gray-500">{doctor.title} · {doctor.hospital}</p>
-                                {/* 擅长领域标签，最多显示 3 个 */}
-                                <div className="flex gap-2 mt-2">
-                                    {doctor.specialties.slice(0, 3).map((s, i) => (
+                                <div className="flex flex-wrap gap-1.5 mt-2">
+                                    {doctor.specialties?.slice(0, 4).map((s, i) => (
                                         <span key={i} className="text-xs px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded">
                                             {s}
                                         </span>
@@ -325,139 +347,245 @@ const Consultation = () => {
                         <p className="text-sm text-gray-600 line-clamp-3">{doctor.introduction}</p>
                     </div>
 
+                    {/* 转化上下文提示 */}
+                    {hasConversionContext && (
+                        <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 text-sm text-emerald-800 flex items-center gap-2">
+                            <Sparkles className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                            <span>
+                                已自动带入您在【{SOURCE_LABELS[urlSource] || '站内'}】的相关记录，您可在下方继续补充或微调描述。
+                            </span>
+                        </div>
+                    )}
+
+                    {/* 服务方案选择 */}
+                    <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 space-y-3">
+                        <h3 className="font-bold text-gray-800 flex items-center gap-2">
+                            <CreditCard className="w-5 h-5 text-emerald-600" />
+                            选择咨询服务方案
+                        </h3>
+
+                        <div className="grid sm:grid-cols-2 gap-3">
+                            <button
+                                type="button"
+                                onClick={() => setAddonCode('none')}
+                                className={`p-4 rounded-2xl border-2 text-left transition ${
+                                    addonCode === 'none'
+                                        ? 'border-emerald-500 bg-emerald-50/40'
+                                        : 'border-gray-100 hover:border-gray-200'
+                                }`}
+                            >
+                                <div className="flex items-center justify-between mb-1">
+                                    <span className="font-bold text-gray-800">标准 AI 预问诊</span>
+                                    <span className="font-bold text-emerald-600">
+                                        {baseFee === 0 ? '免费' : `¥${baseFee}`}
+                                    </span>
+                                </div>
+                                <p className="text-xs text-gray-500">
+                                    包含主诉采集、症状脉络整理及基础养生方向指引
+                                </p>
+                            </button>
+
+                            <button
+                                type="button"
+                                onClick={() => setAddonCode('care_pack')}
+                                className={`p-4 rounded-2xl border-2 text-left transition relative ${
+                                    addonCode === 'care_pack'
+                                        ? 'border-amber-500 bg-amber-50/40'
+                                        : 'border-gray-100 hover:border-gray-200'
+                                }`}
+                            >
+                                <span className="absolute -top-2.5 right-3 px-2 py-0.5 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[10px] font-bold rounded-full">
+                                    推荐增值服务
+                                </span>
+                                <div className="flex items-center justify-between mb-1">
+                                    <span className="font-bold text-gray-800">深度调理方案包</span>
+                                    <span className="font-bold text-amber-600">
+                                        {baseFee === 0 ? '¥19.9' : `¥${(baseFee + 19.9).toFixed(1)}`}
+                                    </span>
+                                </div>
+                                <p className="text-xs text-gray-500">
+                                    在预问诊基础上，附带饮食起居重点梳理与完整存档标签（+¥19.9）
+                                </p>
+                            </button>
+                        </div>
+                    </div>
+
                     {/* 症状描述表单 */}
-                    <div className="bg-white rounded-xl p-4 shadow-sm mt-4">
+                    <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
                         <h3 className="font-bold mb-3 flex items-center gap-2">
                             <AlertCircle className="w-5 h-5 text-emerald-600" />
-                            请描述您的症状
+                            请描述您的症状与诉求
                         </h3>
                         <textarea
                             value={initialSymptoms}
                             onChange={(e) => setInitialSymptoms(e.target.value)}
-                            placeholder={"请详细描述您的症状，包括：\n1. 主要不适部位和感受\n2. 症状持续时间\n3. 是否有其他伴随症状..."}
+                            placeholder={'请详细描述您的症状，包括：\n1. 主要不适部位和感受\n2. 症状持续时间\n3. 是否有其他伴随症状及既往体质情况...'}
                             rows={6}
-                            className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none resize-none"
+                            className="w-full p-3.5 border rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none resize-none text-sm"
                         />
-                        <button
-                            onClick={startConsultation}
-                            disabled={!initialSymptoms.trim() || sending}
-                            className="w-full mt-4 py-3 bg-emerald-600 text-white rounded-lg font-medium disabled:bg-gray-300 flex items-center justify-center gap-2"
-                        >
-                            {sending ? (
-                                <>
-                                    <Loader2 className="w-5 h-5 animate-spin" />
-                                    发起中...
-                                </>
-                            ) : (
-                                '开始问诊'
-                            )}
-                        </button>
+
+                        <div className="mt-4 pt-4 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <div className="text-xs text-gray-400">订单总额（模拟支付）</div>
+                                <div className="text-2xl font-bold text-emerald-600">
+                                    {totalFee === 0 ? '¥0.00（限时义诊）' : `¥${totalFee.toFixed(2)}`}
+                                </div>
+                            </div>
+                            <button
+                                onClick={handleCreateOrderAndPay}
+                                disabled={!initialSymptoms.trim() || sending}
+                                className="sm:w-auto w-full px-8 py-3.5 bg-gradient-to-r from-emerald-500 to-teal-500 text-white rounded-xl font-bold disabled:bg-gray-300 disabled:from-gray-300 disabled:to-gray-300 flex items-center justify-center gap-2 shadow-lg shadow-emerald-200 hover:shadow-xl transition"
+                            >
+                                {sending ? (
+                                    <>
+                                        <Loader2 className="w-5 h-5 animate-spin" />
+                                        创建订单中...
+                                    </>
+                                ) : totalFee === 0 ? (
+                                    '确认下单并开启问诊'
+                                ) : (
+                                    `提交订单并去支付 (¥${totalFee.toFixed(2)})`
+                                )}
+                            </button>
+                        </div>
                     </div>
                 </div>
+
+                <PaymentCheckoutModal
+                    isOpen={showCheckoutModal}
+                    order={pendingOrder}
+                    onClose={() => setShowCheckoutModal(false)}
+                    onPaid={handleOrderPaid}
+                />
             </div>
         );
     }
 
-    /**
-     * 分支二：问诊聊天界面
-     *
-     * 包含：顶部状态栏、消息列表、输入框、结束确认弹窗
-     */
+    // 分支二：问诊聊天界面
     return (
         <div className="min-h-screen bg-gray-100 flex flex-col">
-            {/* 顶部导航栏：返回按钮 + 医生信息 + 结束按钮 */}
+            {/* 顶部导航栏 */}
             <div className="bg-white border-b sticky top-0 z-10">
-                <div className="flex items-center gap-3 p-4">
+                <div className="max-w-4xl mx-auto flex items-center gap-3 p-4">
                     <button onClick={() => navigate('/doctors')} className="p-2 hover:bg-gray-100 rounded-full">
                         <ArrowLeft className="w-5 h-5" />
                     </button>
-                    <div className="flex-1 flex items-center gap-3">
-                        <img src={doctor?.avatar} alt="" className="w-10 h-10 rounded-full" />
-                        <div>
-                            <h1 className="font-bold">{doctor?.name} {doctor?.title}</h1>
-                            <p className="text-xs text-gray-500 flex items-center gap-1">
+                    <div className="flex-1 flex items-center gap-3 min-w-0">
+                        <img src={doctor?.avatar} alt="" className="w-10 h-10 rounded-full flex-shrink-0" />
+                        <div className="min-w-0">
+                            <div className="flex items-center gap-2 flex-wrap">
+                                <h1 className="font-bold truncate">{doctor?.name} {doctor?.title}</h1>
+                                <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-100 text-amber-800 inline-flex items-center gap-1">
+                                    <Bot className="w-3 h-3" />
+                                    AI 预问诊
+                                </span>
+                                {consultation?.addonCode === 'care_pack' && (
+                                    <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-100 text-emerald-700">
+                                        深度调理包
+                                    </span>
+                                )}
+                            </div>
+                            <p className="text-xs text-gray-500 flex items-center gap-2 mt-0.5">
                                 {consultation?.status === 'active' ? (
-                                    <>
-                                        <span className="w-2 h-2 bg-green-500 rounded-full"></span>
-                                        问诊中
-                                    </>
+                                    <span className="flex items-center gap-1 text-emerald-600">
+                                        <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                                        预问诊进行中
+                                    </span>
+                                ) : consultation?.status === 'cancelled' ? (
+                                    <span className="text-red-500">已退款/取消</span>
                                 ) : (
-                                    <>
+                                    <span className="flex items-center gap-1 text-gray-500">
                                         <CheckCircle className="w-3 h-3 text-gray-400" />
                                         已结束
-                                    </>
+                                    </span>
+                                )}
+                                {consultation?.order?.orderNo && (
+                                    <span className="text-gray-400 font-mono">· {consultation.order.orderNo}</span>
                                 )}
                             </p>
                         </div>
                     </div>
-                    {/* 仅 active 状态显示结束按钮 */}
                     {consultation?.status === 'active' && (
                         <button
                             onClick={() => setShowEndModal(true)}
-                            className="text-sm text-gray-500 hover:text-red-500"
+                            className="text-sm px-3 py-1.5 rounded-lg border border-red-200 text-red-500 hover:bg-red-50 transition"
                         >
-                            结束问诊
+                            结束并评价
                         </button>
                     )}
+                </div>
+
+                {/* 固定 AI 预问诊安全提示条 */}
+                <div className="bg-amber-50/90 border-t border-amber-100 px-4 py-2">
+                    <div className="max-w-4xl mx-auto flex items-center gap-2 text-xs text-amber-800">
+                        <ShieldCheck className="w-4 h-4 text-amber-600 flex-shrink-0" />
+                        <span>
+                            当前为 <strong>AI 预问诊辅助演示模式</strong>：由智能助手收集病史与提供日常调护建议，内容仅作健康参考，不替代执业医师线下面诊及处方。
+                        </span>
+                    </div>
                 </div>
             </div>
 
             {/* 消息列表区域 */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4">
-                {messages.map((message, index) => (
-                    <motion.div
-                        key={index}
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className={`flex ${message.sender === 'user' ? 'justify-end' : 'justify-start'}`}
-                    >
-                        <div className={`flex gap-2 max-w-[80%] ${message.sender === 'user' ? 'flex-row-reverse' : ''}`}>
-                            {/* 头像：用户使用 ui-avatars 生成，医生使用实际头像 */}
-                            <img
-                                src={message.sender === 'user'
-                                    ? `https://ui-avatars.com/api/?name=${user?.username || 'U'}&background=10b981&color=fff`
-                                    : doctor?.avatar
-                                }
-                                alt=""
-                                className="w-8 h-8 rounded-full flex-shrink-0"
-                            />
-                            <div>
-                                {/* 消息气泡：用户消息绿色居右，医生消息白色居左 */}
-                                <div className={`p-3 rounded-2xl ${
-                                    message.sender === 'user'
-                                        ? 'bg-emerald-600 text-white rounded-br-sm'
-                                        : 'bg-white text-gray-800 rounded-bl-sm shadow-sm'
-                                }`}>
-                                    <p className="whitespace-pre-wrap text-sm">{message.content}</p>
+            <div className="flex-1 overflow-y-auto p-4">
+                <div className="max-w-4xl mx-auto space-y-4">
+                    {messages.map((message, index) => (
+                        <motion.div
+                            key={index}
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            className={`flex ${message.sender === 'user' ? 'justify-end' : 'justify-start'}`}
+                        >
+                            <div className={`flex gap-2 max-w-[82%] ${message.sender === 'user' ? 'flex-row-reverse' : ''}`}>
+                                <img
+                                    src={message.sender === 'user'
+                                        ? `https://ui-avatars.com/api/?name=${user?.username || 'U'}&background=10b981&color=fff`
+                                        : doctor?.avatar
+                                    }
+                                    alt=""
+                                    className="w-8 h-8 rounded-full flex-shrink-0"
+                                />
+                                <div>
+                                    {message.sender === 'doctor' && (
+                                        <div className="text-[11px] text-amber-700 font-medium mb-1 flex items-center gap-1">
+                                            <Bot className="w-3 h-3" />
+                                            AI 预问诊助手（{doctor?.name}）
+                                        </div>
+                                    )}
+                                    <div className={`p-3.5 rounded-2xl ${
+                                        message.sender === 'user'
+                                            ? 'bg-emerald-600 text-white rounded-br-sm'
+                                            : 'bg-white text-gray-800 rounded-bl-sm shadow-sm border border-gray-100'
+                                    }`}>
+                                        <p className="whitespace-pre-wrap text-sm leading-relaxed">{message.content}</p>
+                                    </div>
+                                    <p className={`text-xs text-gray-400 mt-1 ${message.sender === 'user' ? 'text-right' : ''}`}>
+                                        {formatTime(message.createdAt)}
+                                    </p>
                                 </div>
-                                {/* 时间戳 */}
-                                <p className={`text-xs text-gray-400 mt-1 ${message.sender === 'user' ? 'text-right' : ''}`}>
-                                    {formatTime(message.createdAt)}
-                                </p>
                             </div>
-                        </div>
-                    </motion.div>
-                ))}
-                {/* 滚动定位锚点 */}
-                <div ref={messagesEndRef} />
+                        </motion.div>
+                    ))}
+                    <div ref={messagesEndRef} />
+                </div>
             </div>
 
-            {/* 输入框区域：仅 active 状态显示输入框，否则显示结束提示 */}
+            {/* 底部区域：输入区 / 结束与评价区 */}
             {consultation?.status === 'active' ? (
                 <div className="bg-white border-t p-4">
-                    <div className="flex gap-2">
+                    <div className="max-w-4xl mx-auto flex gap-2">
                         <input
                             type="text"
                             value={inputMessage}
                             onChange={(e) => setInputMessage(e.target.value)}
                             onKeyPress={(e) => e.key === 'Enter' && sendMessage()}
-                            placeholder="输入消息..."
-                            className="flex-1 px-4 py-2 border rounded-full focus:ring-2 focus:ring-emerald-500 outline-none"
+                            placeholder="补充描述您的症状、持续时间或生活习惯..."
+                            className="flex-1 px-4 py-2.5 border rounded-full focus:ring-2 focus:ring-emerald-500 outline-none text-sm"
                         />
                         <button
                             onClick={sendMessage}
                             disabled={!inputMessage.trim() || sending}
-                            className="p-3 bg-emerald-600 text-white rounded-full disabled:bg-gray-300"
+                            className="p-3 bg-emerald-600 text-white rounded-full disabled:bg-gray-300 hover:bg-emerald-700 transition"
                         >
                             {sending ? (
                                 <Loader2 className="w-5 h-5 animate-spin" />
@@ -468,8 +596,64 @@ const Consultation = () => {
                     </div>
                 </div>
             ) : (
-                <div className="bg-gray-200 p-4 text-center text-gray-500">
-                    问诊已结束
+                <div className="bg-white border-t p-5">
+                    <div className="max-w-4xl mx-auto">
+                        {consultation?.status === 'completed' && consultation?.rating?.ratedAt ? (
+                            <div className="bg-emerald-50 border border-emerald-100 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div>
+                                    <div className="flex items-center gap-2 mb-1">
+                                        <span className="font-bold text-emerald-800 text-sm">您的服务评价</span>
+                                        <div className="flex items-center gap-0.5">
+                                            {[1, 2, 3, 4, 5].map((s) => (
+                                                <Star
+                                                    key={s}
+                                                    className={`w-4 h-4 ${
+                                                        s <= consultation.rating.score
+                                                            ? 'fill-yellow-400 text-yellow-400'
+                                                            : 'text-gray-300'
+                                                    }`}
+                                                />
+                                            ))}
+                                        </div>
+                                    </div>
+                                    {consultation.rating.tags?.length > 0 && (
+                                        <div className="flex flex-wrap gap-1.5 mb-1">
+                                            {consultation.rating.tags.map((t, i) => (
+                                                <span key={i} className="px-2 py-0.5 bg-white text-emerald-700 text-xs rounded-full border border-emerald-200">
+                                                    {t}
+                                                </span>
+                                            ))}
+                                        </div>
+                                    )}
+                                    {consultation.rating.comment && (
+                                        <p className="text-xs text-gray-600">{consultation.rating.comment}</p>
+                                    )}
+                                </div>
+                                <Link
+                                    to="/doctors"
+                                    className="px-4 py-2 bg-emerald-600 text-white text-sm rounded-xl font-medium text-center hover:bg-emerald-700 transition"
+                                >
+                                    返回名医列表
+                                </Link>
+                            </div>
+                        ) : consultation?.status === 'completed' ? (
+                            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-amber-50 border border-amber-100 rounded-2xl p-4">
+                                <div>
+                                    <p className="font-bold text-amber-900 text-sm">本次 AI 预问诊已结束</p>
+                                    <p className="text-xs text-amber-700">欢迎为本次服务打分，帮助我们与医师团队持续改进体验</p>
+                                </div>
+                                <button
+                                    onClick={() => setShowRateModal(true)}
+                                    className="px-5 py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-sm font-bold rounded-xl shadow hover:shadow-md transition flex items-center gap-1.5"
+                                >
+                                    <Star className="w-4 h-4" />
+                                    立即评价服务
+                                </button>
+                            </div>
+                        ) : (
+                            <div className="text-center text-gray-500 text-sm">当前问诊已关闭</div>
+                        )}
+                    </div>
                 </div>
             )}
 
@@ -488,20 +672,112 @@ const Consultation = () => {
                             exit={{ scale: 0.9 }}
                             className="bg-white rounded-2xl p-6 w-full max-w-sm"
                         >
-                            <h3 className="text-lg font-bold mb-2">确认结束问诊？</h3>
-                            <p className="text-gray-600 mb-4">结束后将无法继续发送消息</p>
+                            <h3 className="text-lg font-bold mb-2">确认结束本次问诊？</h3>
+                            <p className="text-gray-600 text-sm mb-4">结束后将保存本次对话记录并进入服务评价环节。</p>
                             <div className="flex gap-3">
                                 <button
                                     onClick={() => setShowEndModal(false)}
                                     className="flex-1 py-2 text-gray-600 hover:bg-gray-100 rounded-lg"
                                 >
-                                    取消
+                                    继续沟通
                                 </button>
                                 <button
                                     onClick={endConsultation}
-                                    className="flex-1 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600"
+                                    className="flex-1 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 font-medium"
                                 >
-                                    确认结束
+                                    结束并评价
+                                </button>
+                            </div>
+                        </motion.div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
+            {/* 服务评价弹窗 */}
+            <AnimatePresence>
+                {showRateModal && (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="fixed inset-0 bg-black/55 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+                    >
+                        <motion.div
+                            initial={{ scale: 0.92, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            exit={{ scale: 0.92, opacity: 0 }}
+                            className="bg-white rounded-3xl p-6 w-full max-w-md shadow-2xl"
+                        >
+                            <h3 className="text-xl font-bold text-gray-800 text-center">为本次预问诊服务评分</h3>
+                            <p className="text-xs text-gray-500 text-center mt-1">
+                                您的评价将同步更新 {doctor?.name} 的平台综合口碑评分
+                            </p>
+
+                            {/* 星级选择 */}
+                            <div className="flex items-center justify-center gap-2 my-5">
+                                {[1, 2, 3, 4, 5].map((score) => (
+                                    <button
+                                        key={score}
+                                        type="button"
+                                        onClick={() => setRatingScore(score)}
+                                        className="p-1 transition-transform hover:scale-110"
+                                    >
+                                        <Star
+                                            className={`w-9 h-9 ${
+                                                score <= ratingScore
+                                                    ? 'fill-yellow-400 text-yellow-400'
+                                                    : 'text-gray-200'
+                                            }`}
+                                        />
+                                    </button>
+                                ))}
+                            </div>
+
+                            {/* 快捷标签 */}
+                            <div className="flex flex-wrap gap-2 justify-center mb-4">
+                                {RATING_TAGS.map((tag) => {
+                                    const active = ratingTags.includes(tag);
+                                    return (
+                                        <button
+                                            key={tag}
+                                            type="button"
+                                            onClick={() => toggleRatingTag(tag)}
+                                            className={`px-3 py-1 rounded-full text-xs border transition ${
+                                                active
+                                                    ? 'bg-emerald-50 border-emerald-500 text-emerald-700 font-medium'
+                                                    : 'bg-gray-50 border-gray-200 text-gray-600'
+                                            }`}
+                                        >
+                                            {tag}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+
+                            <textarea
+                                value={ratingComment}
+                                onChange={(e) => setRatingComment(e.target.value)}
+                                placeholder="写下您的使用体验或建议（选填）..."
+                                rows={3}
+                                className="w-full p-3 border rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none resize-none"
+                            />
+
+                            <div className="flex gap-3 mt-5">
+                                <button
+                                    type="button"
+                                    onClick={() => setShowRateModal(false)}
+                                    className="flex-1 py-2.5 border border-gray-200 text-gray-600 rounded-xl text-sm"
+                                >
+                                    稍后评价
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={submitRating}
+                                    disabled={submittingRating}
+                                    className="flex-[1.4] py-2.5 bg-gradient-to-r from-emerald-500 to-teal-500 text-white rounded-xl text-sm font-bold shadow hover:shadow-md transition flex items-center justify-center gap-2 disabled:opacity-60"
+                                >
+                                    {submittingRating && <Loader2 className="w-4 h-4 animate-spin" />}
+                                    提交评价
                                 </button>
                             </div>
                         </motion.div>

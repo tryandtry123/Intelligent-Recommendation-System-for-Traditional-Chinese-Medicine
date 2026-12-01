@@ -8,20 +8,29 @@ export default {
         extend: {
             colors: {
                 primary: {
-                    DEFAULT: '#2C5F2D',
-                    light: '#4A7C4B',
+                    DEFAULT: '#234F2D',
+                    light: '#3E7249',
+                    dark: '#16351D',
                 },
-                secondary: '#97BC62',
-                accent: '#D4A373',
+                secondary: '#84A968',
+                accent: {
+                    DEFAULT: '#C49152',
+                    light: '#E6C79C',
+                    dark: '#9B6C33',
+                },
                 bg: {
-                    DEFAULT: '#FDFCF5',
-                    soft: '#F2F0E6',
+                    DEFAULT: '#FAF7F0',
+                    soft: '#F1ECE1',
+                },
+                ink: {
+                    DEFAULT: '#1B241E',
+                    muted: '#5A655D',
                 },
                 surface: '#FFFFFF',
             },
             fontFamily: {
-                sans: ['Inter', 'system-ui', 'sans-serif'],
-                serif: ['Noto Serif SC', 'serif'],
+                sans: ['Inter', 'PingFang SC', 'Microsoft YaHei', 'system-ui', 'sans-serif'],
+                serif: ['Noto Serif SC', 'Source Han Serif SC', 'STSong', 'serif'],
             },
             // 适老化字体大小
             fontSize: {

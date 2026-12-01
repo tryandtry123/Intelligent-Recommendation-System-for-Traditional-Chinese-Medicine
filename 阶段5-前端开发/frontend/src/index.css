@@ -4,148 +4,178 @@
 @tailwind utilities;
 
 /**
- * 全局样式系统设计
- * 
+ * 全局样式系统设计 — 「新中式本草雅集 · Neo-Chinese Apothecary」
+ *
  * 核心理念：
- * 1. 中医药文化美学：采用宣纸白、深苔绿等自然色调，配合衬线体营造文化底蕴。
- * 2. 适老化交互：充分考虑中老年用户群体，增强色彩对比度，扩大点击区域，内置大字号体系。
- * 3. 现代交互动效：包含骨架屏流光效果、淡入淡出、卡片悬浮等主流 Web 交互体验。
+ * 1. 中医药文化美学：采用温润宣纸白(#FAF7F0)、松烟黛绿(#234F2D)与玉竹琥珀金(#C49152)，配合思源宋体呈现典雅书卷气息。
+ * 2. 适老化交互：保留大字号、高对比度与 48px+ 最小触控区域。
+ * 3. Tailwind 层级隔离：将基础排版置于 @layer base，确保 text-white 等工具类可正常覆盖默认色。
  */
 
 :root {
-  /* 核心调色板 - 中医药启发色 (TCM Inspired) */
-  --color-primary: #2C5F2D;       /* 深苔绿：代表沉稳、健康与传统草药 */
-  --color-primary-light: #4A7C4B; /* 亮苔绿：用于悬浮状态或次要背景 */
-  --color-secondary: #97BC62;     /* 嫩芽绿：代表生机、活力与自然 */
-  --color-accent: #D4A373;        /* 枯木褐：用于点缀，增加温暖感 */
+  /* 核心调色板 */
+  --color-primary: #234F2D;       /* 松烟黛绿：沉稳、生机与传统本草 */
+  --color-primary-light: #3E7249; /* 亮苔绿 */
+  --color-primary-dark: #16351D;  /* 深林绿 */
+  --color-secondary: #84A968;     /* 艾草青 */
+  --color-accent: #C49152;        /* 玉竹琥珀金 */
 
   /* 页面背景体系 */
-  --color-bg: #FDFCF5;           /* 宣纸白：模拟中医古籍背景色，柔和不刺眼 */
-  --color-bg-soft: #F2F0E6;      /* 浅米色：用于区分模块背景 */
-  --color-surface: #FFFFFF;      /* 纯白色：用于卡片背景，增强内容层次感 */
+  --color-bg: #FAF7F0;            /* 宣纸白 */
+  --color-bg-soft: #F1ECE1;       /* 素笺米 */
+  --color-surface: #FFFFFF;
 
-  /* 适老化色彩增强（WCAG 标准：提高文本可读性） */
-  --color-text-main: #1a1a1a;    /* 核心正文：极高对比度的深黑 */
-  --color-text-light: #4a5568;   /* 辅助文字：深灰色，保持清晰度 */
-  --color-text-inverse: #FFFFFF; /* 反白文字：用于有色背景上的按钮等 */
+  /* 文字色彩 */
+  --color-text-main: #1B241E;
+  --color-text-light: #5A655D;
+  --color-text-inverse: #FFFFFF;
 
-  /* 适老化字体体系（比标准网站大 20% 左右，提升阅读舒适度） */
-  --font-size-base: 18px;        /* 默认正文大小 */
-  --font-size-lg: 20px;          /* 列表标题或重点信息 */
-  --font-size-xl: 24px;          /* 小标题 */
-  --font-size-2xl: 28px;         /* 页面主标题 */
-
-  /* Web 内容无障碍指南 (WCAG) 要求的最小触摸区域限制 (48px) */
+  /* 适老化字体体系 */
+  --font-size-base: 18px;
+  --font-size-lg: 20px;
+  --font-size-xl: 24px;
+  --font-size-2xl: 28px;
   --min-touch-target: 48px;
 
-  /* 阴影与玻璃拟态 (Shadows & Glassmorphism) */
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  /* 阴影与玻璃拟态 */
+  --shadow-sm: 0 2px 6px -1px rgb(23 53 29 / 0.05);
+  --shadow-md: 0 6px 14px -3px rgb(23 53 29 / 0.08), 0 2px 6px -2px rgb(23 53 29 / 0.04);
+  --shadow-lg: 0 14px 28px -6px rgb(23 53 29 / 0.1), 0 4px 10px -4px rgb(23 53 29 / 0.05);
+  --shadow-xl: 0 24px 48px -12px rgb(23 53 29 / 0.14);
 
-  /* 玻璃拟态配置：用于现代化的 UI 效果 */
-  --glass-bg: rgba(255, 255, 255, 0.7);
-  --glass-border: rgba(255, 255, 255, 0.5);
-  --glass-blur: 12px;
+  --glass-bg: rgba(255, 255, 255, 0.86);
+  --glass-border: rgba(35, 79, 45, 0.09);
+  --glass-blur: 14px;
 
-  /* 间距与圆角 */
-  --radius-sm: 0.375rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 1rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.25rem;
   --radius-full: 9999px;
 
-  /* 全局过渡效果动画曲线 */
-  --transition-base: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-base: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+@layer base {
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: 'Inter', 'PingFang SC', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+    background-color: var(--color-bg);
+    color: var(--color-text-main);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(132, 169, 104, 0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 90% 10%, rgba(196, 145, 82, 0.07) 0%, transparent 55%);
+    min-height: 100vh;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Noto Serif SC', 'Source Han Serif SC', serif;
+    color: var(--color-primary);
+    line-height: 1.25;
+    font-weight: 700;
+  }
+
+  button {
+    cursor: pointer;
+    border: none;
+    background: none;
+    font-family: inherit;
+  }
+
+  a {
+    text-decoration: none;
+    color: inherit;
+  }
 }
 
-body {
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  background-color: var(--color-bg);
-  color: var(--color-text-main);
-  line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
-  background-image: radial-gradient(circle at 50% 0%, rgba(151, 188, 98, 0.1) 0%, transparent 50%);
-  min-height: 100vh;
+/* 自定义细腻滚动条 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
 }
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  /* 标题使用 Noto Serif SC (思源宋体)，展现中医文化的书卷气息与稳重 */
-  font-family: 'Noto Serif SC', serif;
-  color: var(--color-primary);
-  line-height: 1.2;
-  font-weight: 700;
+::-webkit-scrollbar-track {
+  background: var(--color-bg-soft);
 }
 
-button {
-  cursor: pointer;
-  border: none;
-  background: none;
-  font-family: inherit;
+::-webkit-scrollbar-thumb {
+  background: rgba(35, 79, 45, 0.25);
+  border-radius: 9999px;
 }
 
-a {
-  text-decoration: none;
-  color: inherit;
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(35, 79, 45, 0.45);
 }
 
-/* 通用组件 (Core Components) */
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
 
+/* 通用容器与新中式玻璃卡片 */
 .container {
-  max-width: 1200px;
+  max-width: 1220px;
   margin: 0 auto;
   padding: 0 1.5rem;
 }
 
-/* 玻璃拟态卡片效果 */
 .glass-card {
   background: var(--glass-bg);
   backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-md);
 }
 
-/* 按钮基础类：重点照顾了最小打击面积，防止误触 */
+/* 统一新中式页面顶部横幅 */
+.apothecary-header {
+  background:
+    radial-gradient(circle at 15% 20%, rgba(196, 145, 82, 0.12) 0%, transparent 45%),
+    radial-gradient(circle at 85% 30%, rgba(132, 169, 104, 0.16) 0%, transparent 50%),
+    linear-gradient(180deg, rgba(35, 79, 45, 0.07) 0%, rgba(250, 247, 240, 0.8) 100%);
+  border-bottom: 1px solid rgba(35, 79, 45, 0.08);
+}
+
+/* 按钮体系 */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 1rem 2rem;
-  min-height: var(--min-touch-target); /* 符合 48px 标准 */
+  padding: 0.9rem 1.85rem;
+  min-height: var(--min-touch-target);
   font-size: var(--font-size-base);
   border-radius: var(--radius-md);
   font-weight: 600;
   transition: var(--transition-base);
 }
 
-/* 核心强调色按钮 */
 .btn-primary {
-  background-color: var(--color-primary);
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
   color: var(--color-text-inverse);
-  box-shadow: 0 4px 6px -1px rgba(44, 95, 45, 0.3);
+  box-shadow: 0 8px 20px -4px rgba(35, 79, 45, 0.35);
 }
 
 .btn-primary:hover {
-  background-color: var(--color-primary-light);
   transform: translateY(-2px);
-  box-shadow: 0 10px 15px -3px rgba(44, 95, 45, 0.4);
+  box-shadow: 0 14px 28px -6px rgba(35, 79, 45, 0.45);
 }
 
-/* 描边型辅助按钮 */
 .btn-outline {
-  border: 2px solid var(--color-primary);
+  border: 1.5px solid var(--color-primary);
   color: var(--color-primary);
 }
 
@@ -160,7 +190,6 @@ a {
     opacity: 0;
     transform: translateY(10px);
   }
-
   to {
     opacity: 1;
     transform: translateY(0);
@@ -171,26 +200,21 @@ a {
   animation: fadeIn 0.6s ease-out forwards;
 }
 
-/* Shimmer animation for skeleton loading */
 @keyframes shimmer {
-  0% {
-    background-position: 200% 0;
-  }
-
-  100% {
-    background-position: -200% 0;
-  }
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
 }
 
 .animate-shimmer {
   animation: shimmer 1.5s infinite linear;
 }
 
-
 /* Hero Section */
 .hero-section {
   position: relative;
-  min-height: 100vh;
+  min-height: 92vh;
+  padding-top: 6rem;
+  padding-bottom: 4rem;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -204,87 +228,143 @@ a {
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
+  transform: scale(1.02);
 }
 
 .hero-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg,
-      rgba(20, 40, 20, 0.45) 0%,
-      rgba(20, 40, 20, 0.35) 50%,
-      rgba(20, 40, 20, 0.50) 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(16, 36, 22, 0.68) 0%,
+    rgba(22, 50, 30, 0.48) 55%,
+    rgba(16, 36, 22, 0.72) 100%
+  );
 }
 
 .hero-content {
   position: relative;
   z-index: 10;
   text-align: center;
-  padding: 2rem;
+  padding: 2rem 1.5rem;
+}
+
+.glass-card-float {
+  background: linear-gradient(
+    145deg,
+    rgba(24, 48, 30, 0.62) 0%,
+    rgba(18, 36, 22, 0.46) 100%
+  );
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  box-shadow:
+    0 20px 45px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(230, 199, 156, 0.32);
+}
+
+.btn-glass-custom {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.9rem 2rem;
+  min-height: var(--min-touch-target);
+  border-radius: 0.85rem;
+  font-weight: 600;
+  transition: var(--transition-base);
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(12px);
+  color: #FFFFFF;
+  border: 1.5px solid rgba(230, 199, 156, 0.55);
+}
+
+.btn-glass-custom:hover {
+  background: rgba(255, 255, 255, 0.24);
+  border-color: rgba(230, 199, 156, 0.9);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.22);
 }
 
 /* Stats Bar */
 .stats-bar {
-  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
-  padding: 2rem 0;
+  background: linear-gradient(135deg, #17351D 0%, #234F2D 55%, #2D6038 100%);
+  border-top: 1px solid rgba(230, 199, 156, 0.2);
+  border-bottom: 1px solid rgba(230, 199, 156, 0.2);
+  padding: 2.5rem 0;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .stats-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+  }
+  .stats-grid .stat-item:not(:last-child) {
+    border-right: 1px solid rgba(230, 199, 156, 0.18);
+  }
 }
 
 .stat-item {
   text-align: center;
   color: white;
+  padding: 0.5rem 1rem;
 }
 
+.stat-value,
 .stat-number {
-  font-size: 2.5rem;
+  font-size: 2.25rem;
+  line-height: 1.15;
   font-weight: 700;
   font-family: 'Noto Serif SC', serif;
+  background: linear-gradient(135deg, #FFFFFF 0%, #E6C79C 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 .stat-label {
   font-size: 0.9rem;
-  opacity: 0.9;
-  margin-top: 0.25rem;
+  color: rgba(255, 255, 255, 0.78);
+  margin-top: 0.35rem;
+  letter-spacing: 0.04em;
 }
 
 /* Quick Entry Cards */
 .quick-entry-card {
-  background: linear-gradient(135deg, var(--color-surface) 0%, var(--color-bg-soft) 100%);
-  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-radius: 1.5rem;
   padding: 2rem;
-  text-align: center;
   transition: var(--transition-base);
-  border: 1px solid rgba(44, 95, 45, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 12px 28px -8px rgba(23, 53, 29, 0.22);
   cursor: pointer;
+  position: relative;
+  overflow: hidden;
 }
 
 .quick-entry-card:hover {
-  transform: translateY(-8px);
-  box-shadow: 0 20px 40px -10px rgba(44, 95, 45, 0.2);
-  border-color: var(--color-primary);
-}
-
-.quick-entry-icon {
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto 1.5rem;
-  color: white;
+  transform: translateY(-6px);
+  box-shadow: 0 22px 42px -10px rgba(23, 53, 29, 0.32);
 }
 
 /* Feature Card Enhancement */
 .feature-card {
-  background: rgba(255, 255, 255, 0.8);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(35, 79, 45, 0.1);
+  border-radius: 1.5rem;
   padding: 2.5rem 2rem;
   text-align: center;
   transition: var(--transition-base);
   position: relative;
   overflow: hidden;
+  box-shadow: var(--shadow-sm);
 }
 
 .feature-card::before {
@@ -293,10 +373,10 @@ a {
   top: 0;
   left: 0;
   right: 0;
-  height: 4px;
-  background: linear-gradient(90deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+  height: 3px;
+  background: linear-gradient(90deg, var(--color-primary) 0%, var(--color-accent) 100%);
   transform: scaleX(0);
-  transition: transform 0.3s ease;
+  transition: transform 0.35s ease;
 }
 
 .feature-card:hover::before {
@@ -304,19 +384,28 @@ a {
 }
 
 .feature-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+  transform: translateY(-6px);
+  border-color: rgba(35, 79, 45, 0.22);
+  box-shadow: var(--shadow-xl);
 }
 
+.feature-icon,
 .feature-icon-wrapper {
   width: 72px;
   height: 72px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, rgba(44, 95, 45, 0.1) 0%, rgba(151, 188, 98, 0.2) 100%);
+  border-radius: 1.25rem;
+  background: linear-gradient(135deg, rgba(35, 79, 45, 0.08) 0%, rgba(196, 145, 82, 0.16) 100%);
+  border: 1px solid rgba(35, 79, 45, 0.1);
   display: flex;
   align-items: center;
   justify-content: center;
   margin: 0 auto 1.5rem;
+  transition: transform 0.3s ease;
+}
+
+.feature-card:hover .feature-icon,
+.feature-card:hover .feature-icon-wrapper {
+  transform: scale(1.08) rotate(-3deg);
 }
 
 /* Section Title */
@@ -326,83 +415,59 @@ a {
 }
 
 .section-title h2 {
-  font-size: 2.5rem;
-  margin-bottom: 1rem;
+  font-size: 2.25rem;
+  margin-bottom: 0.75rem;
 }
 
 .section-title p {
   color: var(--color-text-light);
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   max-width: 600px;
   margin: 0 auto;
 }
 
 /* Decorative Elements */
 .decorative-line {
-  width: 60px;
-  height: 4px;
-  background: linear-gradient(90deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+  width: 56px;
+  height: 3px;
+  background: linear-gradient(90deg, var(--color-primary) 0%, var(--color-accent) 100%);
   margin: 0 auto 1rem;
-  border-radius: 2px;
-}
-
-/* Count Animation */
-@keyframes countUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-count {
-  animation: countUp 0.8s ease-out forwards;
+  border-radius: 9999px;
 }
 
 /* Gradient Text */
 .gradient-text {
-  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 55%, var(--color-accent-dark, #9B6C33) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
 /* ========================
-   适老化扩展工具类 (Elderly-Friendly Accessibility)
-   针对视力衰退、点击精准度下降的用户群体进行了专项设计
+   适老化扩展工具类
    ======================== */
-
-/* 大字体正文：增强可读性 */
 .senior-text {
   font-size: var(--font-size-base);
-  line-height: 1.8; /* 较大的行高，防止文字产生视觉干扰 */
+  line-height: 1.8;
   color: var(--color-text-main);
 }
 
-/* 大型辅助文字 */
 .senior-text-lg {
   font-size: var(--font-size-lg);
   line-height: 1.6;
 }
 
-/* 大型标题：极易辨识 */
 .senior-heading {
   font-size: var(--font-size-2xl);
   line-height: 1.4;
   font-weight: 700;
 }
 
-/* 加大版交互目标：使点击更精准 */
 .touch-target {
   min-width: var(--min-touch-target);
   min-height: var(--min-touch-target);
 }
 
-/* 高对比度表单输入框 */
 .input-senior {
   padding: 1rem 1.25rem;
   font-size: var(--font-size-base);
@@ -410,7 +475,6 @@ a {
   border-radius: var(--radius-md);
 }
 
-/* 超大型主操作按钮：方便在大屏幕或移动端点击 */
 .btn-senior {
   padding: 1rem 2rem;
   min-height: 56px;
@@ -418,49 +482,12 @@ a {
   font-weight: 600;
 }
 
-/* 响应式移动端底部导航设计：单手操作友好 */
 @media (max-width: 768px) {
-  .mobile-bottom-nav {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: white;
-    border-top: 1px solid #e5e7eb;
-    padding: 0.5rem;
-    z-index: 50;
-    display: flex;
-    justify-content: space-around;
-    box-shadow: 0 -4px 6px -1px rgba(0, 0, 0, 0.1);
-  }
-
-  .mobile-bottom-nav a {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 0.5rem 1rem;
-    min-width: 64px;
-    font-size: 12px;
-    color: #6b7280;
-  }
-
-  .mobile-bottom-nav a.active {
-    color: var(--color-primary);
-  }
-
-  .mobile-bottom-nav svg {
-    width: 24px;
-    height: 24px;
-    margin-bottom: 4px;
-  }
-
-  /* 页面底部填充空间，确保内容不被导航条遮挡 */
   body {
-    padding-bottom: 80px;
+    padding-bottom: 72px;
   }
 }
 
-/* 针对复杂点击项（如列表卡片）扩充的可触控区域 */
 .card-touchable {
   padding: 1.5rem;
   cursor: pointer;
@@ -472,7 +499,6 @@ a {
   box-shadow: var(--shadow-lg);
 }
 
-/* 高对比度文字辅助类 */
 .text-high-contrast {
   color: var(--color-text-main);
 }

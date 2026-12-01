@@ -7,6 +7,7 @@ import ConstitutionQuestionnaire from '../components/ConstitutionQuestionnaire';
 import PrescriptionModal from '../components/PrescriptionModal';
 import RecommendationModal from '../components/RecommendationModal';
 import SymptomSelector from '../components/SymptomSelector';
+import { buildDoctorsConversionUrl } from '../utils/conversion';
 
 /**
  * Recommendation - 智能辨证推荐页面
@@ -239,16 +240,16 @@ const Recommendation = () => {
                 <motion.div
                     initial={{ opacity: 0, y: -20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-gradient-to-r from-primary/10 to-emerald-500/10 border border-primary/20 mb-3"
+                    className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#234F2D]/10 border border-[#C49152]/30 mb-3"
                 >
-                    <Stethoscope className="w-4 h-4 text-primary" />
-                    <span className="text-sm font-medium text-primary">AI 智能辨证系统</span>
+                    <Stethoscope className="w-4 h-4 text-[#234F2D]" />
+                    <span className="text-sm font-medium text-[#234F2D]">AI 智能辨证推荐系统</span>
                 </motion.div>
                 <motion.h1
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.1 }}
-                    className="text-2xl sm:text-3xl md:text-4xl font-bold mb-2 bg-gradient-to-r from-gray-800 via-primary to-emerald-600 bg-clip-text text-transparent"
+                    className="text-3xl sm:text-4xl md:text-5xl font-bold mb-3 gradient-text"
                 >
                     智能辨证推荐
                 </motion.h1>
@@ -256,9 +257,9 @@ const Recommendation = () => {
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={{ delay: 0.2 }}
-                    className="text-sm sm:text-base text-gray-500 max-w-xl mx-auto px-4"
+                    className="text-sm sm:text-base text-[#5A655D] max-w-xl mx-auto px-4"
                 >
-                    基于中医体质辨识理论，结合现代AI算法，为您匹配最适合的经典方剂
+                    基于中医体质辨识理论与 TransE 知识图谱，为您匹配最契合的经典调理方案
                 </motion.p>
             </div>
 
@@ -553,6 +554,45 @@ const Recommendation = () => {
 
                     {/* 推荐结果卡片列表 */}
                     <AnimatePresence>
+                        {result && result.recommendations.length > 0 && (
+                            <motion.div
+                                initial={{ opacity: 0, y: 12 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                className="bg-gradient-to-r from-emerald-600 to-teal-600 rounded-2xl p-5 text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                            >
+                                <div>
+                                    <div className="text-xs text-emerald-100 font-medium mb-1">
+                                        AI 辨证后一站式服务承接
+                                    </div>
+                                    <h3 className="font-bold text-lg">
+                                        需要针对「{result.constitution}」做个性化调方或食疗评估？
+                                    </h3>
+                                    <p className="text-xs text-emerald-100 mt-1">
+                                        一键将本次体质、症状与推荐方剂带入名医 AI 预问诊，免去重复输入
+                                    </p>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        navigate(
+                                            buildDoctorsConversionUrl({
+                                                constitution: result.constitution,
+                                                symptoms: result.normalizedSymptoms,
+                                                context: `智能推荐方剂：${result.recommendations
+                                                    .slice(0, 2)
+                                                    .map((r) => r.prescriptionName)
+                                                    .join('、')}`,
+                                                source: 'recommend'
+                                            })
+                                        )
+                                    }
+                                    className="px-5 py-3 bg-white text-emerald-700 font-bold rounded-xl shadow hover:bg-emerald-50 transition flex items-center justify-center gap-2 flex-shrink-0 text-sm"
+                                >
+                                    <Stethoscope className="w-4 h-4" />
+                                    带入结果咨询医师
+                                </button>
+                            </motion.div>
+                        )}
                         {result && result.recommendations.map((rec, index) => (
                             rec.details && (
                                 <motion.div
@@ -680,9 +720,25 @@ const Recommendation = () => {
                             <p className="text-gray-600 mb-2">
                                 抱歉，暂未找到匹配您体质的方剂
                             </p>
-                            <p className="text-sm text-gray-400">
+                            <p className="text-sm text-gray-400 mb-5">
                                 建议您咨询专业中医师获取个性化建议
                             </p>
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    navigate(
+                                        buildDoctorsConversionUrl({
+                                            constitution: result.constitution,
+                                            symptoms: result.normalizedSymptoms,
+                                            source: 'recommend'
+                                        })
+                                    )
+                                }
+                                className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-emerald-500 to-teal-500 text-white rounded-xl font-bold shadow hover:shadow-lg transition"
+                            >
+                                <Stethoscope className="w-4 h-4" />
+                                携带当前症状咨询医师
+                            </button>
                         </motion.div>
                     )}
                 </motion.div>
