@@ -506,3 +506,218 @@
 .text-secondary-contrast {
   color: var(--color-text-light);
 }
+
+/* =========================================================================
+   原生双主题系统：墨玉夜间（Ink-Jade Dark Mode）
+   通过 data-theme="dark" + color-scheme 控制对比度，避免浏览器插件盲目反色
+   ========================================================================= */
+
+html[data-theme="dark"] {
+  --color-primary: #8FD49E;
+  --color-primary-light: #AEE4B9;
+  --color-primary-dark: #16351D;
+  --color-secondary: #84A968;
+  --color-accent: #E6C79C;
+
+  --color-bg: #0D1611;
+  --color-bg-soft: #132018;
+  --color-surface: #17261D;
+
+  --color-text-main: #EFEAE0;
+  --color-text-light: #B2BFB6;
+  --color-text-inverse: #FFFFFF;
+
+  --glass-bg: rgba(21, 36, 27, 0.9);
+  --glass-border: rgba(230, 199, 156, 0.16);
+}
+
+html[data-theme="dark"] body {
+  background-color: #0D1611;
+  color: #EFEAE0;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(78, 140, 87, 0.14) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 90% 10%, rgba(230, 199, 156, 0.08) 0%, transparent 55%);
+}
+
+html[data-theme="dark"] h1,
+html[data-theme="dark"] h2,
+html[data-theme="dark"] h3,
+html[data-theme="dark"] h4,
+html[data-theme="dark"] h5,
+html[data-theme="dark"] h6 {
+  color: #9BE0A9;
+}
+
+html[data-theme="dark"] .gradient-text {
+  background: linear-gradient(135deg, #A3E5B0 0%, #E6C79C 60%, #F7DFB9 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+html[data-theme="dark"] .glass-card,
+html[data-theme="dark"] .feature-card {
+  background: rgba(22, 37, 28, 0.92);
+  border-color: rgba(230, 199, 156, 0.16);
+  box-shadow: 0 18px 40px -10px rgba(0, 0, 0, 0.48);
+}
+
+html[data-theme="dark"] .apothecary-header {
+  background:
+    radial-gradient(circle at 15% 20%, rgba(196, 145, 82, 0.14) 0%, transparent 45%),
+    radial-gradient(circle at 85% 30%, rgba(132, 169, 104, 0.16) 0%, transparent 50%),
+    linear-gradient(180deg, #132519 0%, #0D1611 100%);
+  border-bottom-color: rgba(230, 199, 156, 0.14);
+}
+
+/* 常见浅色卡片与表面容器优雅转换为墨玉层 */
+html[data-theme="dark"] .bg-white,
+html[data-theme="dark"] .bg-white\/95,
+html[data-theme="dark"] .bg-white\/90,
+html[data-theme="dark"] .bg-white\/85,
+html[data-theme="dark"] .bg-white\/80,
+html[data-theme="dark"] .bg-white\/75,
+html[data-theme="dark"] .bg-white\/70,
+html[data-theme="dark"] .bg-white\/60 {
+  background-color: #18291E !important;
+}
+
+html[data-theme="dark"] .bg-\[\#FAF7F0\],
+html[data-theme="dark"] .bg-\[\#FAF7F0\]\/95,
+html[data-theme="dark"] .bg-\[\#FAF7F0\]\/90,
+html[data-theme="dark"] .bg-\[\#FAF7F0\]\/85,
+html[data-theme="dark"] .bg-\[\#FAF7F0\]\/80,
+html[data-theme="dark"] .bg-\[\#FAF7F0\]\/75,
+html[data-theme="dark"] .bg-\[\#FAF7F0\]\/70,
+html[data-theme="dark"] .bg-\[\#F4F1EA\],
+html[data-theme="dark"] .bg-\[\#F4F1EA\]\/70,
+html[data-theme="dark"] .bg-\[\#F1ECE1\],
+html[data-theme="dark"] .bg-gray-50,
+html[data-theme="dark"] .bg-gray-50\/70,
+html[data-theme="dark"] .bg-gray-50\/50,
+html[data-theme="dark"] .bg-gray-100 {
+  background-color: #121E17 !important;
+}
+
+html[data-theme="dark"] .from-white {
+  --tw-gradient-from: #18291E var(--tw-gradient-from-position);
+}
+
+html[data-theme="dark"] .via-\[\#FAF7F0\] {
+  --tw-gradient-via: #142119 var(--tw-gradient-via-position);
+}
+
+html[data-theme="dark"] .to-\[\#FAF7F0\],
+html[data-theme="dark"] .to-\[\#F1ECE1\] {
+  --tw-gradient-to: #0D1611 var(--tw-gradient-to-position);
+}
+
+/* 文字对比度适配 */
+html[data-theme="dark"] .text-\[\#234F2D\],
+html[data-theme="dark"] .text-\[\#17351D\],
+html[data-theme="dark"] .text-primary {
+  color: #95D9A3;
+}
+
+html[data-theme="dark"] .text-\[\#1B241E\],
+html[data-theme="dark"] .text-gray-900,
+html[data-theme="dark"] .text-gray-800,
+html[data-theme="dark"] .text-gray-700 {
+  color: #EFEAE0;
+}
+
+html[data-theme="dark"] .text-\[\#5A655D\],
+html[data-theme="dark"] .text-gray-600,
+html[data-theme="dark"] .text-gray-500 {
+  color: #B2BFB6;
+}
+
+html[data-theme="dark"] .text-gray-400 {
+  color: #87978C;
+}
+
+html[data-theme="dark"] .text-\[\#9B6C33\] {
+  color: #E6C79C;
+}
+
+/* 亮金底按钮与徽章内部始终保留深墨字对比 */
+html[data-theme="dark"] .bg-\[\#E6C79C\],
+html[data-theme="dark"] .bg-\[\#E6C79C\] *,
+html[data-theme="dark"] .from-\[\#E6C79C\],
+html[data-theme="dark"] .from-\[\#E6C79C\] * {
+  color: #17351D !important;
+}
+
+/* 边框与表单控件适配 */
+html[data-theme="dark"] .border-gray-100,
+html[data-theme="dark"] .border-gray-200 {
+  border-color: rgba(230, 199, 156, 0.16);
+}
+
+html[data-theme="dark"] input,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select {
+  background-color: #0F1A14 !important;
+  color: #EFEAE0 !important;
+  border-color: rgba(230, 199, 156, 0.24) !important;
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: #7D8E83 !important;
+}
+
+/* 提示框柔和深色半透明底 */
+html[data-theme="dark"] .bg-rose-50,
+html[data-theme="dark"] .bg-rose-50\/80,
+html[data-theme="dark"] .bg-rose-50\/20 {
+  background-color: rgba(159, 18, 57, 0.18) !important;
+}
+html[data-theme="dark"] .text-rose-900,
+html[data-theme="dark"] .text-rose-800,
+html[data-theme="dark"] .text-rose-700 {
+  color: #FDA4AF !important;
+}
+
+html[data-theme="dark"] .bg-amber-50,
+html[data-theme="dark"] .bg-amber-50\/40,
+html[data-theme="dark"] .bg-yellow-50 {
+  background-color: rgba(180, 83, 9, 0.18) !important;
+}
+html[data-theme="dark"] .text-amber-900,
+html[data-theme="dark"] .text-amber-800,
+html[data-theme="dark"] .text-yellow-900 {
+  color: #FDE68A !important;
+}
+
+html[data-theme="dark"] .bg-emerald-50,
+html[data-theme="dark"] .bg-emerald-100 {
+  background-color: rgba(6, 95, 70, 0.24) !important;
+}
+html[data-theme="dark"] .text-emerald-800,
+html[data-theme="dark"] .text-emerald-700 {
+  color: #6EE7B7 !important;
+}
+
+html[data-theme="dark"] .bg-blue-50 {
+  background-color: rgba(30, 64, 175, 0.2) !important;
+}
+html[data-theme="dark"] .text-blue-900,
+html[data-theme="dark"] .text-blue-700 {
+  color: #93C5FD !important;
+}
+
+html[data-theme="dark"] .print-scroll-sheet {
+  background: #142119 !important;
+  border-color: rgba(230, 199, 156, 0.35);
+}
+
+@media print {
+  html[data-theme="dark"] body {
+    background: #FAF7F0 !important;
+    color: #1B241E !important;
+  }
+  html[data-theme="dark"] .print-scroll-sheet {
+    background: #FAF7F0 !important;
+  }
+}

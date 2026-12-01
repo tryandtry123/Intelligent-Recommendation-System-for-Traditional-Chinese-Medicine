@@ -168,7 +168,9 @@ export const tongueAPI = {
 };
 
 export const graphAPI = {
-    getSubgraph: (params) => api.get('/recommend/graph', { params })
+    getSubgraph: (params) => api.get('/recommend/graph', { params }),
+    compareNodes: (params) => api.get('/recommend/graph/compare', { params }),
+    getReportSummary: (params) => api.get('/recommend/report-summary', { params })
 };
 
 export default api;

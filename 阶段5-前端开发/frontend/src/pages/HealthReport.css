@@ -1,0 +1,88 @@
+/* =========================================================================
+ * HealthReport.css - 国风中医调养卷轴及浏览器 PDF 打印专属样式
+ * ========================================================================= */
+
+.tcm-scroll-rod {
+    height: 18px;
+    border-radius: 9999px;
+    background: linear-gradient(180deg, #3b2616 0%, #7a5230 45%, #3b2616 100%);
+    border: 1.5px solid #e6c79c;
+    box-shadow: 0 6px 16px rgba(23, 53, 29, 0.25);
+    position: relative;
+}
+
+.tcm-scroll-rod::before,
+.tcm-scroll-rod::after {
+    content: '';
+    position: absolute;
+    top: -4px;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: linear-gradient(135deg, #e6c79c 0%, #9b6c33 100%);
+    border: 1.5px solid #2b1a0e;
+}
+
+.tcm-scroll-rod::before {
+    left: -8px;
+}
+
+.tcm-scroll-rod::after {
+    right: -8px;
+}
+
+.print-scroll-sheet {
+    background: #faf7f0;
+    background-image:
+        radial-gradient(circle at 12% 8%, rgba(196, 145, 82, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 88% 92%, rgba(35, 79, 45, 0.06) 0%, transparent 45%);
+    border-left: 2px solid rgba(196, 145, 82, 0.55);
+    border-right: 2px solid rgba(196, 145, 82, 0.55);
+}
+
+/* 浏览器打印 / 一键另存为 PDF 专属规则 */
+@media print {
+    @page {
+        size: A4 portrait;
+        margin: 10mm;
+    }
+
+    body {
+        background: #faf7f0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    nav,
+    footer,
+    .agent-fab-wrapper,
+    .agent-panel,
+    .no-print {
+        display: none !important;
+    }
+
+    main {
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    .print-scroll-wrapper {
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .print-scroll-sheet {
+        box-shadow: none !important;
+        border: 1.5px solid #c49152 !important;
+        break-inside: avoid-page;
+    }
+
+    .print-card-avoid {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+}

@@ -246,6 +246,14 @@ const TongueDiagnosis = () => {
             const res = await tongueAPI.analyze(payload);
             if (res.data.success) {
                 setResult(res.data.data);
+                try {
+                    localStorage.setItem('tcm_latest_tongue_report', JSON.stringify({
+                        ...res.data.data,
+                        savedAt: new Date().toISOString()
+                    }));
+                } catch {
+                    // ignore storage errors
+                }
             }
         } catch (err) {
             console.error('舌象分析失败:', err);
@@ -667,6 +675,15 @@ const TongueDiagnosis = () => {
                                             className="px-4 py-2.5 bg-[#E6C79C] text-[#17351D] rounded-xl font-bold text-sm hover:bg-[#f0d8b6] transition"
                                         >
                                             一键带入智能辨证
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                navigate(`/report?constitution=${encodeURIComponent(result.primaryConstitution)}`)
+                                            }
+                                            className="px-4 py-2.5 bg-white text-[#234F2D] rounded-xl font-bold text-sm hover:bg-[#FAF7F0] transition"
+                                        >
+                                            生成调养卷轴
                                         </button>
                                         <button
                                             type="button"

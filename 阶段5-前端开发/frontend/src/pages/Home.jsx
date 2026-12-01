@@ -865,6 +865,12 @@ const Home = () => {
                             >
                                 探索知识图谱
                             </Link>
+                            <Link
+                                to="/report"
+                                className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-[#E6C79C] border border-[#E6C79C]/40 px-8 py-4 rounded-full text-base sm:text-lg font-medium transition-all"
+                            >
+                                导出调养卷轴
+                            </Link>
                         </div>
                     </motion.div>
                 </div>

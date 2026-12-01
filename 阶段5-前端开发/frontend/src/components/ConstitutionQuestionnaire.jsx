@@ -157,6 +157,14 @@ const ConstitutionQuestionnaire = ({ onConstitutionDetected }) => {
 
             if (response.data.success) {
                 setResult(response.data.data);
+                try {
+                    localStorage.setItem('tcm_latest_assessment_report', JSON.stringify({
+                        ...response.data.data,
+                        evaluatedAt: new Date().toISOString()
+                    }));
+                } catch {
+                    // ignore storage errors
+                }
                 // 不再自动填充，等用户点击"确认并填写到表单"按钮
             } else {
                 setError('评估失败，请重试');

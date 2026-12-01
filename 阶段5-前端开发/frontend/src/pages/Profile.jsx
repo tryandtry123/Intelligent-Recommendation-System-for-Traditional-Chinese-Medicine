@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
     User, Phone, Calendar, UserCircle, Save, AlertCircle, CheckCircle2,
     Heart, Sparkles, Camera, Activity, BookOpen, History,
-    ChevronRight, Shield, Star, TrendingUp, Stethoscope, LogOut, Receipt, MessageCircle, ShieldAlert
+    ChevronRight, Shield, Star, TrendingUp, Stethoscope, LogOut, Receipt, MessageCircle, ShieldAlert, ScrollText
 } from 'lucide-react';
 
 /**
@@ -55,6 +55,7 @@ const CHRONIC_CONDITION_OPTIONS = ['高血压', '心脏病', '糖尿病', '肝�
 // 个人中心快捷入口配置，用于渲染顶部功能导航卡片
 const quickActions = [
     { icon: Stethoscope, label: '智能辨证', path: '/recommend', color: 'from-primary to-emerald-500' },
+    { icon: ScrollText, label: '调养卷轴', path: '/report', color: 'from-[#9B6C33] to-[#C49152]' },
     { icon: MessageCircle, label: '我的问诊', path: '/my-consultations', color: 'from-teal-500 to-emerald-500' },
     { icon: Receipt, label: '问诊订单', path: '/my-orders', color: 'from-rose-500 to-orange-500' },
     { icon: History, label: '诊断历史', path: '/history', color: 'from-amber-500 to-orange-500' },

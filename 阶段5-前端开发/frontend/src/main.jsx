@@ -2,6 +2,7 @@ import React, { useEffect, Suspense } from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
+import { ThemeProvider } from './contexts/ThemeContext';
 import Layout from './components/Layout';
 import ProtectedRoute from './components/ProtectedRoute';
 import AgentChat from './components/AgentChat';
@@ -61,6 +62,7 @@ const DoctorApply = React.lazy(() => import('./pages/DoctorApply'));
 const AdminDoctors = React.lazy(() => import('./pages/AdminDoctors'));
 const TongueDiagnosis = React.lazy(() => import('./pages/TongueDiagnosis'));
 const KnowledgeGraph = React.lazy(() => import('./pages/KnowledgeGraph'));
+const HealthReport = React.lazy(() => import('./pages/HealthReport'));
 
 /**
  * 懒加载兜底组件。
@@ -99,6 +101,7 @@ const App = () => {
     }, []);
 
     return (
+        <ThemeProvider>
         <AuthProvider>
             <BrowserRouter>
                 <Layout>
@@ -122,6 +125,7 @@ const App = () => {
                             <Route path="/doctor-apply" element={<DoctorApply />} />
                             <Route path="/tongue" element={<TongueDiagnosis />} />
                             <Route path="/knowledge-graph" element={<KnowledgeGraph />} />
+                            <Route path="/report" element={<HealthReport />} />
 
                             {/* 登录保护路由：必须认证通过后才能访问 */}
                             <Route path="/history" element={<ProtectedRoute><History /></ProtectedRoute>} />
@@ -141,6 +145,7 @@ const App = () => {
                 <AgentChat />
             </BrowserRouter>
         </AuthProvider>
+        </ThemeProvider>
     );
 };
 

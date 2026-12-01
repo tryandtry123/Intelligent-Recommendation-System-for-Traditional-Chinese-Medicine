@@ -12,7 +12,7 @@ import MobileBottomNav from './MobileBottomNav';
  * - 区分全画幅沉浸页（如首页、节气养生）与带横幅/容器的普通业务页，消除生硬白边
  */
 const FULL_BLEED_HERO_ROUTES = ['/', '/seasonal'];
-const FULL_BLEED_BANNER_ROUTES = ['/herbs', '/prescriptions', '/recipes', '/doctors', '/knowledge', '/tongue', '/knowledge-graph'];
+const FULL_BLEED_BANNER_ROUTES = ['/herbs', '/prescriptions', '/recipes', '/doctors', '/knowledge', '/tongue', '/knowledge-graph', '/report', '/recommend'];
 
 const Layout = ({ children }) => {
     const location = useLocation();
@@ -73,6 +73,7 @@ const Layout = ({ children }) => {
                                 <li><Link to="/recommend" className="hover:text-white transition">智能辨证推荐</Link></li>
                                 <li><Link to="/tongue" className="hover:text-white transition">AI 望舌辨证</Link></li>
                                 <li><Link to="/knowledge-graph" className="hover:text-white transition">知识图谱探索</Link></li>
+                                <li><Link to="/report" className="hover:text-white transition">个人调养卷轴</Link></li>
                                 <li><Link to="/doctors" className="hover:text-white transition">名医 AI 预问诊</Link></li>
                             </ul>
                         </div>

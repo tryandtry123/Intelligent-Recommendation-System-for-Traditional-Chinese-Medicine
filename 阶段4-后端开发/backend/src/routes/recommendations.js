@@ -35,9 +35,23 @@ router.get('/symptoms', recommendationController.getSymptomsList);
 
 /**
  * @route   GET /api/recommend/graph
- * @desc    获取交互式中医药知识图谱子图与实体检索结果
+ * @desc    获取交互式中医药知识图谱子图与实体检索结果（支持多维节点类型筛选）
  * @access  Public
  */
 router.get('/graph', recommendationController.getKnowledgeGraph);
+
+/**
+ * @route   GET /api/recommend/graph/compare
+ * @desc    双药材/双节点配伍对比（查找共同配伍经典方剂与协同属性）
+ * @access  Public
+ */
+router.get('/graph/compare', recommendationController.compareKnowledgeGraphNodes);
+
+/**
+ * @route   GET /api/recommend/report-summary
+ * @desc    汇总生成个人中医调养卷轴报告所需的方剂、药膳、穴位与安全禁忌数据
+ * @access  Optional Private
+ */
+router.get('/report-summary', optionalProtect, recommendationController.getReportSummary);
 
 module.exports = router;

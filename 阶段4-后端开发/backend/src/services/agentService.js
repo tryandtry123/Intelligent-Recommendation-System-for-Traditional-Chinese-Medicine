@@ -129,7 +129,15 @@ const navigationMap = [
         needLogin: false
     },
     {
-        route: '/orders',
+        route: '/report',
+        name: '个人调养卷轴',
+        description: '汇总九种体质得分、望舌结论、安全忌口与食疗穴位，支持导出长图/PDF',
+        icon: '📜',
+        keywords: ['报告', '调养报告', '卷轴', '健康报告', '长图', '导出报告', '打印报告', '调养卷轴', '体检单'],
+        needLogin: false
+    },
+    {
+        route: '/my-orders',
         name: '我的问诊订单',
         description: '查看在线问诊预约订单状态、支付明细与复诊评价入口',
         icon: '🧾',
@@ -239,8 +247,18 @@ const PAGE_GUIDE_TIPS = {
             '若尚未做过体质评估，也可先去【AI 望舌辨证馆】或【智能辨证】完善信息再预约',
             '下单后可在【我的问诊订单】跟进沟通与评价闭环'
         ],
-        nextRoutes: ['/orders', '/recommend', '/tongue'],
+        nextRoutes: ['/my-orders', '/recommend', '/tongue'],
         suggestions: ['我最近胃胀乏力', '带我去我的问诊订单', '带我去智能体质辨证']
+    },
+    '/report': {
+        name: '个人中医调养卷轴',
+        summary: '将您的九种体质评估、望舌自查结果、安全忌口红线、推荐药膳与穴位合成为一份国风调养报告，可保存高清长图或打印 PDF。',
+        steps: [
+            '页面会自动聚合您做过的体质测试、AI 望舌、禁忌风控与药膳数据（未登录也可自由切换体质预览）',
+            '点击上方“保存高清长图”或“打印 / 导出 PDF”，即可保存或用于答辩/复诊展示'
+        ],
+        nextRoutes: ['/recommend', '/tongue', '/doctors'],
+        suggestions: ['带我去AI望舌辨证', '带我去智能体质辨证', '带我去名医预问诊']
     },
     '/herbs': {
         name: '本草百科',
