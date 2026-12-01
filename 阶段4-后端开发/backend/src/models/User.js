@@ -12,6 +12,7 @@
  */
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
+const { ALL_CONSTITUTIONS } = require('../constants/tcm');
 
 const userSchema = new mongoose.Schema({
     // 微信OpenID：针对当前小程序的唯一用户标识
@@ -59,8 +60,27 @@ const userSchema = new mongoose.Schema({
     // 【中医核心】：用户的体质倾向，这是推荐系统的检索因子
     constitution: {
         type: String,
-        enum: ['平和质', '气虚质', '阳虚质', '阴虚质', '痰湿质', '湿热质', '血瘀质', '气郁质', '特禀质'],
+        enum: ALL_CONSTITUTIONS,
         default: null
+    },
+    // 【安全风控档案】：人群禁忌与基础疾病标识，用于推荐前安全拦截
+    healthProfile: {
+        isPregnant: {
+            type: Boolean,
+            default: false
+        },
+        isLactating: {
+            type: Boolean,
+            default: false
+        },
+        allergies: [{
+            type: String,
+            trim: true
+        }],
+        chronicConditions: [{
+            type: String,
+            trim: true
+        }]
     },
     // 权限控制标识：区分普通用户与平台管理员
     role: {

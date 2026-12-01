@@ -4,11 +4,13 @@ const Herb = require('./models/Herb');
 const Prescription = require('./models/Prescription');
 const Question = require('./models/Question');
 const Knowledge = require('./models/Knowledge');
+const Recipe = require('./models/Recipe');
 
 const herbsData = require('./data/herbs.json');
 const prescriptionsData = require('./data/prescriptions.json');
 const questionsData = require('./data/questions.json');
 const knowledgeData = require('./data/knowledge.json');
+const recipesData = require('./data/recipes.json');
 
 const connectDB = async () => {
     try {
@@ -30,6 +32,7 @@ const importData = async () => {
         await Prescription.deleteMany();
         await Question.deleteMany();
         await Knowledge.deleteMany();
+        await Recipe.deleteMany();
         console.log('Existing data cleared');
 
         // Import herbs
@@ -77,11 +80,17 @@ const importData = async () => {
         const importedKnowledge = await Knowledge.insertMany(knowledgeData);
         console.log(`✓ ${importedKnowledge.length} knowledge articles imported successfully`);
 
+        // Import recipes
+        console.log('Importing recipes...');
+        const importedRecipes = await Recipe.insertMany(recipesData);
+        console.log(`✓ ${importedRecipes.length} recipes imported successfully`);
+
         console.log('\n✅ Data import completed successfully!');
         console.log(`Total herbs: ${importedHerbs.length}`);
         console.log(`Total prescriptions: ${importedPrescriptions.length}`);
         console.log(`Total questions: ${importedQuestions.length}`);
         console.log(`Total knowledge articles: ${importedKnowledge.length}`);
+        console.log(`Total recipes: ${importedRecipes.length}`);
 
         process.exit(0);
     } catch (error) {
@@ -97,6 +106,7 @@ const destroyData = async () => {
         console.log('Destroying all data...');
         await Herb.deleteMany();
         await Prescription.deleteMany();
+        await Recipe.deleteMany();
 
         console.log('✓ All data destroyed successfully');
         process.exit(0);

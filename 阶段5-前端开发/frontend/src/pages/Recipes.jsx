@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import api from '../services/api';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, X, ChefHat, Clock, Flame, Heart, Leaf, Stethoscope, Sparkles } from 'lucide-react';
@@ -32,7 +32,7 @@ import { buildDoctorsConversionUrl } from '../utils/conversion';
 // 体质类型列表，用于“按体质筛选”按钮组
 const CONSTITUTIONS = [
     '全部', '气虚质', '阳虚质', '阴虚质', '痰湿质',
-    '湿热质', '血瘀质', '气郁质', '特禀质', '平和质'
+    '湿热质', '血瘀质', '血虚质', '气郁质', '特禀质', '平和质'
 ];
 
 // 药膳分类列表，用于“按分类筛选”按钮组
@@ -51,12 +51,28 @@ const CATEGORIES = ['全部', '汤品', '粥品', '茶饮', '菜肴', '甜品'];
  */
 const Recipes = () => {
     const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
+    const urlConst = searchParams.get('constitution');
+    const urlSearch = searchParams.get('search') || '';
     const [recipes, setRecipes] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [searchTerm, setSearchTerm] = useState('');
-    const [selectedConstitution, setSelectedConstitution] = useState('全部');
+    const [searchTerm, setSearchTerm] = useState(urlSearch);
+    const [selectedConstitution, setSelectedConstitution] = useState(
+        urlConst && CONSTITUTIONS.includes(urlConst) ? urlConst : '全部'
+    );
     const [selectedCategory, setSelectedCategory] = useState('全部');
     const [selectedRecipe, setSelectedRecipe] = useState(null);
+
+    useEffect(() => {
+        const nextConst = searchParams.get('constitution');
+        const nextSearch = searchParams.get('search');
+        if (nextConst && CONSTITUTIONS.includes(nextConst)) {
+            setSelectedConstitution(nextConst);
+        }
+        if (nextSearch !== null) {
+            setSearchTerm(nextSearch);
+        }
+    }, [searchParams]);
 
     /**
      * 副作用：页面首次渲染时拉取药膳列表

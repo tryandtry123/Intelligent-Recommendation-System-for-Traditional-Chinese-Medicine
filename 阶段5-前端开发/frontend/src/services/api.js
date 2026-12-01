@@ -161,5 +161,15 @@ export const ordersAPI = {
     refundOrder: (id) => api.post(`/orders/${id}/refund`)
 };
 
+// Tongue Diagnosis & Knowledge Graph API
+export const tongueAPI = {
+    getPresets: () => api.get('/tongue/presets'),
+    analyze: (data) => api.post('/tongue/analyze', data)
+};
+
+export const graphAPI = {
+    getSubgraph: (params) => api.get('/recommend/graph', { params })
+};
+
 export default api;
 

@@ -21,6 +21,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import api from '../services/api';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, Filter, X } from 'lucide-react';
@@ -36,10 +37,16 @@ import { SkeletonGrid } from '../components/SkeletonCard';
  * - selectedHerb: 当前选中的药材对象，用于展开详情弹窗
  */
 const Herbs = () => {
+    const [searchParams] = useSearchParams();
     const [herbs, setHerbs] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [searchTerm, setSearchTerm] = useState('');
+    const [searchTerm, setSearchTerm] = useState(searchParams.get('search') || '');
     const [selectedHerb, setSelectedHerb] = useState(null);
+
+    useEffect(() => {
+        const q = searchParams.get('search');
+        if (q !== null) setSearchTerm(q);
+    }, [searchParams]);
 
     /**
      * 副作用：组件挂载时获取药材列表

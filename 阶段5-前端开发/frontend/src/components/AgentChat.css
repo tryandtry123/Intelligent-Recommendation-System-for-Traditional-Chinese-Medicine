@@ -1,171 +1,390 @@
 /* =========================================================================
- * AgentChat.css - 中医药智能助手悬浮对话组件样式
- *
- * 功能说明：
- * - 定义悬浮按钮（FAB）、聊天面板、消息气泡、输入区、打字指示器等完整 UI 样式
- * - 提供开启动画、关闭动画、脉冲动画、消息入场动画与移动端弹层动画
- * - 区分机器人消息与用户消息视觉风格，强化对话可读性
- * - 提供移动端适配规则，保证小屏设备下全屏聊天体验
- *
- * 样式结构：
- * 1. 悬浮入口区：`.agent-fab-wrapper`、`.agent-fab`、`.agent-fab-label`
- * 2. 面板容器区：`.agent-panel`、`.agent-header`、`.agent-messages`
- * 3. 会话内容区：`.agent-msg*`、`.agent-suggestions`
- * 4. 输入交互区：`.agent-input-area`、`.agent-input`、`.agent-send-btn`
- * 5. 状态反馈区：`.agent-typing*`
- * 6. 响应式区：`@media (max-width: 480px)`
+ * AgentChat.css - 岐黄 AI 向导：动态太极灵珠悬浮入口 + 高对比控制台样式
  * ========================================================================= */
 
-/* ===================== 悬浮入口区 ===================== */
+/* ===================== 悬浮入口区：右侧动态太极灵珠 + 左侧高对比醒目引导牌 ===================== */
 
-/* 悬浮按钮包装器：固定在右下角，承载按钮与标签 */
 .agent-fab-wrapper {
     position: fixed;
-    bottom: 90px;
-    right: 24px;
+    bottom: 42px;
+    right: 26px;
     z-index: 9999;
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 14px;
     animation: agent-fab-entrance 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
-/* 悬浮按钮主体：中医主题渐变 + 金色描边 */
-.agent-fab {
-    width: 64px;
-    height: 64px;
-    border-radius: 50%;
-    border: 2px solid rgba(230, 199, 156, 0.78);
-    cursor: pointer;
-    background: linear-gradient(135deg, #17351d 0%, #234f2d 50%, #346840 100%);
+/* 左侧高对比引导牌：深林墨底 + 2px 亮琥珀金描边 + 大字号 + 亮金重点突出 */
+.agent-guide-callout {
+    position: relative;
+    width: 268px;
+    padding: 13px 15px;
+    border-radius: 18px;
+    border-bottom-right-radius: 6px;
+    background: linear-gradient(145deg, rgba(16, 40, 22, 0.97) 0%, rgba(24, 58, 32, 0.97) 100%);
+    border: 2px solid #e6c79c;
     box-shadow:
-        0 8px 26px rgba(23, 53, 29, 0.42),
-        0 2px 8px rgba(0, 0, 0, 0.2),
-        inset 0 1px 1px rgba(230, 199, 156, 0.25);
+        0 18px 42px rgba(0, 0, 0, 0.36),
+        0 0 22px rgba(230, 199, 156, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    cursor: pointer;
+    transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.24s, border-color 0.24s;
+    color: #ffffff;
+}
+
+.agent-guide-callout::after {
+    content: '';
+    position: absolute;
+    right: -9px;
+    bottom: 22px;
+    width: 14px;
+    height: 14px;
+    background: #183a20;
+    border-right: 2px solid #e6c79c;
+    border-bottom: 2px solid #e6c79c;
+    transform: rotate(-45deg);
+}
+
+.agent-guide-callout:hover {
+    transform: translateY(-3px);
+    border-color: #fcd34d;
+    box-shadow:
+        0 22px 48px rgba(0, 0, 0, 0.44),
+        0 0 28px rgba(252, 211, 77, 0.34);
+}
+
+.agent-callout-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+/* 亮琥珀金反色徽章，极强视觉对比 */
+.agent-callout-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    background: linear-gradient(135deg, #fcd34d 0%, #e6b85c 100%);
+    color: #132c19;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    box-shadow: 0 2px 8px rgba(252, 211, 77, 0.35);
+}
+
+.agent-callout-close {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.85);
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s;
+    cursor: pointer;
+    padding: 0;
+    transition: background 0.18s, color 0.18s;
+}
+
+.agent-callout-close:hover {
+    background: rgba(255, 255, 255, 0.24);
+    color: #ffffff;
+}
+
+/* 主标题加大加粗 + 关键词亮金聚焦 */
+.agent-callout-headline {
+    font-size: 15.5px;
+    line-height: 1.45;
+    font-weight: 700;
+    color: #ffffff;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px;
+}
+
+.agent-callout-focus {
+    color: #fcd34d;
+    font-size: 16.5px;
+    font-weight: 900;
+    text-shadow: 0 1px 10px rgba(252, 211, 77, 0.28);
+    border-bottom: 2px solid rgba(252, 211, 77, 0.72);
+    padding-bottom: 1px;
+}
+
+/* 三项能力高亮小标签 */
+.agent-callout-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 9px;
+}
+
+.agent-callout-tag {
+    font-size: 12px;
+    font-weight: 700;
+    color: #a7f3d0;
+    background: rgba(16, 185, 129, 0.18);
+    border: 1px solid rgba(110, 231, 183, 0.42);
+    padding: 2px 8px;
+    border-radius: 8px;
+}
+
+.agent-callout-cta {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px dashed rgba(230, 199, 156, 0.32);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 800;
+    color: #fde68a;
+}
+
+.agent-callout-arrow {
+    transition: transform 0.2s ease;
+}
+
+.agent-guide-callout:hover .agent-callout-arrow {
+    transform: translateX(4px);
+}
+
+/* 右侧太极动态灵珠列 */
+.agent-orb-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    animation: agent-orb-bob 3.6s ease-in-out infinite;
+}
+
+@keyframes agent-orb-bob {
+    0%, 100% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-6px);
+    }
+}
+
+.agent-orb-column:hover {
+    animation-play-state: paused;
+}
+
+/* 保留原本动态旋转太极圆标与呼吸光圈 */
+.agent-fab {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    border: 2.5px solid #e6c79c;
+    cursor: pointer;
+    background: radial-gradient(circle at 35% 30%, #2f693c 0%, #1d4626 55%, #112a16 100%);
+    box-shadow:
+        0 12px 30px rgba(17, 42, 22, 0.5),
+        0 0 22px rgba(230, 199, 156, 0.34),
+        inset 0 2px 4px rgba(255, 255, 255, 0.22);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s, border-color 0.3s;
     position: relative;
     padding: 0;
 }
 
 .agent-fab:hover {
-    transform: scale(1.12);
+    transform: scale(1.1);
+    border-color: #fcd34d;
     box-shadow:
-        0 8px 32px rgba(5, 150, 105, 0.6),
-        0 4px 12px rgba(0, 0, 0, 0.25),
-        0 0 20px rgba(212, 175, 55, 0.3);
-    border-color: rgba(212, 175, 55, 1);
+        0 14px 36px rgba(16, 185, 129, 0.48),
+        0 0 28px rgba(252, 211, 77, 0.5);
 }
 
 .agent-fab:active {
     transform: scale(0.95);
 }
 
-/* 阴阳图标慢速旋转：营造“持续在线”氛围 */
+/* 双层动态脉冲光圈 */
+.agent-fab::before,
+.agent-fab-halo {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.agent-fab::before {
+    background: rgba(52, 211, 153, 0.32);
+    animation: agent-pulse 2.4s ease-out infinite;
+}
+
+.agent-fab-halo {
+    border: 2px solid rgba(252, 211, 77, 0.55);
+    animation: agent-pulse-gold 3.2s ease-out infinite 0.8s;
+}
+
+@keyframes agent-pulse {
+    0% {
+        transform: scale(1);
+        opacity: 0.65;
+    }
+    70%, 100% {
+        transform: scale(1.48);
+        opacity: 0;
+    }
+}
+
+@keyframes agent-pulse-gold {
+    0% {
+        transform: scale(1);
+        opacity: 0.7;
+    }
+    75%, 100% {
+        transform: scale(1.36);
+        opacity: 0;
+    }
+}
+
+/* 太极核心动态旋转 */
 .agent-yinyang-spin {
-    animation: yinyang-rotate 12s linear infinite;
-    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.3));
+    position: relative;
+    z-index: 1;
+    border-radius: 50%;
+    animation: yinyang-rotate 11s linear infinite;
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.42));
 }
 
 @keyframes yinyang-rotate {
     from {
         transform: rotate(0deg);
     }
-
     to {
         transform: rotate(360deg);
     }
 }
 
-/* “中医助手”文字标签 */
-.agent-fab-label {
-    font-size: 12px;
-    font-weight: 600;
-    color: #065f46;
-    background: rgba(255, 255, 255, 0.92);
-    padding: 3px 10px;
-    border-radius: 10px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
-    white-space: nowrap;
-    letter-spacing: 0.5px;
-    pointer-events: none;
-    backdrop-filter: blur(8px);
-}
-
-/* 按钮脉冲光圈：增强入口引导感 */
-.agent-fab::before {
-    content: '';
+/* 灵珠右上角高对比 AI Agent 角标 */
+.agent-orb-ai-chip {
     position: absolute;
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    background: rgba(5, 150, 105, 0.25);
-    animation: agent-pulse 2.5s ease-in-out infinite;
+    top: -6px;
+    right: -10px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 9999px;
+    background: #132c19;
+    border: 1.5px solid #fcd34d;
+    color: #fcd34d;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+    white-space: nowrap;
 }
 
-@keyframes agent-pulse {
+.agent-online-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #34d399;
+    box-shadow: 0 0 8px #34d399;
+    flex-shrink: 0;
+}
 
-    0%,
-    100% {
-        transform: scale(1);
-        opacity: 0.5;
-    }
+/* 灵珠下方高对比黑/金铭牌：即便关闭引导卡片也一眼看清并突出“AI 向导” */
+.agent-fab-badge-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 9999px;
+    background: linear-gradient(135deg, #fde68a 0%, #f5c358 100%);
+    border: 1.5px solid #17351d;
+    color: #132c19;
+    font-size: 13.5px;
+    line-height: 1.2;
+    box-shadow:
+        0 8px 20px rgba(0, 0, 0, 0.32),
+        0 0 12px rgba(252, 211, 77, 0.3);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
 
-    50% {
-        transform: scale(1.5);
-        opacity: 0;
-    }
+.agent-fab-badge-label:hover {
+    transform: scale(1.06);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.38);
+}
+
+.agent-fab-badge-label strong {
+    font-weight: 900;
+    color: #132c19;
+}
+
+.agent-fab-badge-label span {
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 9999px;
+    background: #17351d;
+    color: #fde68a;
 }
 
 @keyframes agent-fab-entrance {
     from {
-        transform: scale(0) translateY(20px);
+        transform: scale(0.75) translateY(20px);
         opacity: 0;
     }
-
     to {
         transform: scale(1) translateY(0);
         opacity: 1;
     }
 }
 
-/* ===================== 聊天面板区 ===================== */
+/* ===================== AI 向导控制台面板 ===================== */
 
-/* 聊天面板容器：桌面端右下角弹出层 */
 .agent-panel {
     position: fixed;
-    bottom: 90px;
+    bottom: 24px;
     right: 24px;
     z-index: 10000;
-    width: 400px;
+    width: 446px;
     max-width: calc(100vw - 32px);
-    height: 560px;
-    max-height: calc(100vh - 140px);
-    border-radius: 20px;
+    height: 626px;
+    max-height: calc(100vh - 90px);
+    border-radius: 22px;
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    background: rgba(255, 255, 255, 0.97);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15), 0 8px 24px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(5, 150, 105, 0.1);
-    animation: agent-panel-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    background: #faf7f0;
+    border: 2px solid rgba(35, 79, 45, 0.22);
+    box-shadow:
+        0 26px 68px rgba(23, 53, 29, 0.28),
+        0 8px 24px rgba(0, 0, 0, 0.14);
+    animation: agent-panel-in 0.3s cubic-bezier(0.34, 1.4, 0.64, 1) both;
     transform-origin: bottom right;
 }
 
 .agent-panel.closing {
-    animation: agent-panel-out 0.25s ease-in both;
+    animation: agent-panel-out 0.22s ease-in both;
 }
 
 @keyframes agent-panel-in {
     from {
-        transform: scale(0.4) translateY(20px);
+        transform: scale(0.86) translateY(20px);
         opacity: 0;
     }
-
     to {
         transform: scale(1) translateY(0);
         opacity: 1;
@@ -177,82 +396,167 @@
         transform: scale(1) translateY(0);
         opacity: 1;
     }
-
     to {
-        transform: scale(0.4) translateY(20px);
+        transform: scale(0.88) translateY(18px);
         opacity: 0;
     }
 }
 
-/* 面板头部：头像、标题、副标题、关闭按钮 */
+/* 面板头部 */
 .agent-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 16px 20px;
-    background: linear-gradient(135deg, #059669, #047857);
-    color: white;
+    padding: 15px 16px;
+    background: linear-gradient(135deg, #132e19 0%, #234f2d 68%, #2e6039 100%);
+    color: #ffffff;
+    border-bottom: 2px solid rgba(230, 199, 156, 0.4);
     flex-shrink: 0;
 }
 
 .agent-header-left {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 11px;
+    min-width: 0;
 }
 
 .agent-avatar {
-    width: 40px;
-    height: 40px;
+    width: 42px;
+    height: 42px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.14);
+    border: 1.5px solid #e6c79c;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 22px;
+    flex-shrink: 0;
+}
+
+.agent-header-seal {
+    border-radius: 50%;
+    animation: yinyang-rotate 14s linear infinite;
+}
+
+.agent-header-info {
+    min-width: 0;
+}
+
+.agent-header-title-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
 }
 
 .agent-header-info h3 {
     margin: 0;
-    font-size: 16px;
-    font-weight: 600;
+    font-size: 17px;
+    font-weight: 800;
+    color: #ffffff;
 }
 
-.agent-header-info p {
-    margin: 2px 0 0;
-    font-size: 12px;
-    opacity: 0.85;
+.agent-header-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    background: linear-gradient(135deg, #fcd34d 0%, #e6b85c 100%);
+    color: #132c19;
+    white-space: nowrap;
 }
 
-.agent-close-btn {
-    background: rgba(255, 255, 255, 0.15);
-    border: none;
-    color: white;
+.agent-header-ctx {
+    margin: 4px 0 0;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.9);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.agent-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.agent-icon-btn {
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    cursor: pointer;
-    font-size: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: background 0.2s;
+    cursor: pointer;
+    transition: background 0.18s;
 }
 
-.agent-close-btn:hover {
-    background: rgba(255, 255, 255, 0.3);
+.agent-icon-btn:hover {
+    background: rgba(252, 211, 77, 0.3);
 }
 
-/* ===================== 会话消息区 ===================== */
+/* 常驻场景快捷条：增大字号与对比度 */
+.agent-quick-bar {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 12px;
+    background: #efeae0;
+    border-bottom: 1px solid rgba(35, 79, 45, 0.14);
+    overflow-x: auto;
+    flex-shrink: 0;
+    scrollbar-width: none;
+}
 
-/* 消息滚动容器 */
+.agent-quick-bar::-webkit-scrollbar {
+    display: none;
+}
+
+.agent-quick-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: 9999px;
+    border: 1.5px solid rgba(35, 79, 45, 0.24);
+    background: #ffffff;
+    color: #17351d;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    box-shadow: 0 1px 4px rgba(23, 53, 29, 0.08);
+}
+
+.agent-quick-pill:hover:not(:disabled) {
+    background: #17351d;
+    color: #fde68a;
+    border-color: #17351d;
+}
+
+.agent-quick-pill:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* ===================== 消息列表区 ===================== */
+
 .agent-messages {
     flex: 1;
     overflow-y: auto;
-    padding: 16px;
+    padding: 15px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 15px;
     scroll-behavior: smooth;
 }
 
@@ -261,23 +565,21 @@
 }
 
 .agent-messages::-webkit-scrollbar-thumb {
-    background: rgba(0, 0, 0, 0.12);
+    background: rgba(35, 79, 45, 0.2);
     border-radius: 2px;
 }
 
-/* 消息行与气泡：区分 bot / user 的方向和颜色 */
 .agent-msg {
     display: flex;
-    gap: 8px;
-    animation: agent-msg-in 0.3s ease both;
+    gap: 9px;
+    animation: agent-msg-in 0.25s ease both;
 }
 
 @keyframes agent-msg-in {
     from {
-        transform: translateY(10px);
+        transform: translateY(8px);
         opacity: 0;
     }
-
     to {
         transform: translateY(0);
         opacity: 1;
@@ -295,168 +597,232 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 16px;
+    font-size: 13px;
+    font-weight: 800;
     flex-shrink: 0;
 }
 
 .agent-msg.bot .agent-msg-avatar {
-    background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+    background: #ffffff;
+    border: 1.5px solid #c49152;
+    color: #234f2d;
 }
 
 .agent-msg.user .agent-msg-avatar {
-    background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+    background: #17351d;
+    color: #fcd34d;
+    border: 1.5px solid #e6c79c;
 }
 
+.agent-msg-body {
+    max-width: calc(100% - 42px);
+    display: flex;
+    flex-direction: column;
+}
+
+.agent-msg.user .agent-msg-body {
+    align-items: flex-end;
+}
+
+/* 加大聊天气泡字号与加粗重点突出 */
 .agent-msg-bubble {
-    max-width: 80%;
-    padding: 10px 14px;
+    padding: 12px 15px;
     border-radius: 16px;
-    font-size: 14px;
-    line-height: 1.6;
+    font-size: 14.5px;
+    line-height: 1.68;
     word-break: break-word;
 }
 
 .agent-msg.bot .agent-msg-bubble {
-    background: #f0fdf4;
-    color: #1a1a1a;
-    border-bottom-left-radius: 4px;
-    border: 1px solid #d1fae5;
+    background: #ffffff;
+    color: #162019;
+    border-top-left-radius: 4px;
+    border: 1.5px solid rgba(35, 79, 45, 0.16);
+    box-shadow: 0 3px 12px rgba(23, 53, 29, 0.06);
 }
 
 .agent-msg.user .agent-msg-bubble {
-    background: linear-gradient(135deg, #059669, #047857);
-    color: white;
-    border-bottom-right-radius: 4px;
+    background: linear-gradient(135deg, #1b4324, #2b5d35);
+    color: #ffffff;
+    border-top-right-radius: 4px;
+    box-shadow: 0 3px 12px rgba(23, 53, 29, 0.22);
 }
 
-.agent-msg-bubble strong,
-.agent-msg-bubble b {
-    color: #047857;
-    font-weight: 600;
+.agent-msg.bot .agent-msg-bubble strong {
+    color: #13391c;
+    font-weight: 800;
+    background: rgba(196, 145, 82, 0.16);
+    padding: 0 4px;
+    border-radius: 4px;
 }
 
-.agent-msg.user .agent-msg-bubble strong,
-.agent-msg.user .agent-msg-bubble b {
-    color: #d1fae5;
+.agent-msg.user .agent-msg-bubble strong {
+    color: #fde68a;
 }
 
-/* 快捷建议按钮组：引导用户快速提问 */
-.agent-suggestions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 8px;
-}
-
-.agent-suggestion-btn {
-    background: white;
-    border: 1px solid #d1fae5;
-    color: #059669;
-    padding: 4px 12px;
-    border-radius: 14px;
-    font-size: 12px;
-    cursor: pointer;
-    transition: all 0.2s;
-    white-space: nowrap;
-}
-
-.agent-suggestion-btn:hover {
-    background: #059669;
-    color: white;
-    border-color: #059669;
-}
-
-/* ===================== 导航卡片区 ===================== */
-
-/* 导航按钮容器：网格排列，便于中老年用户点击 */
+/* 直达功能卡片：大字高对比 */
 .agent-nav-cards {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: 1fr;
     gap: 8px;
     margin-top: 10px;
 }
 
-/* 导航按钮：大尺寸卡片风格，醒目易点击 */
-.agent-nav-btn {
+.agent-nav-card {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 10px 16px;
-    border-radius: 12px;
-    border: 1.5px solid #d1fae5;
-    background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
-    color: #065f46;
-    font-size: 14px;
-    font-weight: 600;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 13px;
+    border: 1.5px solid rgba(35, 79, 45, 0.22);
+    background: linear-gradient(135deg, #ffffff 0%, #f5efe2 100%);
+    color: #162019;
+    text-align: left;
     cursor: pointer;
-    transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-    white-space: nowrap;
-    position: relative;
-    box-shadow: 0 2px 6px rgba(5, 150, 105, 0.08);
+    transition: all 0.2s ease;
+    box-shadow: 0 3px 10px rgba(23, 53, 29, 0.07);
 }
 
-.agent-nav-btn:hover {
-    background: linear-gradient(135deg, #059669 0%, #047857 100%);
-    color: white;
-    border-color: #059669;
-    transform: translateY(-2px) scale(1.03);
-    box-shadow: 0 6px 16px rgba(5, 150, 105, 0.25);
+.agent-nav-card:hover {
+    background: linear-gradient(135deg, #17351d 0%, #275832 100%);
+    color: #ffffff;
+    border-color: #c49152;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(23, 53, 29, 0.22);
 }
 
-.agent-nav-btn:active {
-    transform: translateY(0) scale(0.98);
-}
-
-/* 导航图标 */
 .agent-nav-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: rgba(35, 79, 45, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
     font-size: 18px;
     flex-shrink: 0;
 }
 
-/* 导航名称 */
-.agent-nav-name {
-    line-height: 1.2;
+.agent-nav-card:hover .agent-nav-icon {
+    background: rgba(255, 255, 255, 0.16);
 }
 
-/* 需要登录标识 */
+.agent-nav-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.agent-nav-name {
+    font-size: 14px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    line-height: 1.3;
+}
+
 .agent-nav-lock {
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 9999px;
+    background: rgba(196, 145, 82, 0.22);
+    color: #8b5b21;
+    font-weight: 700;
+}
+
+.agent-nav-card:hover .agent-nav-lock {
+    background: rgba(252, 211, 77, 0.22);
+    color: #fde68a;
+}
+
+.agent-nav-desc {
+    margin-top: 2px;
     font-size: 12px;
-    margin-left: 2px;
-    opacity: 0.7;
+    opacity: 0.82;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.agent-nav-arrow {
+    flex-shrink: 0;
+    color: #9b6c33;
+    transition: transform 0.2s;
+}
+
+.agent-nav-card:hover .agent-nav-arrow {
+    color: #fcd34d;
+    transform: translate(2px, -2px);
+}
+
+/* 快捷追问芯片 */
+.agent-suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 9px;
+}
+
+.agent-suggestion-btn {
+    background: #ffffff;
+    border: 1.5px solid rgba(196, 145, 82, 0.5);
+    color: #17351d;
+    padding: 5px 12px;
+    border-radius: 9999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s;
+}
+
+.agent-suggestion-btn:hover:not(:disabled) {
+    background: #17351d;
+    color: #fde68a;
+    border-color: #17351d;
+}
+
+.agent-suggestion-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 /* ===================== 输入交互区 ===================== */
 
-/* 输入区域容器：输入框 + 发送按钮 */
 .agent-input-area {
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 12px 16px;
-    border-top: 1px solid #e5e7eb;
-    background: white;
+    padding: 11px 14px;
+    border-top: 1px solid rgba(35, 79, 45, 0.14);
+    background: #ffffff;
     flex-shrink: 0;
 }
 
 .agent-input {
     flex: 1;
-    border: 1px solid #d1d5db;
-    border-radius: 20px;
-    padding: 8px 16px;
+    border: 1.5px solid rgba(35, 79, 45, 0.22);
+    border-radius: 9999px;
+    padding: 9px 15px;
     font-size: 14px;
+    color: #162019;
     outline: none;
     transition: border-color 0.2s, box-shadow 0.2s;
-    background: #f9fafb;
+    background: #faf7f0;
 }
 
 .agent-input:focus {
-    border-color: #059669;
-    box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.12);
-    background: white;
+    border-color: #234f2d;
+    box-shadow: 0 0 0 3px rgba(35, 79, 45, 0.14);
+    background: #ffffff;
 }
 
 .agent-input::placeholder {
-    color: #9ca3af;
+    color: #7c8780;
 }
 
 .agent-send-btn {
@@ -464,47 +830,40 @@
     height: 40px;
     border-radius: 50%;
     border: none;
-    background: linear-gradient(135deg, #059669, #047857);
-    color: white;
+    background: linear-gradient(135deg, #17351d, #2d5e37);
+    color: #fcd34d;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 18px;
     transition: transform 0.2s, box-shadow 0.2s;
     flex-shrink: 0;
 }
 
 .agent-send-btn:hover:not(:disabled) {
-    transform: scale(1.08);
-    box-shadow: 0 4px 12px rgba(5, 150, 105, 0.4);
+    transform: scale(1.07);
+    box-shadow: 0 4px 14px rgba(23, 53, 29, 0.38);
 }
 
 .agent-send-btn:disabled {
-    opacity: 0.5;
+    opacity: 0.45;
     cursor: not-allowed;
 }
 
-/* ===================== 状态反馈区 ===================== */
-
-/* 打字指示器：机器人回复中的加载反馈 */
+/* 打字指示器 */
 .agent-typing {
     display: flex;
     align-items: center;
     gap: 4px;
-    padding: 8px 14px;
+    padding: 4px 6px;
 }
 
 .agent-typing-dot {
-    width: 7px;
-    height: 7px;
+    width: 6px;
+    height: 6px;
     border-radius: 50%;
-    background: #059669;
+    background: #234f2d;
     animation: agent-typing-bounce 1.4s infinite ease-in-out;
-}
-
-.agent-typing-dot:nth-child(1) {
-    animation-delay: 0s;
 }
 
 .agent-typing-dot:nth-child(2) {
@@ -516,14 +875,10 @@
 }
 
 @keyframes agent-typing-bounce {
-
-    0%,
-    80%,
-    100% {
+    0%, 80%, 100% {
         transform: scale(0.6);
         opacity: 0.4;
     }
-
     40% {
         transform: scale(1);
         opacity: 1;
@@ -532,21 +887,47 @@
 
 /* ===================== 移动端适配 ===================== */
 
-/* 小屏设备下改为全屏抽屉样式 */
-@media (max-width: 480px) {
+@media (max-width: 640px) {
     .agent-fab-wrapper {
-        bottom: 80px;
-        right: 16px;
+        bottom: 78px;
+        right: 12px;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 10px;
+    }
+
+    .agent-guide-callout {
+        width: 236px;
+        padding: 11px 12px;
+        border-radius: 16px;
+        border-bottom-right-radius: 6px;
+    }
+
+    .agent-guide-callout::after {
+        display: none;
+    }
+
+    .agent-callout-headline {
+        font-size: 14px;
+    }
+
+    .agent-callout-focus {
+        font-size: 15px;
     }
 
     .agent-fab {
-        width: 56px;
-        height: 56px;
+        width: 60px;
+        height: 60px;
     }
 
     .agent-yinyang-spin {
-        width: 28px !important;
-        height: 28px !important;
+        width: 54px !important;
+        height: 54px !important;
+    }
+
+    .agent-fab-badge-label {
+        font-size: 12.5px;
+        padding: 4px 10px;
     }
 
     .agent-panel {
@@ -557,7 +938,7 @@
         height: 100vh;
         max-height: 100vh;
         border-radius: 0;
-        animation: agent-panel-mobile-in 0.3s ease both;
+        animation: agent-panel-mobile-in 0.25s ease both;
     }
 
     .agent-panel.closing {
@@ -568,7 +949,6 @@
         from {
             transform: translateY(100%);
         }
-
         to {
             transform: translateY(0);
         }
@@ -578,7 +958,6 @@
         from {
             transform: translateY(0);
         }
-
         to {
             transform: translateY(100%);
         }

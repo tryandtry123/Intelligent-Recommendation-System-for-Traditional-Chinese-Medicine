@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { X, Tag, BookOpen, Info, ChevronDown, ChevronUp, Stethoscope } from 'lucide-react';
+import { X, Tag, BookOpen, Info, ChevronDown, ChevronUp, Stethoscope, ShieldAlert } from 'lucide-react';
 import { buildDoctorsConversionUrl } from '../utils/conversion';
 
 /**
@@ -194,6 +194,29 @@ const PrescriptionModal = ({ prescription, onClose }) => {
                         )}
                     </div>
 
+                    {prescription.safetyAssessment?.warnings?.length > 0 && (
+                        <div className={`mb-6 p-4 rounded-xl border space-y-1.5 ${
+                            prescription.safetyAssessment.blocked
+                                ? 'bg-rose-50 border-rose-200 text-rose-800'
+                                : 'bg-amber-50 border-amber-200 text-amber-900'
+                        }`}>
+                            <div className="font-bold text-sm flex items-center gap-1.5">
+                                <ShieldAlert className="w-4 h-4 flex-shrink-0" />
+                                个性化用药安全警示
+                            </div>
+                            {prescription.safetyAssessment.warnings.map((w, idx) => (
+                                <p key={idx} className="text-xs leading-relaxed">
+                                    <span className="font-semibold">【{w.title}】</span>{w.message}
+                                </p>
+                            ))}
+                            {prescription.safetyAssessment.blocked && (
+                                <p className="text-xs font-bold text-rose-700 pt-1">
+                                    检测到孕期或过敏禁忌，具体药材用量已自动隐藏。
+                                </p>
+                            )}
+                        </div>
+                    )}
+
                     {/* 功效主治区：双栏展示功效与主治标签 */}
                     <div className="grid md:grid-cols-2 gap-6 mb-8">
                         <div className="bg-green-50 p-5 rounded-xl border border-green-100">
@@ -297,7 +320,9 @@ const PrescriptionModal = ({ prescription, onClose }) => {
                                             {herbs.map((item, i) => (
                                                 <div key={i} className="flex items-center bg-white px-4 py-2 rounded-lg shadow-sm border border-gray-100">
                                                     <span className={`font-bold ${info.textColor} mr-2`}>{item.herbName}</span>
-                                                    <span className="text-gray-400 text-sm">{item.dosage}</span>
+                                                    <span className="text-gray-400 text-sm">
+                                                        {prescription.safetyAssessment?.blocked ? '用量已隐' : item.dosage}
+                                                    </span>
                                                 </div>
                                             ))}
                                         </div>

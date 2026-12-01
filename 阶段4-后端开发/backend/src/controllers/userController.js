@@ -36,7 +36,7 @@ exports.getMe = async (req, res) => {
  */
 exports.updateProfile = async (req, res) => {
     try {
-        const { username, profile } = req.body;
+        const { username, profile, healthProfile } = req.body;
         const userId = req.user.id;
 
         // 1. 唯一性审计：如果用户尝试修改用户名，需确保新名称未被他人占用
@@ -53,7 +53,7 @@ exports.updateProfile = async (req, res) => {
         // 2. 脏数据清洗与字段保护
         const updateData = {};
         if (username) updateData.username = username;
-        
+
         // 允许手动覆盖体质类型（例如用户重新进行了线下诊断）
         if (req.body.constitution !== undefined) {
             updateData.constitution = req.body.constitution;
@@ -64,15 +64,28 @@ exports.updateProfile = async (req, res) => {
                 avatar: profile.avatar || '/avatars/default.jpg'
             };
 
-            // 枚举保护：只有当 gender 在有效选项中时才更新，防止非法注入导致 Schema 验证崩溃
             if (profile.gender) {
                 updateData.profile.gender = profile.gender;
             }
 
-            // 范围保护：确保年龄数据类型及数值合法
             if (profile.age) {
                 updateData.profile.age = profile.age;
             }
+        }
+
+        if (healthProfile && typeof healthProfile === 'object') {
+            const toCleanArray = (val) => {
+                if (Array.isArray(val)) return [...new Set(val.map((v) => String(v).trim()).filter(Boolean))];
+                if (typeof val === 'string') return [...new Set(val.split(/[,，、\s]+/).map((v) => v.trim()).filter(Boolean))];
+                return [];
+            };
+
+            updateData.healthProfile = {
+                isPregnant: Boolean(healthProfile.isPregnant),
+                isLactating: Boolean(healthProfile.isLactating),
+                allergies: toCleanArray(healthProfile.allergies),
+                chronicConditions: toCleanArray(healthProfile.chronicConditions)
+            };
         }
 
         // 3. 原子级更新，并重新运行 Schema 验证器
@@ -92,7 +105,8 @@ exports.updateProfile = async (req, res) => {
                 email: user.email,
                 constitution: user.constitution,
                 role: user.role,
-                profile: user.profile
+                profile: user.profile,
+                healthProfile: user.healthProfile || {}
             }
         });
     } catch (error) {

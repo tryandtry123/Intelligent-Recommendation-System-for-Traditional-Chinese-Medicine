@@ -11,6 +11,7 @@
  * 3. 【权重平衡】：weight 字段允许在算法中对某些关键题目进行加权计算。
  */
 const mongoose = require('mongoose');
+const { STANDARD_CONSTITUTIONS } = require('../constants/tcm');
 
 const questionSchema = new mongoose.Schema({
     // 题目全局唯一索引 ID
@@ -28,7 +29,7 @@ const questionSchema = new mongoose.Schema({
     constitutionType: {
         type: String,
         required: true,
-        enum: ['平和质', '气虚质', '阳虚质', '阴虚质', '痰湿质', '湿热质', '血瘀质', '气郁质', '特禀质']
+        enum: STANDARD_CONSTITUTIONS
     },
     // 题目权重系数：用于在计算综合得分时进行偏置调整
     weight: {

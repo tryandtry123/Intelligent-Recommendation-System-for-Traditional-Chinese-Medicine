@@ -25,7 +25,8 @@
 
 const fs = require('fs');
 const path = require('path');
-const { normalizeSymptom } = require('./symptomNormalizer');
+const { normalizeSymptom, parseSymptomInput } = require('./symptomNormalizer');
+const { ALL_CONSTITUTIONS } = require('../constants/tcm');
 
 // =========================================================================
 //                              配置常量
@@ -36,21 +37,9 @@ const HERBS_PATH = path.join(__dirname, '../data/herbs.json');
 const PRESCRIPTIONS_PATH = path.join(__dirname, '../data/prescriptions.json');
 
 /**
- * 中医体质的九种分类（根据《中医体质分类与判定》标准）
- * 每种体质具有不同的生理特征和易感疾病倾向
+ * 中医体质分类（引用统一常量定义）
  */
-const CONSTITUTIONS = [
-    '平和质',  // 阴阳气血调和，是最理想的体质状态
-    '气虚质',  // 元气不足，容易疲乏、气短
-    '阳虚质',  // 阳气不足，畏寒怕冷
-    '阴虚质',  // 阴液亏少，口干、手足心热
-    '痰湿质',  // 痰湿凝聚，体形肥胖、腹部肥满
-    '湿热质',  // 湿热内蕴，面垢油光、易生痤疮
-    '血瘀质',  // 血行不畅，肤色晦暗、易有瘀斑
-    '血虚质',  // 血液亏虚，面色苍白、头晕眼花（注：部分标准归入气虚或阴虚）
-    '气郁质',  // 气机郁滞，情绪抑郁、多愁善感
-    '特禀质'   // 先天禀赋异常，易过敏
-];
+const CONSTITUTIONS = ALL_CONSTITUTIONS;
 
 /**
  * 关系类型定义
@@ -161,7 +150,6 @@ function buildKnowledgeGraph() {
         // 例如：人参的 indications 为 "气虚欲脱，脾气不足..."
         if (herb.indications) {
             // 使用 symptomNormalizer 中的解析函数处理逗号分隔的字符串
-            const { parseSymptomInput } = require('./symptomNormalizer');
             const rawSymptoms = parseSymptomInput(herb.indications);
 
             for (const rawSymptom of rawSymptoms) {

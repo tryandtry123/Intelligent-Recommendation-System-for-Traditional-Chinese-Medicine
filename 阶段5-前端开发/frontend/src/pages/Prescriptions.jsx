@@ -55,6 +55,11 @@ const Prescriptions = () => {
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState(searchParams.get('search') || '');
     const [selectedCategory, setSelectedCategory] = useState('全部');
+
+    useEffect(() => {
+        const q = searchParams.get('search');
+        if (q !== null) setSearchTerm(q);
+    }, [searchParams]);
     const [selectedPrescription, setSelectedPrescription] = useState(null);
     const [favorites, setFavorites] = useState([]);
 

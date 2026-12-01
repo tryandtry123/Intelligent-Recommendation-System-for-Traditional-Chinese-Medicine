@@ -59,6 +59,8 @@ const MyConsultations = React.lazy(() => import('./pages/MyConsultations'));
 const MyOrders = React.lazy(() => import('./pages/MyOrders'));
 const DoctorApply = React.lazy(() => import('./pages/DoctorApply'));
 const AdminDoctors = React.lazy(() => import('./pages/AdminDoctors'));
+const TongueDiagnosis = React.lazy(() => import('./pages/TongueDiagnosis'));
+const KnowledgeGraph = React.lazy(() => import('./pages/KnowledgeGraph'));
 
 /**
  * 懒加载兜底组件。
@@ -118,6 +120,8 @@ const App = () => {
                             <Route path="/community/:id" element={<PostDetail />} />
                             <Route path="/doctors" element={<Doctors />} />
                             <Route path="/doctor-apply" element={<DoctorApply />} />
+                            <Route path="/tongue" element={<TongueDiagnosis />} />
+                            <Route path="/knowledge-graph" element={<KnowledgeGraph />} />
 
                             {/* 登录保护路由：必须认证通过后才能访问 */}
                             <Route path="/history" element={<ProtectedRoute><History /></ProtectedRoute>} />

@@ -33,4 +33,11 @@ router.get('/history', protect, recommendationController.getHistory);
  */
 router.get('/symptoms', recommendationController.getSymptomsList);
 
+/**
+ * @route   GET /api/recommend/graph
+ * @desc    获取交互式中医药知识图谱子图与实体检索结果
+ * @access  Public
+ */
+router.get('/graph', recommendationController.getKnowledgeGraph);
+
 module.exports = router;

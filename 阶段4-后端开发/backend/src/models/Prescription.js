@@ -11,6 +11,7 @@
  * 3. 【加减化裁】：支持临床常见症状变动时的动态加减建议。
  */
 const mongoose = require('mongoose');
+const { ALL_CONSTITUTIONS } = require('../constants/tcm');
 
 const prescriptionSchema = new mongoose.Schema({
     // 方剂唯一识别名 (如：六味地黄丸)
@@ -70,10 +71,10 @@ const prescriptionSchema = new mongoose.Schema({
         type: String,
         default: ''
     },
-    // 【智能筛选因子】：该方剂适配的九种体质倾向
+    // 【智能筛选因子】：该方剂适配的体质倾向
     targetConstitution: [{
         type: String,
-        enum: ['平和质', '气虚质', '阳虚质', '阴虚质', '痰湿质', '湿热质', '血瘀质', '血虚质', '气郁质', '特禀质']
+        enum: ALL_CONSTITUTIONS
     }],
     // 煎服法说明 (如：水煎，空腹服)
     usage: {

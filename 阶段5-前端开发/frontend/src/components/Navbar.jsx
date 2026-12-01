@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
     Sprout, Search, BookOpen, User, LogOut, History as HistoryIcon,
-    Settings, Calendar, Menu, X, MessageCircle, Home, Cpu, Utensils, Leaf, Stethoscope, Receipt
+    Settings, Calendar, Menu, X, MessageCircle, Home, Cpu, Utensils, Leaf, Stethoscope, Receipt, ScanLine, Network
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -49,6 +49,8 @@ const Navbar = ({ transparentOverHero = false }) => {
             title: '智能工具',
             items: [
                 { path: '/recommend', label: '智能辨证', icon: Search },
+                { path: '/tongue', label: 'AI 望舌辨证', icon: ScanLine },
+                { path: '/knowledge-graph', label: '知识图谱漫游', icon: Network },
                 { path: '/doctors', label: '名医问诊', icon: Stethoscope },
                 { path: '/algorithm', label: '算法演示', icon: Cpu },
                 ...(isAuthenticated ? [
@@ -91,9 +93,10 @@ const Navbar = ({ transparentOverHero = false }) => {
     const topNavItems = [
         { path: '/', label: '首页', icon: Home },
         { path: '/recommend', label: '智能辨证', icon: Search },
-        { path: '/doctors', label: '名医问诊', icon: Stethoscope },
-        { path: '/herbs', label: '本草百科', icon: Leaf },
-        { path: '/community', label: '社区', icon: MessageCircle }
+        { path: '/tongue', label: 'AI望舌', icon: ScanLine },
+        { path: '/knowledge-graph', label: '知识图谱', icon: Network },
+        { path: '/doctors', label: '问诊', icon: Stethoscope },
+        { path: '/herbs', label: '本草', icon: Leaf }
     ];
 
     return (

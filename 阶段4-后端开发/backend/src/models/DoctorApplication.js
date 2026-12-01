@@ -99,9 +99,8 @@ const doctorApplicationSchema = new mongoose.Schema({
 /**
  * 索引策略：
  * 1. 组合索引: 帮助管理员快速筛选待处理 (pending) 申请。
- * 2. 唯一索引: 严格保障 licenseNumber 的真实性和唯一性。
+ * 2. licenseNumber 的唯一索引已通过字段 unique: true 自动创建，避免重复声明。
  */
 doctorApplicationSchema.index({ status: 1, createdAt: -1 });
-doctorApplicationSchema.index({ licenseNumber: 1 }, { unique: true });
 
 module.exports = mongoose.model('DoctorApplication', doctorApplicationSchema);

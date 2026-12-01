@@ -89,7 +89,8 @@ exports.register = async (req, res) => {
                 phone: user.phone,
                 email: user.email,
                 constitution: user.constitution,
-                role: user.role
+                role: user.role,
+                healthProfile: user.healthProfile || {}
             }
         });
     } catch (error) {
@@ -173,7 +174,8 @@ exports.login = async (req, res) => {
                 phone: user.phone,
                 constitution: user.constitution,
                 role: user.role,
-                profile: user.profile
+                profile: user.profile,
+                healthProfile: user.healthProfile || {}
             }
         });
     } catch (error) {
@@ -313,6 +315,7 @@ exports.wechatLogin = async (req, res) => {
                 constitution: user.constitution,
                 role: user.role,
                 profile: user.profile,
+                healthProfile: user.healthProfile || {},
                 isWechatUser: true
             }
         });

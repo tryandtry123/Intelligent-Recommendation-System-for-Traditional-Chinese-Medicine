@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
     User, Phone, Calendar, UserCircle, Save, AlertCircle, CheckCircle2,
     Heart, Sparkles, Camera, Activity, BookOpen, History,
-    ChevronRight, Shield, Star, TrendingUp, Stethoscope, LogOut, Receipt, MessageCircle
+    ChevronRight, Shield, Star, TrendingUp, Stethoscope, LogOut, Receipt, MessageCircle, ShieldAlert
 } from 'lucide-react';
 
 /**
@@ -45,9 +45,12 @@ const constitutionInfo = {
     '痰湿质': { color: 'from-slate-400 to-gray-500', emoji: '💧', desc: '痰湿凝聚，体形偏胖', lightBg: 'bg-slate-50', textColor: 'text-slate-700' },
     '湿热质': { color: 'from-yellow-400 to-orange-500', emoji: '🌡️', desc: '湿热内蕴，面油易痘', lightBg: 'bg-yellow-50', textColor: 'text-yellow-700' },
     '血瘀质': { color: 'from-purple-400 to-violet-500', emoji: '🩸', desc: '血行不畅，肤色晦暗', lightBg: 'bg-purple-50', textColor: 'text-purple-700' },
+    '血虚质': { color: 'from-rose-400 to-red-500', emoji: '🌺', desc: '血液亏虚，面色苍白头晕', lightBg: 'bg-rose-50', textColor: 'text-rose-700' },
     '气郁质': { color: 'from-indigo-400 to-blue-500', emoji: '😔', desc: '气机郁滞，情绪低落', lightBg: 'bg-indigo-50', textColor: 'text-indigo-700' },
     '特禀质': { color: 'from-pink-400 to-rose-500', emoji: '🌸', desc: '先天禀赋异常，易过敏', lightBg: 'bg-pink-50', textColor: 'text-pink-700' }
 };
+
+const CHRONIC_CONDITION_OPTIONS = ['高血压', '心脏病', '糖尿病', '肝肾功能不全', '胃溃疡'];
 
 // 个人中心快捷入口配置，用于渲染顶部功能导航卡片
 const quickActions = [
@@ -84,6 +87,12 @@ const Profile = () => {
             gender: '',
             age: '',
             avatar: ''
+        },
+        healthProfile: {
+            isPregnant: false,
+            isLactating: false,
+            allergies: '',
+            chronicConditions: []
         }
     });
     const [stats, setStats] = useState({
@@ -114,6 +123,16 @@ const Profile = () => {
                     gender: user.profile?.gender || '',
                     age: user.profile?.age || '',
                     avatar: user.profile?.avatar || '/avatars/default.jpg'
+                },
+                healthProfile: {
+                    isPregnant: Boolean(user.healthProfile?.isPregnant),
+                    isLactating: Boolean(user.healthProfile?.isLactating),
+                    allergies: Array.isArray(user.healthProfile?.allergies)
+                        ? user.healthProfile.allergies.join('、')
+                        : '',
+                    chronicConditions: Array.isArray(user.healthProfile?.chronicConditions)
+                        ? user.healthProfile.chronicConditions
+                        : []
                 }
             });
             fetchStats();
@@ -295,13 +314,40 @@ const Profile = () => {
      * - 调用 updateProfile 保存 formData
      * - 根据结果展示成功或失败提示
      */
+    const toggleChronicCondition = (cond) => {
+        setFormData((prev) => {
+            const exists = prev.healthProfile.chronicConditions.includes(cond);
+            return {
+                ...prev,
+                healthProfile: {
+                    ...prev.healthProfile,
+                    chronicConditions: exists
+                        ? prev.healthProfile.chronicConditions.filter((c) => c !== cond)
+                        : [...prev.healthProfile.chronicConditions, cond]
+                }
+            };
+        });
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         setLoading(true);
         setMessage({ type: '', text: '' });
 
         try {
-            await updateProfile(formData);
+            const payload = {
+                ...formData,
+                healthProfile: {
+                    isPregnant: Boolean(formData.healthProfile.isPregnant),
+                    isLactating: Boolean(formData.healthProfile.isLactating),
+                    allergies: String(formData.healthProfile.allergies || '')
+                        .split(/[,，、\s]+/)
+                        .map((s) => s.trim())
+                        .filter(Boolean),
+                    chronicConditions: formData.healthProfile.chronicConditions
+                }
+            };
+            await updateProfile(payload);
             setMessage({ type: 'success', text: '个人资料更新成功！' });
         } catch (error) {
             setMessage({
@@ -317,10 +363,10 @@ const Profile = () => {
     const selectedConstitution = formData.constitution;
     const constitutionData = selectedConstitution ? constitutionInfo[selectedConstitution] : null;
 
-    // 体质选项列表：用于右侧表单中的体质按钮组
+    // 体质选项列表：用于右侧表单中的体质按钮组（含血虚质，与后端全量枚举对齐）
     const constitutionOptions = [
         '平和质', '气虚质', '阳虚质', '阴虚质', '痰湿质',
-        '湿热质', '血瘀质', '气郁质', '特禀质'
+        '湿热质', '血瘀质', '血虚质', '气郁质', '特禀质'
     ];
 
     // 页面整体与子元素动画配置
@@ -684,6 +730,90 @@ const Profile = () => {
                                                 </label>
                                             ))}
                                         </div>
+                                    </div>
+                                </div>
+
+                                {/* 用药安全与禁忌档案 */}
+                                <div className="p-5 rounded-2xl bg-amber-50/50 border border-amber-200/70 space-y-4">
+                                    <div className="flex items-center justify-between">
+                                        <label className="text-sm font-bold text-amber-900 flex items-center gap-2">
+                                            <ShieldAlert className="w-4 h-4 text-amber-600" />
+                                            用药安全与人群禁忌档案
+                                        </label>
+                                        <span className="text-xs text-amber-700">用于智能推荐自动拦截高风险方剂</span>
+                                    </div>
+
+                                    <div className="flex flex-wrap gap-3">
+                                        <label className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl border-2 cursor-pointer transition text-sm ${
+                                            formData.healthProfile.isPregnant
+                                                ? 'border-rose-500 bg-rose-50 text-rose-700 font-semibold'
+                                                : 'border-gray-200 bg-white text-gray-600'
+                                        }`}>
+                                            <input
+                                                type="checkbox"
+                                                checked={formData.healthProfile.isPregnant}
+                                                onChange={(e) => setFormData((prev) => ({
+                                                    ...prev,
+                                                    healthProfile: { ...prev.healthProfile, isPregnant: e.target.checked }
+                                                }))}
+                                                className="sr-only"
+                                            />
+                                            <span>🤰 处于孕期</span>
+                                        </label>
+
+                                        <label className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl border-2 cursor-pointer transition text-sm ${
+                                            formData.healthProfile.isLactating
+                                                ? 'border-amber-500 bg-amber-100/70 text-amber-800 font-semibold'
+                                                : 'border-gray-200 bg-white text-gray-600'
+                                        }`}>
+                                            <input
+                                                type="checkbox"
+                                                checked={formData.healthProfile.isLactating}
+                                                onChange={(e) => setFormData((prev) => ({
+                                                    ...prev,
+                                                    healthProfile: { ...prev.healthProfile, isLactating: e.target.checked }
+                                                }))}
+                                                className="sr-only"
+                                            />
+                                            <span>🤱 处于哺乳期</span>
+                                        </label>
+                                    </div>
+
+                                    <div>
+                                        <div className="text-xs font-semibold text-gray-600 mb-2">基础慢病史（可多选）</div>
+                                        <div className="flex flex-wrap gap-2">
+                                            {CHRONIC_CONDITION_OPTIONS.map((cond) => {
+                                                const active = formData.healthProfile.chronicConditions.includes(cond);
+                                                return (
+                                                    <button
+                                                        key={cond}
+                                                        type="button"
+                                                        onClick={() => toggleChronicCondition(cond)}
+                                                        className={`px-3 py-1.5 rounded-full text-xs border transition ${
+                                                            active
+                                                                ? 'bg-[#234F2D] text-white border-[#234F2D] font-semibold'
+                                                                : 'bg-white text-gray-600 border-gray-200 hover:border-[#234F2D]/40'
+                                                        }`}
+                                                    >
+                                                        {cond}
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <div className="text-xs font-semibold text-gray-600 mb-1.5">已知药物/中药材过敏史</div>
+                                        <input
+                                            type="text"
+                                            value={formData.healthProfile.allergies}
+                                            onChange={(e) => setFormData((prev) => ({
+                                                ...prev,
+                                                healthProfile: { ...prev.healthProfile, allergies: e.target.value }
+                                            }))}
+                                            placeholder="如：青霉素、花粉、附子、川芎（多个请用逗号或顿号分隔）"
+                                            className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"
+                                        />
                                     </div>
                                 </div>
 

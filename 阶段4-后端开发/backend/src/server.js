@@ -96,6 +96,7 @@ app.use('/api/users', require('./routes/users')); // 用户信息
 app.use('/api/account', require('./routes/account')); // 账户安全
 app.use('/api/favorites', require('./routes/favorites')); // 收藏管理
 app.use('/api/recommend', require('./routes/recommendations')); // 智能推荐
+app.use('/api/tongue', require('./routes/tongue')); // AI 望舌辨证
 app.use('/api/herbs', require('./routes/herbs')); // 中药数据
 app.use('/api/prescriptions', require('./routes/prescriptions')); // 方剂数据
 app.use('/api/constitution-questionnaire', require('./routes/constitutionQuestionnaire')); // 体质辨识问卷

@@ -1,46 +1,32 @@
 /**
  * =========================================================================
- *              中医药智能体服务 (TCM AI Agent Service)
+ *              岐黄 AI 向导服务 (TCM AI Guide Agent Service)
  * =========================================================================
- * 
+ *
  * 【模块职责】
- * 本模块是系统的“对外交互门户”，负责将用户的自然语言输入转化为结构化的服务请求。
- * 它模拟了一个具备中医专业知识的“数字医师”，能够进行多轮对话并提供专业建议。
- * 
- * 【架构流程 - 三阶处理管线】
- * 1. 【意图识别 (Intent Classification)】：
- *    利用基于词权的启发式算法（Heuristic Matching），结合意图词库进行特征提取。
- * 
- * 2. 【实体提取与槽位填充 (Entity Extraction & Slot Filling)】：
- *    从消息中剥离出关键实体（症状、体质、药名等），并调用标准化模块进行对齐。
- * 
- * 3. 【意图分发与响应合成 (Dispatch & Synthesis)】：
- *    根据意图路由至相应的处理器，并将结果包装成具亲和力的 Markdown 对话内容。
+ * 担任全站“AI 引导员 + 智能中医向导”双引擎职责：
+ * 1. 网站导览与当前页上下文指引：明确告诉用户网站有什么能力、当前页怎么用，并提供一键直达卡片。
+ * 2. 中医专业问答与深层跳转：结合用户已测体质、用药禁忌档案与多轮上下文实体，
+ *    提供症状配伍预览、数据库级本草/方剂精准检索、体质与节气调养建议，并支持带参直达目标页面。
  */
 
 const Herb = require('../models/Herb');
 const Prescription = require('../models/Prescription');
 const Knowledge = require('../models/Knowledge');
-const fs = require('fs');
-const path = require('path');
-const { generateEmbeddingRecommendation, getStandardSymptomsList } = require('../knowledge-graph/recommendService');
-const { normalizeSymptoms, parseSymptomInput, synonymMap, standardSymptoms } = require('../knowledge-graph/symptomNormalizer');
+const Recipe = require('../models/Recipe');
+const { ensureRecipesSeeded } = require('./recipeSeedService');
+const { ALL_CONSTITUTIONS } = require('../constants/tcm');
+const { generateEmbeddingRecommendation } = require('../knowledge-graph/recommendService');
+const { parseSymptomInput, synonymMap, standardSymptoms } = require('../knowledge-graph/symptomNormalizer');
 const constitutionService = require('./constitutionService');
-
-// 加载药膳数据（从JSON文件，与recipes路由保持一致）
-let recipesData = [];
-try {
-    const recipesPath = path.join(__dirname, '../data/recipes.json');
-    recipesData = JSON.parse(fs.readFileSync(recipesPath, 'utf8'));
-} catch (error) {
-    console.warn('[Agent] 加载药膳数据失败:', error.message);
-}
+const { normalizeSafetyProfile } = require('./safetyGuard');
 
 // =========================================================================
 //                          意图类型定义
 // =========================================================================
 
 const INTENTS = {
+    PAGE_GUIDE: 'page_guide',                 // 当前页面怎么用（页面上下文指引）
     SYMPTOM_RECOMMEND: 'symptom_recommend',   // 症状 → 方剂推荐
     HERB_QUERY: 'herb_query',                 // 中药材查询
     PRESCRIPTION_QUERY: 'prescription_query', // 方剂查询
@@ -49,115 +35,366 @@ const INTENTS = {
     RECIPE_QUERY: 'recipe_query',             // 药膳食疗
     KNOWLEDGE_QUERY: 'knowledge_query',       // 知识库查询
     NAVIGATION_GUIDE: 'navigation_guide',     // 网站功能导航指引
-    GENERAL: 'general'                        // 通用问候/闲聊
+    GENERAL: 'general'                        // 通用问候/引导
+};
+
+const CONSTITUTIONS = ALL_CONSTITUTIONS;
+
+// 常见同义正则转义
+const escapeRegExp = (str = '') => String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// =========================================================================
+//                    全站导航地图与页面向导提示
+// =========================================================================
+
+const navigationMap = [
+    {
+        route: '/tongue',
+        name: 'AI 望舌辨证馆',
+        description: '上传舌照实时采样或点选经典舌象，可视化解读五脏状态并匹配方膳',
+        icon: '👅',
+        keywords: ['望舌', '舌诊', '舌象', '看舌头', '舌苔', '拍照', 'ai望舌', '舌质', '裂纹舌', '齿痕', '望诊'],
+        needLogin: false
+    },
+    {
+        route: '/recommend',
+        name: '智能体质辨证',
+        description: '支持 60 题国标体质测评 + 症状输入 + 孕期过敏禁忌筛查开参考方',
+        icon: '☯️',
+        keywords: ['智能辨证', '智能推荐', '体质辨识', '体质测试', '做测试', '自测', '推荐方剂', '症状推荐', '对症推荐', '找方子', '辩证'],
+        needLogin: false
+    },
+    {
+        route: '/knowledge-graph',
+        name: '知识图谱漫游',
+        description: '点击方剂、药材、症状与体质星轨节点，直观探索中医药关联网络',
+        icon: '🕸️',
+        keywords: ['知识图谱', '图谱', '关系图', '配伍关系', '节点', '漫游', '图谱探索', '看图谱'],
+        needLogin: false
+    },
+    {
+        route: '/doctors',
+        name: '名医 AI 预问诊',
+        description: 'AI 梳理主诉病历后匹配坐诊中医师，支持模拟下单预约与评价闭环',
+        icon: '🩺',
+        keywords: ['名医', '医生', '找医生', '问医生', '预问诊', '在线问诊', '问诊', '挂号', '预约', '大夫', '看大夫'],
+        needLogin: false
+    },
+    {
+        route: '/herbs',
+        name: '本草百科',
+        description: '检索中药材的性味归经、功效主治、用法用量与使用禁忌',
+        icon: '🌿',
+        keywords: ['本草', '中药材', '药材', '查药', '药材大全', '中药', '看药', '找药', '药材查询', '草药', '中草药', '本草百科'],
+        needLogin: false
+    },
+    {
+        route: '/prescriptions',
+        name: '经典方剂库',
+        description: '研读经典名方组成、君臣佐使配伍、主治证候及加减化裁',
+        icon: '📜',
+        keywords: ['方剂库', '方剂大全', '方剂列表', '经典方剂', '查方剂', '看方剂', '找方剂', '全部方剂'],
+        needLogin: false
+    },
+    {
+        route: '/recipes',
+        name: '药膳食疗馆',
+        description: '按体质与类别挑选养生汤饮粥膳，查看详细食材步骤与忌口提示',
+        icon: '🍲',
+        keywords: ['药膳', '食疗', '食谱', '养生食谱', '煲汤', '药膳食疗', '食补', '养生粥', '养生茶'],
+        needLogin: false
+    },
+    {
+        route: '/seasonal',
+        name: '节气养生馆',
+        description: '查看当前节气时令气候特征、应季药食调养建议与养生贴士',
+        icon: '🌸',
+        keywords: ['节气养生', '节气详情', '节气页面', '当季', '时令', '二十四节气'],
+        needLogin: false
+    },
+    {
+        route: '/knowledge',
+        name: '中医科普库',
+        description: '浏览阴阳五行、经络穴位、望闻问切等中医药科普图文专栏',
+        icon: '📚',
+        keywords: ['知识库', '科普库', '中医科普', '科普文章', '看文章', '学中医'],
+        needLogin: false
+    },
+    {
+        route: '/community',
+        name: '养生社区',
+        description: '浏览与发布体质调理心得、食疗打卡分享，与同好交流互动',
+        icon: '👥',
+        keywords: ['社区', '论坛', '交流', '讨论', '发帖', '帖子', '健康社区', '养生社区'],
+        needLogin: false
+    },
+    {
+        route: '/orders',
+        name: '我的问诊订单',
+        description: '查看在线问诊预约订单状态、支付明细与复诊评价入口',
+        icon: '🧾',
+        keywords: ['订单', '我的订单', '支付记录', '预约记录'],
+        needLogin: true
+    },
+    {
+        route: '/history',
+        name: '历史辨证记录',
+        description: '回看历史智能辨证结果、收藏的名方及对应症状记录',
+        icon: '🕓',
+        keywords: ['历史', '历史记录', '推荐历史', '记录', '收藏', '我的收藏', '收藏夹'],
+        needLogin: true
+    },
+    {
+        route: '/profile',
+        name: '个人健康档案',
+        description: '管理个人体质结果，配置孕期、哺乳期、过敏原及慢病用药禁忌',
+        icon: '👤',
+        keywords: ['个人中心', '健康档案', '禁忌档案', '个人信息', '我的资料', '修改资料'],
+        needLogin: true
+    },
+    {
+        route: '/algorithm',
+        name: 'TransE 算法演示',
+        description: '了解知识图谱三元组嵌入与体质规则加权的推荐引擎技术原理',
+        icon: '🧪',
+        keywords: ['算法', '演示', '算法演示', 'transe', '技术原理', '推荐原理'],
+        needLogin: false
+    },
+    {
+        route: '/login',
+        name: '登录账号',
+        description: '登录个人账号以保存体质档案、禁忌风控设置及问诊订单',
+        icon: '🔑',
+        keywords: ['登录', '登陆', '登入', '怎么登录'],
+        needLogin: false
+    },
+    {
+        route: '/register',
+        name: '注册账号',
+        description: '注册新账号开启您的个性化中医体质健康档案管理',
+        icon: '📝',
+        keywords: ['注册', '创建账号', '开号', '新用户', '怎么注册'],
+        needLogin: false
+    },
+    {
+        route: '/',
+        name: '首页体验舱',
+        description: '浏览二十四节气时令卡、每日本草雅签、快速自查与经络微练',
+        icon: '🏠',
+        keywords: ['首页', '主页', '回到首页', '返回首页', '回首页'],
+        needLogin: false
+    }
+];
+
+const PAGE_GUIDE_TIPS = {
+    '/': {
+        name: '首页体验舱',
+        summary: '这里汇集了实时二十四节气养生卡与三大轻互动：**每日本草雅签**、**AI 一句话快筛**和**经络穴位 60 秒呼吸微练**。',
+        steps: [
+            '不知道自己偏什么体质？可以先去【AI 望舌辨证馆】传照片或选经典舌象自查',
+            '想直接拿方剂与食疗参考？可去【智能体质辨证】做症状/问卷评估',
+            '想直观探索方药对应关系？可进入【知识图谱漫游】'
+        ],
+        nextRoutes: ['/tongue', '/recommend', '/knowledge-graph', '/doctors'],
+        suggestions: ['带我去AI望舌辨证', '我最近失眠多梦', '人参有什么功效', '知识图谱在哪']
+    },
+    '/tongue': {
+        name: 'AI 望舌辨证馆',
+        summary: '望舌是中医“望闻问切”之首。本页支持上传自然光舌照自动采样色苔，也可直接点选 4 种经典舌象样本对比自查。',
+        steps: [
+            '上传清晰正对光线的舌面照片，或点击左侧“淡白胖大 / 红绛少苔 / 黄腻苔 / 紫暗瘀点”样本',
+            '根据实际情况加选【边缘齿痕】【裂纹舌】等辅助特征并更新判定',
+            '点击右侧互动舌图分区查看心肺、脾胃、肝胆、肾对应状态，并一键带入【智能体质辨证】或【名医预问诊】'
+        ],
+        nextRoutes: ['/recommend', '/doctors', '/recipes'],
+        suggestions: ['黄腻苔是什么体质', '白虎汤有什么功效', '带我去智能体质辨证']
+    },
+    '/knowledge-graph': {
+        name: '中医药知识图谱漫游',
+        summary: '本页将后台 1400+ 中医实体与 3600+ 关系开放为可点击的径向星轨图，方便查看“方剂—药材—症状—体质—性味—归经”的立体关联。',
+        steps: [
+            '在顶部搜索框输入药材、方剂或症状名（如人参、四君子汤、失眠）并切换中心节点',
+            '直接点击画布上的任意外围节点，图谱会自动以该节点为中心继续展开漫游',
+            '右上角支持“回退上一步”，右侧面板同步展示当前中心实体的百科与跳转按钮'
+        ],
+        nextRoutes: ['/prescriptions', '/herbs', '/recommend'],
+        suggestions: ['四君子汤的组成', '人参有什么功效', '含黄芪的方剂有哪些']
+    },
+    '/recommend': {
+        name: '智能体质辨证推荐',
+        summary: '本页集成了“60 题国标体质问卷 + 症状组合分析 + 人群用药禁忌风控前置拦截”。',
+        steps: [
+            '可先完成标准体质测评，或在右侧直接选择体质并补充症状（支持口语输入与标准症状点选）',
+            '务必展开并如实勾选【孕期/哺乳期/过敏药材/慢病史】，系统会自动拦截慎用或禁用药味',
+            '生成的方案可直接收藏、核对加减化裁，或点击转诊卡片携带主诉去预约名医'
+        ],
+        nextRoutes: ['/doctors', '/tongue', '/recipes'],
+        suggestions: ['九种体质有什么区别', '气虚质适合吃什么药膳', '带我去名医预问诊']
+    },
+    '/doctors': {
+        name: '名医 AI 预问诊',
+        summary: '可在预约医师前由 AI 预问诊梳理主诉症状、病程与禁忌摘要，并支持模拟预约下单与评价。',
+        steps: [
+            '按科室或擅长体质挑选坐诊医师，点击发起图文/预问诊',
+            '若尚未做过体质评估，也可先去【AI 望舌辨证馆】或【智能辨证】完善信息再预约',
+            '下单后可在【我的问诊订单】跟进沟通与评价闭环'
+        ],
+        nextRoutes: ['/orders', '/recommend', '/tongue'],
+        suggestions: ['我最近胃胀乏力', '带我去我的问诊订单', '带我去智能体质辨证']
+    },
+    '/herbs': {
+        name: '本草百科',
+        summary: '可按名称或拼音搜索中药材，点击卡片查看四气五味、归经、功效主治与使用禁忌。',
+        steps: [
+            '输入想查的药材（如黄芪、当归、连翘），或直接问我某味药的功效与配伍方剂',
+            '也可以点“图谱中查看”了解该药材常出现在哪些经典方剂中'
+        ],
+        nextRoutes: ['/knowledge-graph', '/prescriptions'],
+        suggestions: ['黄芪有什么功效', '含人参的方剂有哪些', '带我去知识图谱漫游']
+    },
+    '/prescriptions': {
+        name: '经典方剂库',
+        summary: '汇总经典名方的类别、君臣佐使药味组成、适应证候及加减化裁建议。',
+        steps: [
+            '支持按“补益剂/解表剂/清热剂”等分类或关键词筛选，登录后可收藏常用方剂',
+            '想知道某方剂的药味关系网，可直接点击卡片或问我帮你跳到知识图谱中心节点'
+        ],
+        nextRoutes: ['/knowledge-graph', '/herbs', '/recommend'],
+        suggestions: ['逍遥散是什么', '六味地黄丸的禁忌', '带我去知识图谱漫游']
+    },
+    '/recipes': {
+        name: '药膳食疗馆',
+        summary: '秉持“药食同源”理念，按九种体质与汤/粥/茶/菜分类精选居家食疗方案。',
+        steps: [
+            '先按自己的体质标签筛选（如气虚质、阴虚质、湿热质），再点开菜谱查看精准克重与步骤',
+            '若拿不准自身体质，建议先测【AI 望舌】或【智能辨证】'
+        ],
+        nextRoutes: ['/seasonal', '/tongue', '/recommend'],
+        suggestions: ['当季适合吃什么', '气虚质适合什么药膳', '带我去节气养生馆']
+    }
 };
 
 // =========================================================================
-//                      意图分类关键词规则
+//                      工具函数：构建导航卡片与分类意图
 // =========================================================================
 
+const toNavCard = (item, overrides = {}) => ({
+    route: overrides.route || item.route,
+    name: overrides.name || item.name,
+    icon: overrides.icon || item.icon,
+    description: overrides.description || item.description,
+    needLogin: Boolean(item.needLogin)
+});
+
+const findNavByRoute = (route) => navigationMap.find((n) => n.route === route);
+
+const makeDeepNavCard = (baseRoute, customRoute, customName, customDesc) => {
+    const base = findNavByRoute(baseRoute);
+    if (!base) return null;
+    return toNavCard(base, {
+        route: customRoute || base.route,
+        name: customName || base.name,
+        description: customDesc || base.description
+    });
+};
+
 const intentPatterns = {
+    [INTENTS.PAGE_GUIDE]: {
+        keywords: [
+            '当前页面怎么用', '本页怎么用', '这个页面怎么用', '当前页指南', '本页指南',
+            '这一页怎么用', '这个功能怎么用', '我下一步', '下一步做什么', '这里怎么玩'
+        ],
+        priority: 15
+    },
+    [INTENTS.NAVIGATION_GUIDE]: {
+        keywords: [
+            '带我去', '带我逛', '帮我找', '怎么找', '在哪里', '在哪儿', '哪里有', '哪个页面',
+            '怎么去', '怎么用', '怎么进入', '怎么打开', '找不到', '去哪里', '跳转', '导航',
+            '入口在哪', '页面在哪', '功能在哪', '去查看', '去测试', '去看',
+            '有什么功能', '全站导览', '功能总览', '网站怎么用', '网站介绍', '新手怎么用',
+            '带我体验', '都有什么', '有哪些功能', '查看全部方剂', '查看全部药材', '看知识图谱'
+        ],
+        priority: 13
+    },
     [INTENTS.SYMPTOM_RECOMMEND]: {
-        keywords: ['症状', '不舒服', '难受', '怎么办', '怎么调理', '推荐',
-            '吃什么药', '开个方', '头痛', '头疼', '失眠', '咳嗽',
-            '感冒', '发烧', '发热', '乏力', '疲劳', '腰痛', '胃痛',
-            '拉肚子', '便秘', '恶心', '腹泻', '腹胀',
-            '上火', '怕冷', '出汗', '多汗', '盗汗', '心悸', '焦虑',
-            '食欲不振', '没胃口', '嗓子疼', '喉咙痛', '鼻塞', '流鼻涕',
-            '眩晕', '头晕', '气短', '没力气', '浑身疼', '关节痛',
-            '月经', '痛经', '口干', '口苦', '耳鸣', '眼干',
-            '调理', '治疗', '方子', '方剂推荐', '有什么方'],
+        keywords: [
+            '症状', '不舒服', '难受', '怎么办', '怎么调理', '症状找调理', '帮我分析症状',
+            '推荐', '吃什么药', '开个方', '头痛', '头疼', '失眠', '咳嗽',
+            '感冒', '发烧', '发热', '乏力', '疲劳', '腰痛', '胃痛', '胃胀',
+            '拉肚子', '便秘', '恶心', '腹泻', '腹胀', '上火', '怕冷', '手脚冰凉',
+            '出汗', '多汗', '盗汗', '心悸', '焦虑', '食欲不振', '没胃口',
+            '嗓子疼', '喉咙痛', '鼻塞', '流鼻涕', '眩晕', '头晕', '气短', '没力气',
+            '关节痛', '月经', '痛经', '口干', '口苦', '耳鸣', '眼干', '多梦', '长痘',
+            '治疗', '方剂推荐', '有什么方'
+        ],
         priority: 10
     },
     [INTENTS.HERB_QUERY]: {
-        keywords: ['中药', '药材', '功效', '性味', '归经', '用量',
-            '什么药', '中草药', '草药', '本草',
-            '人参', '黄芪', '当归', '枸杞', '甘草', '白术',
-            '茯苓', '大枣', '陈皮', '半夏', '柴胡', '川芎',
-            '熟地黄', '白芍', '知母', '黄柏', '麻黄', '桂枝'],
+        keywords: [
+            '查药', '查方', '中药', '药材', '功效', '性味', '归经', '用量', '中草药', '草药', '本草',
+            '含什么方剂', '含有', '人参', '黄芪', '当归', '枸杞', '甘草', '白术', '茯苓',
+            '大枣', '陈皮', '半夏', '柴胡', '川芎', '熟地黄', '白芍', '知母', '黄柏', '麻黄', '桂枝'
+        ],
         priority: 8
     },
     [INTENTS.PRESCRIPTION_QUERY]: {
-        keywords: ['方剂', '药方', '配方', '处方', '组成', '汤',
-            '四君子', '六味', '逍遥', '归脾', '补中益气',
-            '参苓白术', '桂枝汤', '麻黄汤', '小柴胡',
-            '方名', '经典方'],
+        keywords: [
+            '方剂', '药方', '配方', '处方', '组成', '汤', '四君子', '六味', '逍遥',
+            '归脾', '补中益气', '参苓白术', '桂枝汤', '麻黄汤', '小柴胡', '白虎汤',
+            '一贯煎', '血府逐瘀', '生脉散', '玉屏风', '酸枣仁汤', '方名', '经典方'
+        ],
         priority: 8
     },
     [INTENTS.CONSTITUTION_INFO]: {
-        keywords: ['体质', '气虚', '阳虚', '阴虚', '血虚', '痰湿',
-            '湿热', '气郁', '血瘀', '特禀', '平和',
-            '体质辨识', '什么体质', '体质类型', '体质特征',
-            '体质调理', '是什么体质'],
+        keywords: [
+            '体质', '气虚', '阳虚', '阴虚', '血虚', '痰湿', '湿热', '气郁', '血瘀',
+            '特禀', '平和', '体质辨识', '什么体质', '体质类型', '体质特征', '体质调理', '黄腻苔'
+        ],
         priority: 9
     },
     [INTENTS.SEASONAL_HEALTH]: {
-        keywords: ['节气', '养生', '季节', '春天', '夏天', '秋天', '冬天',
-            '春季', '夏季', '秋季', '冬季', '立春', '雨水', '惊蛰',
-            '春分', '清明', '谷雨', '立夏', '小满', '芒种',
-            '夏至', '小暑', '大暑', '立秋', '处暑', '白露',
-            '秋分', '寒露', '霜降', '立冬', '小雪', '大雪',
-            '冬至', '小寒', '大寒', '当季', '时令'],
+        keywords: [
+            '节气', '当季', '时令', '春天', '夏天', '秋天', '冬天',
+            '春季', '夏季', '秋季', '冬季', '立春', '雨水', '惊蛰', '春分',
+            '清明', '谷雨', '立夏', '小满', '芒种', '夏至', '小暑', '大暑',
+            '立秋', '处暑', '白露', '秋分', '寒露', '霜降', '立冬', '小雪',
+            '大雪', '冬至', '小寒', '大寒'
+        ],
         priority: 7
     },
     [INTENTS.RECIPE_QUERY]: {
-        keywords: ['药膳', '食疗', '养生汤', '煲汤', '食谱', '养生粥',
-            '怎么吃', '吃什么好', '食补', '进补', '补品',
-            '养生茶', '代茶饮', '药膳食疗'],
+        keywords: [
+            '药膳', '食疗', '养生汤', '煲汤', '食谱', '养生粥', '怎么吃',
+            '吃什么好', '食补', '进补', '养生茶', '代茶饮', '药膳食疗', '看药膳'
+        ],
         priority: 7
     },
     [INTENTS.KNOWLEDGE_QUERY]: {
-        keywords: ['科普', '知识', '了解', '介绍', '什么是', '解释',
-            '中医', '中医理论', '辨证', '望闻问切',
-            '阴阳', '五行', '经络', '穴位', '针灸',
-            '学习', '入门'],
+        keywords: [
+            '科普', '知识', '了解', '介绍', '解释', '中医理论', '望闻问切',
+            '阴阳', '五行', '经络', '穴位', '针灸', '学习', '入门'
+        ],
         priority: 5
     },
-    [INTENTS.NAVIGATION_GUIDE]: {
-        keywords: ['怎么找', '在哪里', '在哪儿', '哪里有', '哪个页面', '怎么去',
-            '怎么用', '怎么操作', '怎么进入', '怎么打开', '怎么看',
-            '找不到', '去哪里', '帮我找', '带我去', '跳转', '导航',
-            '哪里可以', '怎么查', '想看', '想去', '想找',
-            '功能在哪', '页面在哪', '入口在哪', '按钮在哪',
-            '在哪查', '在哪看', '去哪查', '去哪看',
-            '有没有', '有什么功能', '网站怎么用', '不会用',
-            '看不懂', '不知道怎么', '教我', '指导',
-            '首页', '个人中心', '历史记录', '收藏',
-            '登录', '注册', '修改密码', '社区', '问诊', '找医生'],
-        priority: 11
-    },
     [INTENTS.GENERAL]: {
-        keywords: ['你好', 'hello', 'hi', '在吗', '你是谁', '能做什么',
-            '帮助', '谢谢', '感谢', '再见', '拜拜', '嗯', '好的',
-            '你会什么', '你能干什么'],
+        keywords: ['你好', 'hello', 'hi', '在吗', '你是谁', '能做什么', '帮助', '谢谢', '感谢', '再见', '拜拜', '重试'],
         priority: 0
     }
 };
 
-// 九种体质
-const CONSTITUTIONS = ['平和质', '气虚质', '阳虚质', '阴虚质', '痰湿质', '湿热质', '血瘀质', '气郁质', '特禀质'];
-
-// =========================================================================
-//                          意图分类函数
-// =========================================================================
-
 function classifyIntent(message) {
     const msg = message.trim().toLowerCase();
+
+    // 显式“带我去/查看/去xx页”优先走全站导航
+    if (/^(带我去|去|打开|进入|查看全部)/.test(msg) || msg.includes('页面') || msg.includes('入口在哪')) {
+        if (PAGE_GUIDE_TIPS && /当前页面|本页|这一页/.test(msg)) {
+            return INTENTS.PAGE_GUIDE;
+        }
+        return INTENTS.NAVIGATION_GUIDE;
+    }
+
     let bestIntent = INTENTS.GENERAL;
     let bestScore = 0;
-
-    // 检查是否包含症状词（利用同义词表和标准症状列表）
-    const allSymptomWords = [
-        ...Object.keys(synonymMap),
-        ...Object.values(synonymMap),
-        ...standardSymptoms
-    ];
-    const symptomMatchCount = allSymptomWords.filter(w => msg.includes(w)).length;
-
-    // 如果匹配到多个症状词，强制设为症状推荐意图
-    if (symptomMatchCount >= 2) {
-        return INTENTS.SYMPTOM_RECOMMEND;
-    }
 
     for (const [intent, config] of Object.entries(intentPatterns)) {
         let score = 0;
@@ -172,37 +409,47 @@ function classifyIntent(message) {
         }
     }
 
-    // 如果匹配到至少1个症状词且没有更强意图，也走推荐
-    if (symptomMatchCount >= 1 && bestIntent === INTENTS.GENERAL) {
+    const allSymptomWords = [
+        ...Object.keys(synonymMap),
+        ...Object.values(synonymMap),
+        ...standardSymptoms
+    ];
+    const symptomMatchCount = allSymptomWords.filter((w) => msg.includes(w)).length;
+
+    if (bestIntent === INTENTS.GENERAL && symptomMatchCount >= 1) {
         return INTENTS.SYMPTOM_RECOMMEND;
+    }
+    if (symptomMatchCount >= 2 && bestIntent !== INTENTS.NAVIGATION_GUIDE && bestIntent !== INTENTS.PAGE_GUIDE) {
+        return INTENTS.SYMPTOM_RECOMMEND;
+    }
+
+    // 2~7字“xxx汤/丸/散/饮/膏/丹”直接识别为方剂查询
+    if (bestIntent === INTENTS.GENERAL && /^[\u4e00-\u9fa5]{2,7}[汤丸散饮膏丹]$/.test(msg)) {
+        return INTENTS.PRESCRIPTION_QUERY;
+    }
+
+    // 直接输入已知方剂或药材名（未命中其他高优意图时）
+    if (bestIntent === INTENTS.GENERAL) {
+        if (extractPrescriptionName(message)) return INTENTS.PRESCRIPTION_QUERY;
+        if (extractHerbName(message)) return INTENTS.HERB_QUERY;
     }
 
     return bestIntent;
 }
 
 // =========================================================================
-//                          实体提取函数
+//                          实体提取与库级模糊匹配
 // =========================================================================
 
 function extractSymptoms(message) {
-    // 先尝试从消息中解析症状
     const parsed = parseSymptomInput(message);
-    // 如果分割后只有一段（即整句话），用更细粒度的方式提取
     if (parsed.length <= 1) {
-        // 从消息中逐一匹配标准症状和同义词
         const found = [];
-        const allSynonyms = Object.keys(synonymMap);
-        // 先匹配同义词（口语化表达）
-        for (const syn of allSynonyms) {
-            if (message.includes(syn)) {
-                found.push(syn);
-            }
+        for (const syn of Object.keys(synonymMap)) {
+            if (message.includes(syn)) found.push(syn);
         }
-        // 再匹配标准症状
         for (const symptom of standardSymptoms) {
-            if (message.includes(symptom) && !found.includes(symptom)) {
-                found.push(symptom);
-            }
+            if (message.includes(symptom) && !found.includes(symptom)) found.push(symptom);
         }
         if (found.length > 0) return found;
     }
@@ -213,7 +460,6 @@ function extractConstitution(message) {
     for (const c of CONSTITUTIONS) {
         if (message.includes(c)) return c;
     }
-    // 也匹配简写，如"气虚"→"气虚质"
     const shortMap = {
         '气虚': '气虚质', '阳虚': '阳虚质', '阴虚': '阴虚质',
         '血虚': '阴虚质', '痰湿': '痰湿质', '湿热': '湿热质',
@@ -227,7 +473,6 @@ function extractConstitution(message) {
 }
 
 function extractHerbName(message) {
-    // 常见中药材名称列表（用于快速匹配）
     const commonHerbs = [
         '人参', '黄芪', '当归', '枸杞', '甘草', '白术', '茯苓', '大枣',
         '陈皮', '半夏', '柴胡', '川芎', '熟地黄', '白芍', '知母', '黄柏',
@@ -239,7 +484,7 @@ function extractHerbName(message) {
         '天麻', '钩藤', '决明子', '杜仲', '续断', '牛膝', '独活', '羌活',
         '防风', '荆芥', '苍术', '厚朴', '藿香', '佩兰', '附子', '肉桂',
         '干姜', '吴茱萸', '花椒', '艾叶', '益母草', '地黄', '何首乌',
-        '阿胶', '龙眼肉', '酸枣仁', '远志', '合欢皮', '柏子仁'
+        '阿胶', '龙眼肉', '酸枣仁', '远志', '合欢皮', '柏子仁', '白及', '三七', '葛根'
     ];
     for (const herb of commonHerbs) {
         if (message.includes(herb)) return herb;
@@ -257,18 +502,22 @@ function extractPrescriptionName(message) {
         '二陈汤', '平胃散', '藿香正气散', '银翘散', '桑菊饮',
         '龙胆泻肝汤', '导赤散', '白虎汤', '清胃散', '玉屏风散',
         '生脉散', '炙甘草汤', '苓桂术甘汤', '五苓散', '真武汤',
-        '防己黄芪汤', '独活寄生汤', '川芎茶调散', '镇肝熄风汤'
+        '防己黄芪汤', '独活寄生汤', '川芎茶调散', '镇肝熄风汤', '一贯煎'
     ];
     for (const p of commonPrescriptions) {
         if (message.includes(p)) return p;
     }
-    // 模糊匹配 — 如果用户输入"四君子"也能匹配到"四君子汤"
     for (const p of commonPrescriptions) {
         const shortName = p.replace(/[汤丸散饮膏丹]/g, '');
         if (shortName.length >= 2 && message.includes(shortName)) return p;
     }
     return null;
 }
+
+const cleanEntitySearchToken = (message) =>
+    message
+        .replace(/请问|帮我|查一下|查询|看看|介绍|什么是|有什么|有哪些|功效|作用|性味|归经|主治|用法|用量|组成|配方|禁忌|慎用|注意|的|方剂|药材|中药|中草药|？|\?/g, '')
+        .trim();
 
 // =========================================================================
 //                       节气养生数据
@@ -280,30 +529,18 @@ function getCurrentSolarTerm() {
     const day = now.getDate();
 
     const solarTerms = [
-        { name: '小寒', month: 1, startDay: 5 },
-        { name: '大寒', month: 1, startDay: 20 },
-        { name: '立春', month: 2, startDay: 4 },
-        { name: '雨水', month: 2, startDay: 19 },
-        { name: '惊蛰', month: 3, startDay: 6 },
-        { name: '春分', month: 3, startDay: 21 },
-        { name: '清明', month: 4, startDay: 5 },
-        { name: '谷雨', month: 4, startDay: 20 },
-        { name: '立夏', month: 5, startDay: 6 },
-        { name: '小满', month: 5, startDay: 21 },
-        { name: '芒种', month: 6, startDay: 6 },
-        { name: '夏至', month: 6, startDay: 21 },
-        { name: '小暑', month: 7, startDay: 7 },
-        { name: '大暑', month: 7, startDay: 23 },
-        { name: '立秋', month: 8, startDay: 7 },
-        { name: '处暑', month: 8, startDay: 23 },
-        { name: '白露', month: 9, startDay: 7 },
-        { name: '秋分', month: 9, startDay: 23 },
-        { name: '寒露', month: 10, startDay: 8 },
-        { name: '霜降', month: 10, startDay: 23 },
-        { name: '立冬', month: 11, startDay: 7 },
-        { name: '小雪', month: 11, startDay: 22 },
-        { name: '大雪', month: 12, startDay: 7 },
-        { name: '冬至', month: 12, startDay: 22 }
+        { name: '小寒', month: 1, startDay: 5 }, { name: '大寒', month: 1, startDay: 20 },
+        { name: '立春', month: 2, startDay: 4 }, { name: '雨水', month: 2, startDay: 19 },
+        { name: '惊蛰', month: 3, startDay: 6 }, { name: '春分', month: 3, startDay: 21 },
+        { name: '清明', month: 4, startDay: 5 }, { name: '谷雨', month: 4, startDay: 20 },
+        { name: '立夏', month: 5, startDay: 6 }, { name: '小满', month: 5, startDay: 21 },
+        { name: '芒种', month: 6, startDay: 6 }, { name: '夏至', month: 6, startDay: 21 },
+        { name: '小暑', month: 7, startDay: 7 }, { name: '大暑', month: 7, startDay: 23 },
+        { name: '立秋', month: 8, startDay: 7 }, { name: '处暑', month: 8, startDay: 23 },
+        { name: '白露', month: 9, startDay: 7 }, { name: '秋分', month: 9, startDay: 23 },
+        { name: '寒露', month: 10, startDay: 8 }, { name: '霜降', month: 10, startDay: 23 },
+        { name: '立冬', month: 11, startDay: 7 }, { name: '小雪', month: 11, startDay: 22 },
+        { name: '大雪', month: 12, startDay: 7 }, { name: '冬至', month: 12, startDay: 22 }
     ];
 
     let current = solarTerms[solarTerms.length - 1];
@@ -313,9 +550,7 @@ function getCurrentSolarTerm() {
             current = solarTerms[i === 0 ? solarTerms.length - 1 : i - 1];
             break;
         }
-        if (i === solarTerms.length - 1) {
-            current = term;
-        }
+        if (i === solarTerms.length - 1) current = term;
     }
     return current.name;
 }
@@ -323,31 +558,31 @@ function getCurrentSolarTerm() {
 const seasonalAdvice = {
     '春': {
         season: '春季',
-        principle: '春季养生以养肝为主，宜疏肝理气、清淡饮食',
-        foods: '菠菜、韭菜、荠菜、春笋、大枣、枸杞、菊花茶',
-        tips: '早睡早起，适当运动，保持心情舒畅，少食酸涩之物',
+        principle: '养肝护脾为主，宜疏肝理气、减酸增甘',
+        foods: '菠菜、韭菜、荠菜、山药、大枣、枸杞、菊花茶',
+        tips: '早睡早起，户外散步舒展筋骨，保持心情舒畅',
         herbs: '菊花、枸杞、薄荷、柴胡、白芍'
     },
     '夏': {
         season: '夏季',
-        principle: '夏季养生以养心为主，宜清热消暑、益气生津',
-        foods: '绿豆、西瓜、苦瓜、莲子、百合、薏仁粥',
-        tips: '避免暴晒，适当午休，多饮水，饮食清淡，少食冷饮',
+        principle: '养心消暑为主，宜清热生津、兼顾健脾祛湿',
+        foods: '绿豆、苦瓜、莲子、百合、荷叶、薏苡仁',
+        tips: '避开烈日暴晒，适当午休养心，少食过凉冰饮',
         herbs: '金银花、菊花、荷叶、薄荷、西洋参'
     },
     '秋': {
         season: '秋季',
-        principle: '秋季养生以养肺为主，宜滋阴润燥、收敛固精',
-        foods: '梨、百合、银耳、蜂蜜、莲藕、山药、芝麻',
-        tips: '早睡早起，适度锻炼，注意保暖防燥，保持乐观情绪',
+        principle: '养肺润燥为主，宜滋阴生津、收敛固精',
+        foods: '雪梨、百合、银耳、蜂蜜、莲藕、山药、黑芝麻',
+        tips: '早睡早起，防秋凉温差，饮食少辛辣燥烤',
         herbs: '百合、麦冬、沙参、玉竹、石斛'
     },
     '冬': {
         season: '冬季',
-        principle: '冬季养生以养肾为主，宜温补阳气、藏精固本',
-        foods: '羊肉、牛肉、核桃、黑芝麻、桂圆、红枣、山药',
-        tips: '早卧晚起，注意防寒保暖，适度进补，避免过度劳累',
-        herbs: '肉桂、附子、杜仲、巴戟天、鹿茸'
+        principle: '养肾藏精为主，宜温阳御寒、适度平补',
+        foods: '羊肉、核桃、黑芝麻、桂圆、红枣、山药、黑豆',
+        tips: '早卧晚起待日光，护暖腰腹足部，循序进补勿过腻',
+        herbs: '肉桂、杜仲、枸杞、黄芪、当归'
     }
 };
 
@@ -363,693 +598,778 @@ function getSeasonKey() {
 //                     各意图处理器 (Handler)
 // =========================================================================
 
-async function handleSymptomRecommend(message) {
+async function handlePageGuide(context = {}) {
+    const currentPath = context.currentPath || '/';
+    const pageInfo = PAGE_GUIDE_TIPS[currentPath] || {
+        name: findNavByRoute(currentPath)?.name || '平台功能页',
+        summary: '您可以直接在当前页浏览对应中医内容，也可以告诉我您的具体困扰（如“最近失眠”、“查人参”、“看黄腻苔”），我帮您直接转到对应功能页。',
+        steps: [
+            '点击下方快捷入口直达核心辨证或探索页面',
+            '或在对话框输入症状/药材名/方名获取实时解读'
+        ],
+        nextRoutes: ['/tongue', '/recommend', '/knowledge-graph', '/doctors'],
+        suggestions: ['网站有什么功能', '我最近失眠多梦', '四君子汤是什么']
+    };
+
+    const stepsText = pageInfo.steps.map((s, idx) => `${idx + 1}. ${s}`).join('\n');
+    const navigations = pageInfo.nextRoutes
+        .map((r) => findNavByRoute(r))
+        .filter(Boolean)
+        .map((item) => toNavCard(item));
+
+    return {
+        type: 'navigation',
+        content: `📍 您当前所在页面：**${pageInfo.name}**\n\n${pageInfo.summary}\n\n**推荐操作路径：**\n${stepsText}\n\n👇 可点击下方入口继续体验下一步：`,
+        navigations,
+        suggestions: pageInfo.suggestions || ['网站有什么功能', '症状找调理']
+    };
+}
+
+async function handleFollowUpWithEntity(message, lastEntity) {
+    if (!lastEntity || !lastEntity.name) return null;
+
+    const msg = message.trim();
+    // 若用户在新问题中已明确指名新药材、新方剂或跨主题查询，则不强行沿用上一轮实体
+    const hasExplicitNewTopic =
+        Boolean(extractHerbName(msg)) ||
+        Boolean(extractPrescriptionName(msg)) ||
+        /含(?:有)?[\u4e00-\u9fa5]{1,5}的(?:方剂|药方|方子)/.test(msg);
+    if (hasExplicitNewTopic) return null;
+
+    const isGraphFollowUp = /图谱|关系图|配伍关系|在图谱/.test(msg);
+    const isIndicationsFollowUp = /治什么|主治|有什么用|功效|组成|怎么配/.test(msg);
+    const isCautionFollowUp = /禁忌|注意|慎用|副作用|不能吃/.test(msg);
+    const isUsageFollowUp = /怎么喝|怎么吃|用法|用量|煎服/.test(msg);
+    const isSimilarFollowUp = /类似|同类|其他方|含有它|包含它|有哪些方剂/.test(msg);
+
+    if (isGraphFollowUp) {
+        return {
+            type: 'navigation',
+            content: `🕸️ 已为您定位到 **${lastEntity.name}** 在中医药知识图谱中的节点！点击下方卡片可直接漫游它关联的药材、主治症状与体质关系网络：`,
+            navigations: [
+                makeDeepNavCard(
+                    '/knowledge-graph',
+                    `/knowledge-graph?node=${encodeURIComponent(lastEntity.name)}`,
+                    `在图谱中查看「${lastEntity.name}」`,
+                    `以「${lastEntity.name}」为中心展开知识图谱关联`
+                )
+            ].filter(Boolean),
+            entity: lastEntity,
+            suggestions: ['网站有什么功能', '带我去智能体质辨证']
+        };
+    }
+
+    if (lastEntity.type === 'prescription' && (isIndicationsFollowUp || isCautionFollowUp || isUsageFollowUp || isSimilarFollowUp)) {
+        const prescription = await Prescription.findOne({
+            name: { $regex: escapeRegExp(lastEntity.name), $options: 'i' }
+        }).lean();
+
+        if (prescription) {
+            if (isCautionFollowUp) {
+                return {
+                    type: 'prescription',
+                    content: `⚠️ **${prescription.name} · 用药禁忌与注意**\n\n**注意要点**：${prescription.cautions || '请辨证后遵医嘱加减，孕妇及特殊慢病群体使用前建议先进行风控评估。'}\n\n如需系统自动核对孕期/过敏/慢病禁忌，建议前往智能辨证页完成安全筛查。`,
+                    entity: lastEntity,
+                    navigations: [
+                        makeDeepNavCard('/recommend', `/recommend?constitution=${encodeURIComponent(prescription.targetConstitution?.[0] || '平和质')}`, '去做人群安全筛查', '结合个人禁忌档案复核方剂安全性'),
+                        makeDeepNavCard('/doctors', '/doctors', '咨询名医复核', '预约中医师辨证加减')
+                    ].filter(Boolean),
+                    suggestions: ['在知识图谱中看它', '它治什么', '带我去经典方剂库']
+                };
+            }
+
+            if (isUsageFollowUp) {
+                return {
+                    type: 'prescription',
+                    content: `🥣 **${prescription.name} · 煎服法参考**\n\n**参考用法**：${prescription.usage || '水煎温服（具体剂量需遵医嘱因人调整）。'}\n\n**组方药味**：${(prescription.composition || []).map((c) => `${c.herbName}${c.dosage ? ` ${c.dosage}` : ''}`).join('、')}`,
+                    entity: lastEntity,
+                    navigations: [
+                        makeDeepNavCard('/prescriptions', `/prescriptions?search=${encodeURIComponent(prescription.name)}`, `在方剂库查看「${prescription.name}」`)
+                    ].filter(Boolean),
+                    suggestions: ['它的禁忌是什么', '在知识图谱中看它']
+                };
+            }
+
+            if (isSimilarFollowUp) {
+                const related = await Prescription.find({
+                    category: prescription.category,
+                    name: { $ne: prescription.name }
+                }).limit(3).select('name functions category').lean();
+
+                const listText = related.length > 0
+                    ? related.map((r, i) => `${i + 1}. **${r.name}**（${r.category}）— ${r.functions}`).join('\n')
+                    : '暂无同类别其他方剂记录，您可以前往经典方剂库按类别浏览。';
+
+                return {
+                    type: 'prescription',
+                    content: `📜 与 **${prescription.name}** 同属「${prescription.category}」的经典方剂：\n\n${listText}`,
+                    entity: lastEntity,
+                    navigations: [
+                        makeDeepNavCard('/prescriptions', '/prescriptions', '去经典方剂库浏览全部'),
+                        makeDeepNavCard('/knowledge-graph', `/knowledge-graph?node=${encodeURIComponent(prescription.name)}`, `图谱探索「${prescription.name}」`)
+                    ].filter(Boolean),
+                    suggestions: ['网站有什么功能', '带我去智能体质辨证']
+                };
+            }
+
+            const compText = (prescription.composition || [])
+                .map((c) => `${c.herbName}${c.dosage ? ` ${c.dosage}` : ''}${c.role ? `(${c.role})` : ''}`)
+                .join('、');
+
+            return {
+                type: 'prescription',
+                content: `📜 **${prescription.name} · 主治与配伍**\n\n**功效**：${prescription.functions}\n**主治**：${(prescription.indications || []).join('、') || '见临床辨证'}\n**组成**：${compText}`,
+                entity: lastEntity,
+                navigations: [
+                    makeDeepNavCard('/knowledge-graph', `/knowledge-graph?node=${encodeURIComponent(prescription.name)}`, `图谱看「${prescription.name}」`),
+                    makeDeepNavCard('/prescriptions', `/prescriptions?search=${encodeURIComponent(prescription.name)}`, '去方剂库详情查看')
+                ].filter(Boolean),
+                suggestions: ['它的禁忌是什么', '怎么煎服', '类似方剂有哪些']
+            };
+        }
+    }
+
+    if (lastEntity.type === 'herb' && (isSimilarFollowUp || isCautionFollowUp || isUsageFollowUp || isIndicationsFollowUp)) {
+        if (isSimilarFollowUp) {
+            const matchedPrescriptions = await Prescription.find({
+                'composition.herbName': { $regex: escapeRegExp(lastEntity.name), $options: 'i' }
+            }).limit(4).select('name category functions').lean();
+
+            const list = matchedPrescriptions.length > 0
+                ? matchedPrescriptions.map((p, i) => `${i + 1}. **${p.name}**（${p.category}）— ${p.functions}`).join('\n')
+                : `暂未检索到直接含「${lastEntity.name}」的常用方剂。`;
+
+            return {
+                type: 'prescription',
+                content: `🌿 含有 **${lastEntity.name}** 的经典方剂（共展示 ${matchedPrescriptions.length} 首）：\n\n${list}`,
+                entity: lastEntity,
+                navigations: [
+                    makeDeepNavCard('/knowledge-graph', `/knowledge-graph?node=${encodeURIComponent(lastEntity.name)}`, `图谱查看「${lastEntity.name}」所有方剂关系`),
+                    makeDeepNavCard('/prescriptions', `/prescriptions?search=${encodeURIComponent(matchedPrescriptions[0]?.name || '')}`, '去经典方剂库查看')
+                ].filter(Boolean),
+                suggestions: ['它的禁忌是什么', '去本草百科查看', '网站有什么功能']
+            };
+        }
+
+        const herb = await Herb.findOne({ name: { $regex: escapeRegExp(lastEntity.name), $options: 'i' } }).lean();
+        if (herb) {
+            if (isCautionFollowUp) {
+                return {
+                    type: 'herb',
+                    content: `⚠️ **${herb.name} · 使用禁忌提示**\n\n${herb.contraindications || '暂无特殊禁忌录入，临床配伍请遵循“十八反、十九畏”及辨证原则。'}`,
+                    entity: lastEntity,
+                    navigations: [
+                        makeDeepNavCard('/herbs', `/herbs?search=${encodeURIComponent(herb.name)}`, `去本草百科查看「${herb.name}」`)
+                    ].filter(Boolean),
+                    suggestions: ['含它的方剂有哪些', '在知识图谱中看它']
+                };
+            }
+            if (isUsageFollowUp || isIndicationsFollowUp) {
+                return {
+                    type: 'herb',
+                    content: `🌿 **${herb.name} · 主治与用量**\n\n**功效**：${herb.functions}\n**主治**：${herb.indications}\n**参考用量**：${herb.dosage}`,
+                    entity: lastEntity,
+                    navigations: [
+                        makeDeepNavCard('/herbs', `/herbs?search=${encodeURIComponent(herb.name)}`, `去本草百科查看「${herb.name}」`),
+                        makeDeepNavCard('/knowledge-graph', `/knowledge-graph?node=${encodeURIComponent(herb.name)}`, `图谱探索「${herb.name}」`)
+                    ].filter(Boolean),
+                    suggestions: ['含它的方剂有哪些', '它的禁忌是什么']
+                };
+            }
+        }
+    }
+
+    return null;
+}
+
+async function handleSymptomRecommend(message, user = null) {
     const symptoms = extractSymptoms(message);
-    const constitution = extractConstitution(message) || '平和质';
+    const mentionedConstitution = extractConstitution(message);
+    const effectiveConstitution = mentionedConstitution || user?.constitution || '平和质';
+    const usedProfileConstitution = !mentionedConstitution && Boolean(user?.constitution);
 
     if (symptoms.length === 0) {
         return {
             type: 'text',
-            content: '我注意到您可能有一些不适，但我还不太确定具体症状。能描述一下您的症状吗？比如"头痛、失眠、乏力"这样列举，我能更准确地为您推荐。',
-            suggestions: ['头痛失眠', '胃痛腹胀', '咳嗽痰多', '腰膝酸软']
+            content: '请直接告诉我您当前最明显的 1～3 个不适症状（如“**最近头痛失眠**”“**饭后胃胀乏力**”“**手脚冰凉怕冷**”），我可以立即为您匹配参考方剂，并带您去完整辨证或望舌自查：',
+            navigations: [
+                makeDeepNavCard('/recommend', '/recommend', '直接去智能体质辨证', '支持 60 题测评与症状组合分析'),
+                makeDeepNavCard('/tongue', '/tongue', '先去 AI 望舌自查', '上传舌照或点选样本辅助判断体质')
+            ].filter(Boolean),
+            suggestions: ['最近失眠多梦', '饭后胃胀乏力', '手脚冰凉怕冷', '口干口苦长痘']
         };
     }
 
     try {
-        const result = await generateEmbeddingRecommendation(constitution, symptoms, 3);
+        const result = await generateEmbeddingRecommendation(effectiveConstitution, symptoms, 3);
+        const safety = normalizeSafetyProfile({}, user);
+        const safetyAlerts = [];
+        if (safety.isPregnant) safetyAlerts.push('孕期档案');
+        if (safety.isLactating) safetyAlerts.push('哺乳期档案');
+        if (safety.allergies.length > 0) safetyAlerts.push(`过敏原(${safety.allergies.join('、')})`);
+        if (safety.chronicConditions.length > 0) safetyAlerts.push(`慢病史(${safety.chronicConditions.join('、')})`);
+
+        const safetyNote = safetyAlerts.length > 0
+            ? `\n\n🛡️ **安全提示**：检测到您已建档【${safetyAlerts.join('、')}】，建议点击下方「携症状深度辨证」执行完整人群用药禁忌拦截后再作参考。`
+            : '';
+
+        const profileNote = usedProfileConstitution
+            ? `（已自动结合您个人档案中的【${effectiveConstitution}】进行匹配）`
+            : '';
 
         if (result && result.recommendations && result.recommendations.length > 0) {
             const recText = result.recommendations.map((r, i) =>
-                `**${i + 1}. ${r.prescriptionName}**（匹配度：${r.score}分）\n${r.reason}`
+                `**${i + 1}. ${r.prescriptionName}**（匹配度 ${r.score}%）\n${r.reason}`
             ).join('\n\n');
+
+            const topName = result.recommendations[0].prescriptionName;
+            const recommendRoute = `/recommend?constitution=${encodeURIComponent(effectiveConstitution)}&symptoms=${encodeURIComponent(symptoms.join('、'))}`;
 
             return {
                 type: 'recommendation',
-                content: `根据您描述的症状"${symptoms.join('、')}"，结合${constitution}体质特点，为您推荐以下调理方案：\n\n${recText}\n\n⚠️ 以上推荐仅供参考，具体用药请咨询专业中医师。`,
+                content: `根据您描述的症状「${symptoms.join('、')}」与 **${effectiveConstitution}**${profileNote}，为您匹配以下经典调理方向：\n\n${recText}${safetyNote}\n\n⚠️ 以上仅作中医知识检索参考，具体用药请前往辨证页复核或咨询医师。`,
                 data: result.recommendations,
-                suggestions: ['查看更多方剂', '了解我的体质', '什么是' + (result.recommendations[0]?.prescriptionName || '四君子汤')]
-            };
-        } else {
-            return {
-                type: 'text',
-                content: `我识别到您的症状包括"${symptoms.join('、')}"，但暂时没有找到高度匹配的方剂。建议您：\n1. 尝试更详细地描述症状\n2. 到"智能推荐"页面使用完整的推荐功能\n3. 如症状持续，请及时就医`,
-                suggestions: ['换个说法描述症状', '去智能推荐页面', '查看中药材信息']
+                entity: {
+                    type: 'prescription',
+                    name: topName,
+                    constitution: effectiveConstitution,
+                    symptoms
+                },
+                navigations: [
+                    makeDeepNavCard('/recommend', recommendRoute, '携症状深度辨证（含禁忌筛查）', `自动预填【${effectiveConstitution}】与症状「${symptoms.join('、')}」`),
+                    makeDeepNavCard('/knowledge-graph', `/knowledge-graph?node=${encodeURIComponent(topName)}`, `在图谱中查看「${topName}」`, '查看该方剂的君臣佐使与主治网络'),
+                    makeDeepNavCard('/doctors', '/doctors', '预约名医 AI 预问诊', '整理症状后由坐诊医师专业加减')
+                ].filter(Boolean),
+                suggestions: ['它的禁忌是什么', '去 AI 望舌自查', `查看${topName}组成`]
             };
         }
+
+        return {
+            type: 'text',
+            content: `我已提取到您的症状「${symptoms.join('、')}」，当前对话快速检索未命中高分经典方。建议您前往智能辨证页使用完整症状库与问卷联合匹配，或先做一次 AI 望舌辨证：`,
+            navigations: [
+                makeDeepNavCard('/recommend', `/recommend?constitution=${encodeURIComponent(effectiveConstitution)}&symptoms=${encodeURIComponent(symptoms.join('、'))}`, '携带症状进入智能辨证页'),
+                makeDeepNavCard('/tongue', '/tongue', 'AI 望舌辅助判断'),
+                makeDeepNavCard('/doctors', '/doctors', '直接问诊专业医师')
+            ].filter(Boolean),
+            suggestions: ['我最近头痛失眠', '带我去AI望舌辨证', '网站有什么功能']
+        };
     } catch (error) {
         console.error('[Agent] 推荐服务调用失败:', error.message);
         return {
             type: 'text',
-            content: '抱歉，推荐服务暂时出现问题。您可以直接使用系统的"智能推荐"功能，或稍后再试。',
-            suggestions: ['重试', '查看中药材', '了解体质']
+            content: '抱歉，推荐引擎暂时忙碌。您可以直接点击下方卡片前往【智能体质辨证】或【名医 AI 预问诊】：',
+            navigations: [
+                makeDeepNavCard('/recommend', '/recommend', '进入智能体质辨证'),
+                makeDeepNavCard('/doctors', '/doctors', '预约名医预问诊')
+            ].filter(Boolean),
+            suggestions: ['人参有什么功效', '网站有什么功能']
         };
     }
 }
 
 async function handleHerbQuery(message) {
-    const herbName = extractHerbName(message);
+    // 处理“含某药的方剂”直接提问
+    const containMatch = message.match(/含(?:有)?([\u4e00-\u9fa5]{1,5})的(?:方剂|药方|方子)/);
+    if (containMatch && containMatch[1]) {
+        const herbKeyword = containMatch[1];
+        const prescriptions = await Prescription.find({
+            'composition.herbName': { $regex: escapeRegExp(herbKeyword), $options: 'i' }
+        }).limit(4).select('name category functions').lean();
 
-    if (!herbName) {
-        // 返回通用中药材介绍
+        const list = prescriptions.length > 0
+            ? prescriptions.map((p, i) => `${i + 1}. **${p.name}**（${p.category}）— ${p.functions}`).join('\n')
+            : `暂未查到标注含「${herbKeyword}」的常用方剂。`;
+
+        return {
+            type: 'prescription',
+            content: `🌿 检索到含 **${herbKeyword}** 的代表方剂：\n\n${list}`,
+            entity: { type: 'herb', name: herbKeyword },
+            navigations: [
+                makeDeepNavCard('/knowledge-graph', `/knowledge-graph?node=${encodeURIComponent(herbKeyword)}`, `图谱探索「${herbKeyword}」配伍网`),
+                makeDeepNavCard('/herbs', `/herbs?search=${encodeURIComponent(herbKeyword)}`, `去本草百科看「${herbKeyword}」`)
+            ].filter(Boolean),
+            suggestions: [`${herbKeyword}有什么功效`, '在知识图谱中看它', '网站有什么功能']
+        };
+    }
+
+    let herbName = extractHerbName(message);
+    let herb = null;
+
+    if (herbName) {
+        herb = await Herb.findOne({ name: { $regex: escapeRegExp(herbName), $options: 'i' } }).lean();
+    } else {
+        const token = cleanEntitySearchToken(message);
+        if (token.length >= 1 && token.length <= 8 && !/^(查药|查方|药材|中药)$/.test(token)) {
+            herb = await Herb.findOne({
+                $or: [
+                    { name: { $regex: escapeRegExp(token), $options: 'i' } },
+                    { pinyin: { $regex: escapeRegExp(token), $options: 'i' } }
+                ]
+            }).lean();
+            if (herb) herbName = herb.name;
+        }
+    }
+
+    if (!herb) {
         try {
-            const herbs = await Herb.find({}).limit(5).select('name nature taste meridian effect');
-            const list = herbs.map(h => `• **${h.name}**：${h.effect || h.nature || ''}`.substring(0, 80)).join('\n');
+            const herbs = await Herb.find({ name: { $not: /\?/ } })
+                .limit(5)
+                .select('name properties taste functions')
+                .lean();
+            const list = herbs
+                .map((h) => `• **${h.name}**（${h.properties || ''}·${h.taste || ''}）：${(h.functions || '').substring(0, 36)}`)
+                .join('\n');
+
             return {
                 type: 'text',
-                content: `您想了解哪种中药材呢？以下是一些常见中药材：\n\n${list}\n\n请告诉我具体的药材名称，比如"人参有什么功效"。`,
-                suggestions: ['人参', '黄芪', '当归', '枸杞', '甘草']
+                content: `🌿 您想查哪味中药材呢？直接输入名称即可，例如“**白及有什么功效**”“**黄芪怎么用**”。\n\n以下为药房精选药材示例：\n${list}`,
+                navigations: [
+                    makeDeepNavCard('/herbs', '/herbs', '进入本草百科全部检索'),
+                    makeDeepNavCard('/prescriptions', '/prescriptions', '进入经典方剂库')
+                ].filter(Boolean),
+                suggestions: ['人参有什么功效', '黄芪有什么功效', '当归有什么功效', '四君子汤是什么']
             };
         } catch (e) {
             return {
                 type: 'text',
-                content: '您想了解哪种中药材呢？请告诉我药材名称，比如"人参有什么功效"。',
-                suggestions: ['人参', '黄芪', '当归', '枸杞']
+                content: '请直接告诉我具体药材名称，如“人参有什么功效”，或前往【本草百科】检索全部药材。',
+                navigations: [makeDeepNavCard('/herbs', '/herbs', '进入本草百科')].filter(Boolean),
+                suggestions: ['人参有什么功效', '黄芪有什么功效']
             };
         }
     }
 
-    try {
-        const herb = await Herb.findOne({
-            $or: [
-                { name: { $regex: herbName, $options: 'i' } },
-                { pinyin: { $regex: herbName, $options: 'i' } }
-            ]
-        });
+    let info = `🌿 **${herb.name}**`;
+    if (herb.pinyin) info += `（${herb.pinyin}）`;
+    info += '\n\n';
+    if (herb.properties || herb.taste) info += `**性味**：${herb.properties || ''}${herb.taste ? `，${herb.taste}` : ''}\n`;
+    if (herb.meridians && herb.meridians.length > 0) info += `**归经**：${herb.meridians.join('、')}\n`;
+    if (herb.functions) info += `**功效**：${herb.functions}\n`;
+    if (herb.indications) info += `**主治**：${herb.indications}\n`;
+    if (herb.dosage) info += `**用量**：${herb.dosage}\n`;
+    if (herb.contraindications) info += `**禁忌**：${herb.contraindications}\n`;
 
-        if (herb) {
-            let info = `🌿 **${herb.name}**`;
-            if (herb.pinyin) info += `（${herb.pinyin}）`;
-            info += '\n\n';
-            if (herb.nature) info += `**性味**：${herb.nature}\n`;
-            if (herb.taste) info += `**味**：${herb.taste}\n`;
-            if (herb.meridian) info += `**归经**：${Array.isArray(herb.meridian) ? herb.meridian.join('、') : herb.meridian}\n`;
-            if (herb.effect) info += `**功效**：${herb.effect}\n`;
-            if (herb.indication) info += `**主治**：${herb.indication}\n`;
-            if (herb.dosage) info += `**用量**：${herb.dosage}\n`;
-            if (herb.usage) info += `**用法**：${herb.usage}\n`;
-
-            return {
-                type: 'herb',
-                content: info,
-                data: herb,
-                suggestions: ['查看含有' + herb.name + '的方剂', '其他中药材', '药膳推荐']
-            };
-        } else {
-            return {
-                type: 'text',
-                content: `抱歉，暂时没有找到"${herbName}"的详细信息。您可以在"中药材"页面搜索查看。`,
-                suggestions: ['人参', '黄芪', '当归', '查看所有中药材']
-            };
-        }
-    } catch (error) {
-        console.error('[Agent] 中药材查询失败:', error.message);
-        return {
-            type: 'text',
-            content: '查询中药材信息时出现问题，请稍后再试。',
-            suggestions: ['重试', '查看中药材页面']
-        };
-    }
+    return {
+        type: 'herb',
+        content: info.trim(),
+        data: herb,
+        entity: { type: 'herb', name: herb.name },
+        navigations: [
+            makeDeepNavCard('/knowledge-graph', `/knowledge-graph?node=${encodeURIComponent(herb.name)}`, `图谱看「${herb.name}」归经与组方`),
+            makeDeepNavCard('/herbs', `/herbs?search=${encodeURIComponent(herb.name)}`, `去本草百科看「${herb.name}」`)
+        ].filter(Boolean),
+        suggestions: [`含${herb.name}的方剂有哪些`, '它的禁忌是什么', '在知识图谱中看它']
+    };
 }
 
 async function handlePrescriptionQuery(message) {
-    const prescriptionName = extractPrescriptionName(message);
+    let prescriptionName = extractPrescriptionName(message);
+    let prescription = null;
 
-    if (!prescriptionName) {
+    if (prescriptionName) {
+        const coreName = prescriptionName.replace(/[汤丸散饮膏丹]/g, '');
+        prescription = await Prescription.findOne({
+            $or: [
+                { name: prescriptionName },
+                { name: { $regex: escapeRegExp(coreName), $options: 'i' } }
+            ]
+        }).populate('composition.herb', 'name').lean();
+    } else {
+        const token = cleanEntitySearchToken(message);
+        if (token.length >= 2 && token.length <= 10 && !/^(方剂|药方|经典方|经典方剂)$/.test(token)) {
+            prescription = await Prescription.findOne({
+                name: { $regex: escapeRegExp(token), $options: 'i' }
+            }).populate('composition.herb', 'name').lean();
+        }
+    }
+
+    if (!prescription) {
         try {
-            const prescriptions = await Prescription.find({}).limit(5).select('name functions');
-            const list = prescriptions.map(p => `• **${p.name}**：${(p.functions || '').substring(0, 50)}`).join('\n');
+            const prescriptions = await Prescription.find({}).limit(5).select('name category functions').lean();
+            const list = prescriptions
+                .map((p) => `• **${p.name}**（${p.category}）：${(p.functions || '').substring(0, 40)}`)
+                .join('\n');
+
             return {
                 type: 'text',
-                content: `您想了解哪个方剂呢？以下是一些经典方剂：\n\n${list}\n\n请告诉我具体方剂名称，比如"四君子汤是什么"。`,
-                suggestions: ['四君子汤', '六味地黄丸', '逍遥散', '归脾汤']
+                content: `📜 您想查看哪首经典方剂？直接输入方名即可（支持全部库内方剂，如“**玉屏风散是什么**”）：\n\n${list}`,
+                navigations: [
+                    makeDeepNavCard('/prescriptions', '/prescriptions', '去经典方剂库浏览全部'),
+                    makeDeepNavCard('/knowledge-graph', '/knowledge-graph', '去知识图谱看方药关系')
+                ].filter(Boolean),
+                suggestions: ['四君子汤是什么', '六味地黄丸是什么', '逍遥散是什么', '带我去经典方剂库']
             };
         } catch (e) {
             return {
                 type: 'text',
-                content: '请告诉我您想了解的方剂名称，比如"四君子汤"。',
-                suggestions: ['四君子汤', '六味地黄丸', '逍遥散']
+                content: '请告诉我您想了解的具体方剂名称，或点击下方按钮前往经典方剂库查阅。',
+                navigations: [makeDeepNavCard('/prescriptions', '/prescriptions', '去经典方剂库')].filter(Boolean),
+                suggestions: ['四君子汤是什么', '六味地黄丸是什么']
             };
         }
     }
 
-    try {
-        const prescription = await Prescription.findOne({
-            name: { $regex: prescriptionName.replace(/[汤丸散饮膏丹]/g, ''), $options: 'i' }
-        }).populate('composition.herb', 'name');
-
-        if (prescription) {
-            let info = `📋 **${prescription.name}**\n\n`;
-            if (prescription.source) info += `**出处**：${prescription.source}\n`;
-            if (prescription.functions) info += `**功效**：${prescription.functions}\n`;
-            if (prescription.indications && prescription.indications.length > 0) {
-                info += `**主治**：${prescription.indications.join('、')}\n`;
-            }
-            if (prescription.composition && prescription.composition.length > 0) {
-                const herbs = prescription.composition.map(c => {
-                    const name = c.herb?.name || c.herb || '未知';
-                    return c.dosage ? `${name} ${c.dosage}` : name;
-                }).join('、');
-                info += `**组成**：${herbs}\n`;
-            }
-            if (prescription.usage) info += `**用法**：${prescription.usage}\n`;
-
-            return {
-                type: 'prescription',
-                content: info,
-                data: prescription,
-                suggestions: ['这个方剂治什么', '类似的方剂', '查看中药材详情']
-            };
-        } else {
-            return {
-                type: 'text',
-                content: `抱歉，暂时没有找到"${prescriptionName}"的详细信息。`,
-                suggestions: ['四君子汤', '六味地黄丸', '逍遥散', '查看方剂列表']
-            };
-        }
-    } catch (error) {
-        console.error('[Agent] 方剂查询失败:', error.message);
-        return {
-            type: 'text',
-            content: '查询方剂信息时出现问题，请稍后再试。',
-            suggestions: ['重试', '查看方剂页面']
-        };
+    let info = `📜 **${prescription.name}**`;
+    if (prescription.category) info += `（${prescription.category}）`;
+    info += '\n\n';
+    if (prescription.source) info += `**出处**：${prescription.source}\n`;
+    if (prescription.functions) info += `**功效**：${prescription.functions}\n`;
+    if (prescription.indications && prescription.indications.length > 0) {
+        info += `**主治**：${prescription.indications.join('、')}\n`;
     }
-}
-
-async function handleConstitutionInfo(message) {
-    const constitution = extractConstitution(message);
-
-    if (!constitution) {
-        return {
-            type: 'text',
-            content: '中医将人的体质分为九种类型：\n\n' +
-                '1. **平和质** — 阴阳气血调和，身体健康\n' +
-                '2. **气虚质** — 元气不足，容易疲乏、气短\n' +
-                '3. **阳虚质** — 阳气不足，手脚发凉、怕冷\n' +
-                '4. **阴虚质** — 阴液亏少，口燥咽干、手足心热\n' +
-                '5. **痰湿质** — 痰湿凝聚，体形肥胖、腹部松软\n' +
-                '6. **湿热质** — 湿热内蕴，面垢油光、口苦口臭\n' +
-                '7. **血瘀质** — 血行不畅，肤色晦暗、易生斑点\n' +
-                '8. **气郁质** — 气机郁滞，情绪低落、多愁善感\n' +
-                '9. **特禀质** — 先天特殊，容易过敏\n\n' +
-                '您可以告诉我想了解哪种体质，或者去做"体质辨识"问卷测试。',
-            suggestions: ['气虚质', '阳虚质', '阴虚质', '去做体质测试']
-        };
+    if (prescription.composition && prescription.composition.length > 0) {
+        const herbs = prescription.composition.map((c) => {
+            const name = c.herb?.name || c.herbName || '药材';
+            const roleTag = c.role ? `(${c.role})` : '';
+            return c.dosage ? `${name} ${c.dosage}${roleTag}` : `${name}${roleTag}`;
+        }).join('、');
+        info += `**组成**：${herbs}\n`;
     }
+    if (prescription.usage) info += `**用法**：${prescription.usage}\n`;
+    if (prescription.cautions) info += `**注意**：${prescription.cautions}\n`;
 
-    const description = constitutionService.getConstitutionDescription(constitution);
-
-    if (description) {
-        let info = `🏷️ **${constitution}**\n\n`;
-        if (description.characteristics) {
-            info += `**特征**：${Array.isArray(description.characteristics) ? description.characteristics.join('、') : description.characteristics}\n\n`;
-        }
-        if (description.advice) {
-            info += `**调理建议**：${Array.isArray(description.advice) ? description.advice.join('；') : description.advice}\n\n`;
-        }
-        if (description.diet) {
-            info += `**饮食建议**：${Array.isArray(description.diet) ? description.diet.join('、') : description.diet}\n\n`;
-        }
-        if (description.avoidFood) {
-            info += `**忌食**：${Array.isArray(description.avoidFood) ? description.avoidFood.join('、') : description.avoidFood}\n`;
-        }
-
-        // 如果描述信息不够丰富，补充通用信息
-        if (info.split('\n').length <= 4) {
-            info = getConstitutionFallbackInfo(constitution);
-        }
-
-        return {
-            type: 'constitution',
-            content: info,
-            data: { constitution, description },
-            suggestions: [`${constitution}适合吃什么`, `${constitution}的方剂`, '做体质测试']
-        };
-    } else {
-        return {
-            type: 'constitution',
-            content: getConstitutionFallbackInfo(constitution),
-            suggestions: [`${constitution}适合吃什么`, '其他体质', '做体质测试']
-        };
-    }
+    return {
+        type: 'prescription',
+        content: info.trim(),
+        data: prescription,
+        entity: { type: 'prescription', name: prescription.name },
+        navigations: [
+            makeDeepNavCard('/knowledge-graph', `/knowledge-graph?node=${encodeURIComponent(prescription.name)}`, `图谱看「${prescription.name}」关系网络`),
+            makeDeepNavCard('/prescriptions', `/prescriptions?search=${encodeURIComponent(prescription.name)}`, `去方剂库查看「${prescription.name}」`)
+        ].filter(Boolean),
+        suggestions: ['它的禁忌是什么', '怎么煎服', '类似方剂有哪些', '在知识图谱中看它']
+    };
 }
 
 function getConstitutionFallbackInfo(constitution) {
     const info = {
-        '平和质': '🏷️ **平和质**\n\n**特征**：阴阳气血调和，体形匀称，面色红润，精力充沛\n**调理原则**：维持平衡，合理膳食，适量运动\n**饮食建议**：饮食均衡，不偏食，多食五谷杂粮、新鲜蔬果\n**推荐药膳**：山药薏仁粥、枸杞红枣茶',
-        '气虚质': '🏷️ **气虚质**\n\n**特征**：容易疲乏，气短懒言，自汗，舌淡红\n**调理原则**：益气健脾，补气固表\n**饮食建议**：山药、黄芪、大枣、鸡肉、小米\n**忌食**：生冷寒凉、油腻不消化\n**推荐药膳**：黄芪炖鸡、四君子汤、山药排骨汤',
-        '阳虚质': '🏷️ **阳虚质**\n\n**特征**：手脚发凉，畏寒怕冷，喜热饮食，精神不振\n**调理原则**：温补阳气，散寒通络\n**饮食建议**：羊肉、核桃、韭菜、生姜、桂圆\n**忌食**：寒凉食物、冷饮\n**推荐药膳**：当归生姜羊肉汤、桂圆红枣茶',
-        '阴虚质': '🏷️ **阴虚质**\n\n**特征**：口燥咽干，手足心热，喜冷饮，大便干燥\n**调理原则**：滋阴润燥，养阴清热\n**饮食建议**：百合、银耳、梨、鸭肉、蜂蜜\n**忌食**：辛辣燥热、煎炸食物\n**推荐药膳**：银耳百合羹、枸杞菊花茶',
-        '痰湿质': '🏷️ **痰湿质**\n\n**特征**：体形肥胖，腹部松软，痰多，口黏\n**调理原则**：健脾化湿，利湿祛痰\n**饮食建议**：薏苡仁、冬瓜、芡实、山楂、陈皮\n**忌食**：甜腻滋补、油腻食物\n**推荐药膳**：薏仁赤小豆汤、陈皮茶',
-        '湿热质': '🏷️ **湿热质**\n\n**特征**：面垢油光，口苦口臭，易生痤疮，大便粘滞\n**调理原则**：清热利湿，疏肝利胆\n**饮食建议**：绿豆、苦瓜、黄瓜、冬瓜、莲藕\n**忌食**：辛辣刺激、油腻甘甜\n**推荐药膳**：绿豆薏仁汤、菊花决明子茶',
-        '血瘀质': '🏷️ **血瘀质**\n\n**特征**：肤色晦暗，容易出现瘀斑，口唇暗淡\n**调理原则**：活血化瘀，行气通络\n**饮食建议**：山楂、黑木耳、红花、玫瑰花、醋\n**忌食**：寒凉收涩\n**推荐药膳**：山楂红糖水、玫瑰花茶、醋泡黑豆',
-        '气郁质': '🏷️ **气郁质**\n\n**特征**：情绪抑郁，多愁善感，咽中如有异物\n**调理原则**：疏肝理气，开郁散结\n**饮食建议**：玫瑰花、佛手、陈皮、柑橘、薄荷\n**忌食**：收涩酸性食物\n**推荐药膳**：玫瑰花茶、佛手柑茶、薄荷粥',
-        '特禀质': '🏷️ **特禀质**\n\n**特征**：先天禀赋异常，易过敏，如过敏性鼻炎、荨麻疹\n**调理原则**：益气固表，养血消风\n**饮食建议**：大枣、黄芪、灵芝、山药、蜂蜜\n**忌食**：已知过敏食物、辛辣刺激\n**推荐药膳**：黄芪大枣茶、灵芝炖鸡'
+        '平和质': '🏷️ **平和质**\n\n**特征**：阴阳气血调和，体形匀称，面色红润，精力充沛\n**调理原则**：维持平衡，顺应四季，规律作息\n**饮食建议**：五谷杂粮与新鲜果蔬均衡搭配\n**推荐药膳**：山药薏仁粥、枸杞红枣茶',
+        '气虚质': '🏷️ **气虚质**\n\n**特征**：容易疲乏，气短懒言，自汗，舌淡边有齿痕\n**调理原则**：益气健脾，培土生金\n**饮食建议**：山药、黄芪、大枣、小米、莲子\n**忌食**：生冷寒凉、破气耗气之品\n**代表参考**：四君子汤、黄芪炖鸡',
+        '阳虚质': '🏷️ **阳虚质**\n\n**特征**：手脚发凉，畏寒怕冷，喜热饮食，舌淡胖水滑\n**调理原则**：温补阳气，散寒通络\n**饮食建议**：羊肉、核桃、韭菜、生姜、桂圆\n**忌食**：生冷冰饮、苦寒清泻食物\n**代表参考**：金匮肾气丸、当归生姜羊肉汤',
+        '阴虚质': '🏷️ **阴虚质**\n\n**特征**：口燥咽干，手足心热，失眠多梦，舌红少苔\n**调理原则**：滋阴润燥，养阴清虚热\n**饮食建议**：百合、银耳、雪梨、黑芝麻、石斛\n**忌食**：辛辣燥热、煎炸烧烤之物\n**代表参考**：六味地黄丸、银耳百合羹',
+        '痰湿质': '🏷️ **痰湿质**\n\n**特征**：体形偏胖，腹部松软，口黏痰多，苔厚腻\n**调理原则**：健脾化湿，化痰泄浊\n**饮食建议**：薏苡仁、冬瓜、陈皮、茯苓、山楂\n**忌食**：甜腻膏粱厚味、油炸冷饮\n**代表参考**：二陈汤、薏仁赤小豆粥',
+        '湿热质': '🏷️ **湿热质**\n\n**特征**：面垢油光，口苦口臭，易生痤疮，舌偏红苔黄腻\n**调理原则**：清热利湿，疏利肝胆\n**饮食建议**：绿豆、苦瓜、冬瓜、荷叶、赤小豆\n**忌食**：辛辣烧烤、甜腻酒类\n**代表参考**：白虎汤加减、荷叶清暑粥',
+        '血瘀质': '🏷️ **血瘀质**\n\n**特征**：肤色晦暗，口唇暗紫，易生瘀斑，舌有瘀点\n**调理原则**：活血化瘀，行气通络\n**饮食建议**：山楂、黑木耳、玫瑰花、丹参\n**忌食**：过寒凝滞、高脂厚腻\n**代表参考**：血府逐瘀汤、山楂玫瑰饮',
+        '气郁质': '🏷️ **气郁质**\n\n**特征**：情绪低落或急躁焦虑，叹气胸闷，咽有异物感\n**调理原则**：疏肝理气，解郁安神\n**饮食建议**：玫瑰花、佛手、陈皮、柑橘、薄荷\n**忌食**：过分酸涩收敛或生冷之品\n**代表参考**：逍遥散、佛手玫瑰茶',
+        '特禀质': '🏷️ **特禀质**\n\n**特征**：先天禀赋敏感，易过敏性鼻炎、风团或药食过敏\n**调理原则**：益气固表，养血消风\n**饮食建议**：大枣、黄芪、山药、灵芝\n**忌食**：明确致敏食物、辛辣发物\n**代表参考**：玉屏风散、黄芪大枣茶'
     };
-    return info[constitution] || `🏷️ **${constitution}**\n\n请到"体质辨识"页面进行详细的体质评估，获取个性化调理方案。`;
+    return info[constitution] || `🏷️ **${constitution}**\n\n建议前往【智能体质辨证】完成 60 题国标测评，获取精准分型。`;
 }
 
-async function handleSeasonalHealth(message) {
+async function handleConstitutionInfo(message) {
+    let constitution = extractConstitution(message);
+    if (!constitution && /黄腻苔/.test(message)) constitution = '湿热质';
+
+    if (!constitution) {
+        return {
+            type: 'text',
+            content: '☯️ 中医临床将体质划分为九种核心类型，兼夹调理效果更佳：\n\n• **平和质** — 阴阳调和，精力充沛\n• **气虚质** — 乏力气短、舌淡齿痕\n• **阳虚质** — 畏寒肢冷、喜温热\n• **阴虚质** — 口干少津、手足心热\n• **痰湿质** — 腹部松软、苔腻痰多\n• **湿热质** — 面油长痘、口苦苔黄\n• **血瘀质** — 面晦唇紫、舌下脉曲\n• **气郁质** — 情志郁结、叹息胸闷\n• **特禀质** — 过敏体质、易发鼻敏\n\n您想了解哪种体质？也可以通过 AI 望舌或 60 题国标测试快速测出您的倾向：',
+            navigations: [
+                makeDeepNavCard('/tongue', '/tongue', '先去 AI 望舌辨体质', '3 秒识别舌质舌苔对应的体质倾向'),
+                makeDeepNavCard('/recommend', '/recommend', '去做 60 题标准体质测评', '精准算出九种体质转化分')
+            ].filter(Boolean),
+            suggestions: ['气虚质怎么调理', '阴虚质怎么调理', '阳虚质怎么调理', '带我去AI望舌辨证']
+        };
+    }
+
+    const baseSummary = constitutionService.getConstitutionDescription(constitution);
+    const fullGuide = getConstitutionFallbackInfo(constitution);
+    const content = baseSummary && baseSummary !== '暂无详细描述'
+        ? `${fullGuide}\n\n💡 **体质概览**：${baseSummary}`
+        : fullGuide;
+
+    return {
+        type: 'constitution',
+        content,
+        data: { constitution },
+        entity: { type: 'constitution', name: constitution },
+        navigations: [
+            makeDeepNavCard('/recommend', `/recommend?constitution=${encodeURIComponent(constitution)}`, `定制「${constitution}」调理方案`, '带入本身体质并结合症状推荐方剂'),
+            makeDeepNavCard('/recipes', `/recipes?constitution=${encodeURIComponent(constitution)}`, `看「${constitution}」专属药膳`),
+            makeDeepNavCard('/tongue', '/tongue', '去 AI 望舌交叉印证')
+        ].filter(Boolean),
+        suggestions: [`${constitution}适合吃什么药膳`, '在知识图谱中看它', '带我去智能体质辨证']
+    };
+}
+
+async function handleSeasonalHealth() {
     const currentTerm = getCurrentSolarTerm();
     const seasonKey = getSeasonKey();
     const advice = seasonalAdvice[seasonKey];
 
-    let content = `🌿 当前节气：**${currentTerm}**（${advice.season}）\n\n`;
-    content += `**养生原则**：${advice.principle}\n\n`;
-    content += `**推荐食物**：${advice.foods}\n\n`;
-    content += `**养生提示**：${advice.tips}\n\n`;
-    content += `**推荐药材**：${advice.herbs}`;
+    const content = `🌸 当前节气：**${currentTerm}**（${advice.season}）\n\n` +
+        `**养生总则**：${advice.principle}\n` +
+        `**应季饮食**：${advice.foods}\n` +
+        `**起居提醒**：${advice.tips}\n` +
+        `**常用本草**：${advice.herbs}`;
 
     return {
         type: 'seasonal',
         content,
-        suggestions: ['当季药膳推荐', '适合我体质的养生', '查看节气详情']
+        navigations: [
+            makeDeepNavCard('/seasonal', '/seasonal', '进入二十四节气养生馆', '查看各节气深度时令指南与动画预览'),
+            makeDeepNavCard('/recipes', '/recipes', '挑一道应季养生药膳')
+        ].filter(Boolean),
+        suggestions: ['当季适合什么药膳', '九种体质有什么区别', '带我去节气养生馆']
     };
 }
 
 async function handleRecipeQuery(message) {
     try {
+        await ensureRecipesSeeded();
         const constitution = extractConstitution(message);
-        let filtered = [...recipesData];
+        const query = constitution ? { targetConstitution: constitution } : {};
+        let recipes = await Recipe.find(query).limit(3).lean();
 
-        if (constitution) {
-            const constitutionFiltered = filtered.filter(r =>
-                r.targetConstitution && r.targetConstitution.includes(constitution)
-            );
-            if (constitutionFiltered.length > 0) {
-                filtered = constitutionFiltered;
-            }
+        if (recipes.length === 0) {
+            recipes = await Recipe.find().limit(3).lean();
         }
 
-        const recipes = filtered.slice(0, 3);
-
-        if (recipes && recipes.length > 0) {
+        if (recipes.length > 0) {
             const list = recipes.map((r, i) => {
-                let item = `**${i + 1}. ${r.name}**`;
-                if (r.functions) item += `\n功效：${r.functions}`;
-                if (r.ingredients && r.ingredients.length > 0) {
-                    item += `\n食材：${r.ingredients.map(ing => typeof ing === 'object' ? `${ing.name}${ing.amount ? ' ' + ing.amount : ''}` : ing).join('、')}`;
-                }
-                return item;
+                const ingredientsText = (r.ingredients || [])
+                    .map((ing) => (typeof ing === 'object' ? `${ing.name}${ing.amount ? ' ' + ing.amount : ''}` : ing))
+                    .slice(0, 5)
+                    .join('、');
+                return `**${i + 1}. ${r.name}**\n功效：${r.functions || '健脾和胃，日常调养'}${ingredientsText ? `\n食材：${ingredientsText}` : ''}`;
             }).join('\n\n');
+
+            const targetRoute = constitution
+                ? `/recipes?constitution=${encodeURIComponent(constitution)}`
+                : '/recipes';
 
             return {
                 type: 'recipe',
-                content: `🍲 为您推荐以下药膳食疗方案：\n\n${list}\n\n更多药膳可以在"药膳食疗"页面查看。`,
+                content: `🍲 为您精选${constitution ? `适合【${constitution}】的` : ''}药膳食疗方案：\n\n${list}`,
                 data: recipes,
-                suggestions: ['更多食疗方案', '适合气虚的食疗', '季节养生']
-            };
-        } else {
-            return {
-                type: 'text',
-                content: '🍲 药膳食疗是中医"药食同源"理念的实践。目前我可以为您推荐一些经典药膳：\n\n• **黄芪炖鸡** — 益气健脾\n• **山药排骨汤** — 补脾养胃\n• **银耳百合羹** — 滋阴润肺\n• **红枣枸杞粥** — 补血养颜\n\n您可以去"药膳食疗"页面查看更多食疗方案。',
-                suggestions: ['适合我体质的药膳', '季节养生', '查看药膳页面']
+                navigations: [
+                    makeDeepNavCard('/recipes', targetRoute, constitution ? `去药膳馆看全部「${constitution}」食疗` : '去药膳食疗馆查看全部 55 道食谱'),
+                    makeDeepNavCard('/seasonal', '/seasonal', '结合节气看时令食养')
+                ].filter(Boolean),
+                suggestions: ['气虚质适合什么药膳', '阴虚质适合什么药膳', '带我去药膳食疗馆']
             };
         }
     } catch (error) {
         console.error('[Agent] 药膳查询失败:', error.message);
-        return {
-            type: 'text',
-            content: '🍲 推荐几款经典养生药膳：\n\n• **黄芪炖鸡** — 益气健脾\n• **山药排骨汤** — 补脾养胃\n• **银耳百合羹** — 滋阴润肺\n\n更多药膳可以在"药膳食疗"页面查看。',
-            suggestions: ['查看药膳页面', '季节养生', '中药材查询']
-        };
     }
+
+    return {
+        type: 'text',
+        content: '🍲 药膳食疗注重“药食同源”，可点击下方按钮进入药膳食疗馆按体质与汤/粥/茶分类检索全部食谱：',
+        navigations: [makeDeepNavCard('/recipes', '/recipes', '进入药膳食疗馆')].filter(Boolean),
+        suggestions: ['当季养生建议', '带我去药膳食疗馆']
+    };
 }
 
 async function handleKnowledgeQuery(message) {
     try {
-        const searchTerms = message.replace(/什么是|介绍一下|了解|解释|告诉我/g, '').trim();
+        const searchTerms = message.replace(/什么是|介绍一下|了解|解释|告诉我|科普|知识/g, '').trim();
         let articles = [];
 
         if (searchTerms.length > 1) {
+            const safeRegex = escapeRegExp(searchTerms);
             articles = await Knowledge.find({
                 $or: [
-                    { title: { $regex: searchTerms, $options: 'i' } },
-                    { category: { $regex: searchTerms, $options: 'i' } },
-                    { tags: { $regex: searchTerms, $options: 'i' } }
+                    { title: { $regex: safeRegex, $options: 'i' } },
+                    { category: { $regex: safeRegex, $options: 'i' } },
+                    { tags: { $regex: safeRegex, $options: 'i' } }
                 ]
-            }).limit(3).select('title summary category');
+            }).limit(3).select('title summary category').lean();
         }
 
         if (articles.length === 0) {
-            articles = await Knowledge.find({}).limit(3).select('title summary category');
+            articles = await Knowledge.find({}).limit(3).select('title summary category').lean();
         }
 
         if (articles.length > 0) {
             const list = articles.map((a, i) =>
-                `**${i + 1}. ${a.title}**${a.category ? `（${a.category}）` : ''}\n${a.summary ? a.summary.substring(0, 80) + '...' : ''}`
+                `**${i + 1}. ${a.title}**${a.category ? `（${a.category}）` : ''}\n${a.summary ? a.summary.substring(0, 72) + '...' : ''}`
             ).join('\n\n');
 
             return {
                 type: 'knowledge',
-                content: `📚 为您找到以下相关知识：\n\n${list}\n\n更多内容可以在"知识库"页面浏览。`,
+                content: `📚 为您找到以下中医药科普文章：\n\n${list}`,
                 data: articles,
-                suggestions: ['中医基础理论', '养生保健', '查看知识库']
+                navigations: [
+                    makeDeepNavCard('/knowledge', '/knowledge', '进入中医科普库阅读全文'),
+                    makeDeepNavCard('/knowledge-graph', '/knowledge-graph', '去知识图谱立体看关系')
+                ].filter(Boolean),
+                suggestions: ['九种体质有什么区别', '带我去中医科普库', '带我去知识图谱漫游']
             };
         }
-
-        return {
-            type: 'text',
-            content: '📚 中医药是中华民族的瑰宝。您可以到"知识库"页面浏览以下内容：\n\n• 中医基础理论\n• 养生保健知识\n• 常见疾病的中医调理\n• 药食同源科普\n\n请问您想了解哪方面的知识？',
-            suggestions: ['养生知识', '中药材入门', '体质辨识', '查看知识库']
-        };
     } catch (error) {
         console.error('[Agent] 知识查询失败:', error.message);
-        return {
-            type: 'text',
-            content: '获取知识内容时出现问题，您可以直接访问"知识库"页面浏览。',
-            suggestions: ['重试', '查看知识库']
-        };
     }
+
+    return {
+        type: 'text',
+        content: '📚 您可以点击下方入口阅读中医基础理论、经络穴位与常见病症科普：',
+        navigations: [makeDeepNavCard('/knowledge', '/knowledge', '进入中医科普库')].filter(Boolean),
+        suggestions: ['九种体质有什么区别', '网站有什么功能']
+    };
 }
 
-// =========================================================================
-//                    网站导航路由映射表
-// =========================================================================
-
-/**
- * 网站功能导航映射表
- *
- * 将用户可能提到的功能关键词映射到具体的页面路由。
- * 每个条目包含：
- * - route: 前端路由路径
- * - name: 页面/功能中文名称
- * - description: 功能说明文字
- * - icon: 展示图标
- * - keywords: 触发该导航的关键词列表
- * - needLogin: 是否需要登录才能访问
- */
-const navigationMap = [
-    {
-        route: '/',
-        name: '首页',
-        description: '网站首页，可以查看系统概览和快捷入口',
-        icon: '🏠',
-        keywords: ['首页', '主页', '回到首页', '返回首页', '主界面', '回首页'],
-        needLogin: false
-    },
-    {
-        route: '/recommend',
-        name: '智能推荐',
-        description: '根据您的体质和症状，智能推荐适合的中药方剂',
-        icon: '🔍',
-        keywords: ['智能推荐', '推荐', '推荐方剂', '症状推荐', '对症推荐', '推荐药', '找方子'],
-        needLogin: false
-    },
-    {
-        route: '/herbs',
-        name: '中药材大全',
-        description: '浏览和搜索各类中药材的功效、性味、归经等信息',
-        icon: '🌿',
-        keywords: ['中药材', '药材', '查药', '药材大全', '中药', '看药', '找药', '药材查询', '草药', '中草药'],
-        needLogin: false
-    },
-    {
-        route: '/prescriptions',
-        name: '经典方剂',
-        description: '查看经典中医方剂的组成、功效和用法',
-        icon: '📋',
-        keywords: ['方剂', '药方', '经典方', '方剂查询', '查方子', '看方剂', '找方剂', '处方', '开方', '方子'],
-        needLogin: false
-    },
-    {
-        route: '/recipes',
-        name: '药膳食疗',
-        description: '查看适合您的养生药膳食谱和食疗方案',
-        icon: '🍲',
-        keywords: ['药膳', '食疗', '食谱', '养生食谱', '煲汤', '药膳食疗', '食补', '养生粥', '养生茶'],
-        needLogin: false
-    },
-    {
-        route: '/seasonal',
-        name: '节气养生',
-        description: '了解当前节气的养生建议和时令保健知识',
-        icon: '🌸',
-        keywords: ['节气', '节气养生', '当季', '时令', '季节养生', '四季', '二十四节气'],
-        needLogin: false
-    },
-    {
-        route: '/knowledge',
-        name: '知识库',
-        description: '浏览中医药科普文章、养生知识和健康常识',
-        icon: '📚',
-        keywords: ['知识库', '科普', '文章', '知识', '学习', '中医知识', '养生知识', '健康知识', '看文章', '学中医'],
-        needLogin: false
-    },
-    {
-        route: '/community',
-        name: '健康社区',
-        description: '与其他用户交流养生经验、分享健康心得',
-        icon: '👥',
-        keywords: ['社区', '论坛', '交流', '讨论', '发帖', '帖子', '健康社区', '经验分享', '聊天', '问答'],
-        needLogin: false
-    },
-    {
-        route: '/doctors',
-        name: '名医咨询',
-        description: '查看平台入驻医师，可以在线向医生咨询健康问题',
-        icon: '👨‍⚕️',
-        keywords: ['医生', '名医', '找医生', '问医生', '咨询医生', '看医生', '在线问诊', '问诊', '找大夫', '看大夫', '挂号'],
-        needLogin: false
-    },
-    {
-        route: '/algorithm',
-        name: '算法演示',
-        description: '了解系统背后的推荐算法原理和知识图谱技术',
-        icon: '🧪',
-        keywords: ['算法', '演示', '算法演示', '技术', '知识图谱', '原理'],
-        needLogin: false
-    },
-    {
-        route: '/profile',
-        name: '个人中心',
-        description: '查看和修改您的个人资料、头像等信息',
-        icon: '👤',
-        keywords: ['个人中心', '个人信息', '我的', '资料', '头像', '修改资料', '编辑资料', '个人主页', '个人'],
-        needLogin: true
-    },
-    {
-        route: '/history',
-        name: '推荐历史',
-        description: '查看您过去的推荐记录和方剂收藏',
-        icon: '📜',
-        keywords: ['历史', '历史记录', '推荐历史', '记录', '以前的', '之前的', '过去的', '收藏', '我的收藏', '收藏夹'],
-        needLogin: true
-    },
-    {
-        route: '/account-security',
-        name: '账号安全',
-        description: '修改登录密码和管理账号安全设置',
-        icon: '🔒',
-        keywords: ['密码', '修改密码', '改密码', '账号安全', '安全设置', '账号', '换密码'],
-        needLogin: true
-    },
-    {
-        route: '/my-consultations',
-        name: '我的问诊',
-        description: '查看您的在线问诊记录和医生回复',
-        icon: '💬',
-        keywords: ['我的问诊', '问诊记录', '咨询记录', '医生回复'],
-        needLogin: true
-    },
-    {
-        route: '/login',
-        name: '登录',
-        description: '登录您的账号，享受更多个性化服务',
-        icon: '🔑',
-        keywords: ['登录', '登陆', '登入', '怎么登录', '进入账号'],
-        needLogin: false
-    },
-    {
-        route: '/register',
-        name: '注册',
-        description: '注册一个新账号，开始您的中医健康之旅',
-        icon: '📝',
-        keywords: ['注册', '创建账号', '开号', '新用户', '怎么注册'],
-        needLogin: false
-    }
-];
-
-// =========================================================================
-//                      导航指引处理器
-// =========================================================================
-
-/**
- * 处理网站功能导航指引请求
- *
- * 根据用户的自然语言描述，智能匹配最相关的页面/功能，
- * 返回导航卡片列表，前端可渲染为可点击的跳转按钮。
- *
- * @param {string} message 用户输入的消息
- * @returns {Object} 包含导航信息的响应对象
- */
 function handleNavigationGuide(message) {
     const msg = message.trim().toLowerCase();
 
-    // 如果用户只是问"有什么功能"/"网站怎么用"，返回功能总览
-    const overviewKeywords = ['有什么功能', '怎么用', '不会用', '看不懂', '教我用',
-        '指导', '帮助', '有哪些功能', '功能介绍', '网站介绍',
-        '都能干什么', '全部功能'];
-    if (overviewKeywords.some(k => msg.includes(k))) {
+    const overviewKeywords = [
+        '有什么功能', '有哪些功能', '全站导览', '功能总览', '网站怎么用',
+        '网站介绍', '不会用', '看不懂', '新手怎么用', '带我体验', '带我逛'
+    ];
+    if (overviewKeywords.some((k) => msg.includes(k))) {
         return buildNavigationOverview();
     }
 
-    // 逐一匹配导航条目，收集所有匹配项及其匹配得分
     const matches = [];
     for (const nav of navigationMap) {
         let score = 0;
         for (const keyword of nav.keywords) {
             if (msg.includes(keyword.toLowerCase())) {
-                score += keyword.length; // 越长的关键词匹配权重越高
+                score += keyword.length;
             }
         }
-        if (score > 0) {
-            matches.push({ ...nav, score });
-        }
+        if (score > 0) matches.push({ ...nav, score });
     }
 
-    // 按得分降序排序
     matches.sort((a, b) => b.score - a.score);
 
     if (matches.length === 0) {
-        // 未匹配到任何页面，返回功能总览引导
         return buildNavigationOverview();
     }
 
-    if (matches.length === 1 || matches[0].score > (matches[1]?.score || 0) * 1.5) {
-        // 只有一个匹配项，或第一项远超第二项，直接导航
+    if (matches.length === 1 || matches[0].score > (matches[1]?.score || 0) * 1.4) {
         const target = matches[0];
-        const loginTip = target.needLogin
-            ? '\n\n🔐 **温馨提示**：该功能需要登录后使用，如未登录请先登录。'
-            : '';
+        const loginTip = target.needLogin ? '\n\n🔐 **提示**：该功能需要先登录账号后再访问。' : '';
 
         return {
             type: 'navigation',
-            content: `好的，为您找到了 **${target.name}** 页面！${target.icon}\n\n${target.description}${loginTip}\n\n👇 点击下方按钮即可直接前往：`,
-            navigations: [{
-                route: target.route,
-                name: target.name,
-                icon: target.icon,
-                description: target.description,
-                needLogin: target.needLogin
-            }],
-            suggestions: ['还有什么功能', '返回首页', '查看中药材']
+            content: `🧭 为您定位到 **${target.name}**${target.icon}\n\n${target.description}${loginTip}\n\n👇 点击下方卡片即可直接进入：`,
+            navigations: [toNavCard(target)],
+            suggestions: ['网站有什么功能', '当前页面怎么用', '我最近头痛失眠']
         };
     }
 
-    // 多个匹配项，列出前 3 个供选择
     const topMatches = matches.slice(0, 3);
-    const navList = topMatches.map(m =>
-        `${m.icon} **${m.name}**：${m.description}`
-    ).join('\n\n');
+    const navList = topMatches.map((m) => `${m.icon} **${m.name}**：${m.description}`).join('\n');
 
     return {
         type: 'navigation',
-        content: `我找到了以下相关功能，您想去哪个页面呢？\n\n${navList}\n\n👇 点击下方按钮直接前往：`,
-        navigations: topMatches.map(m => ({
-            route: m.route,
-            name: m.name,
-            icon: m.icon,
-            description: m.description,
-            needLogin: m.needLogin
-        })),
-        suggestions: ['还有什么功能', '返回首页']
+        content: `🧭 我为您匹配到以下相关功能入口：\n\n${navList}\n\n👇 点击任一卡片即可直达：`,
+        navigations: topMatches.map((m) => toNavCard(m)),
+        suggestions: ['网站有什么功能', '当前页面怎么用']
     };
 }
 
-/**
- * 构建网站功能总览响应
- *
- * 当用户泛泛地问"有什么功能"或未匹配到具体页面时，
- * 返回所有主要功能的概览导航卡片。
- */
 function buildNavigationOverview() {
-    // 选取核心功能页面（排除登录/注册等辅助页面）
-    const corePages = navigationMap.filter(n =>
-        !['登录', '注册', '算法演示', '账号安全', '我的问诊'].includes(n.name)
-    );
-
-    const overview = corePages.map(p =>
-        `${p.icon} **${p.name}**：${p.description}`
-    ).join('\n\n');
+    const highlightRoutes = ['/tongue', '/recommend', '/knowledge-graph', '/doctors', '/herbs', '/recipes'];
+    const corePages = highlightRoutes.map((r) => findNavByRoute(r)).filter(Boolean);
 
     return {
         type: 'navigation',
-        content: `🗺️ 这是我们网站的主要功能，您可以点击按钮直接前往：\n\n${overview}`,
-        navigations: corePages.map(p => ({
-            route: p.route,
-            name: p.name,
-            icon: p.icon,
-            description: p.description,
-            needLogin: p.needLogin
-        })),
-        suggestions: ['我最近头痛', '人参有什么功效', '气虚怎么调理']
+        content:
+            '🧭 **我是您的「岐黄 AI 向导」** —— 既能直接帮您**辨症状、查方药、看体质**，也能充当您的**全站导游**一键跳转。\n\n' +
+            '💡 **新手推荐体验路线：**\n' +
+            '1️⃣ 先去 **AI 望舌辨证馆**（传舌照或点样本 3 秒测舌象）\n' +
+            '2️⃣ 再进 **智能体质辨证**（60 题测评 + 禁忌风控开方）\n' +
+            '3️⃣ 逛逛 **知识图谱漫游**（点击药材与名方立体关系网）\n' +
+            '4️⃣ 如需临床指导，去 **名医 AI 预问诊** 梳理主诉后预约复核\n\n👇 点击下方功能卡片直接体验：',
+        navigations: corePages.map((p) => toNavCard(p)),
+        suggestions: ['当前页面怎么用', '我最近失眠多梦', '四君子汤是什么']
     };
 }
 
-function handleGeneral(message) {
-    const greetings = ['你好', 'hello', 'hi', '在吗', '嗨'];
-    const whoAre = ['你是谁', '你叫什么', '你会什么', '能做什么', '你能干什么'];
-    const thanks = ['谢谢', '感谢', '多谢'];
-    const bye = ['再见', '拜拜', '拜了'];
-
+function handleGeneral(message, user = null) {
     const msg = message.toLowerCase();
 
-    if (thanks.some(w => msg.includes(w))) {
+    if (['谢谢', '感谢', '多谢'].some((w) => msg.includes(w))) {
         return {
             type: 'text',
-            content: '不客气！😊 很高兴能帮到您。如果还有其他疑问，随时可以问我。',
-            suggestions: ['查看中药材', '了解体质', '药膳推荐']
+            content: '不客气！😊 有任何关于症状调理、查药查方或找不到网站入口的问题，随时召唤我。',
+            navigations: [
+                makeDeepNavCard('/tongue', '/tongue', '去 AI 望舌自查'),
+                makeDeepNavCard('/recommend', '/recommend', '去智能体质辨证')
+            ].filter(Boolean),
+            suggestions: ['网站有什么功能', '我最近头痛失眠']
         };
     }
 
-    if (bye.some(w => msg.includes(w))) {
+    if (['再见', '拜拜', '拜了'].some((w) => msg.includes(w))) {
         return {
             type: 'text',
-            content: '再见！祝您身体健康！🌿 有需要随时来找我～',
-            suggestions: []
+            content: '顺祝安康，起居有时！🌿 有需要随时点右下角「岐黄 AI 向导」唤起我。',
+            suggestions: ['网站有什么功能']
         };
     }
 
-    if (whoAre.some(w => msg.includes(w))) {
-        return {
-            type: 'text',
-            content: '您好！我是**中医药智能助手** 🌿\n\n我可以帮您：\n\n🔍 **症状分析** — 告诉我您的症状，如"头痛、失眠"，我为您推荐合适的方剂\n💊 **中药材查询** — 输入药材名称了解功效、性味、归经\n📋 **方剂查询** — 查询经典方剂的组成和功效\n🧬 **体质咨询** — 了解九种中医体质类型和调理建议\n🍲 **药膳推荐** — 获取养生食疗方案\n🌸 **节气养生** — 了解当前节气的养生之道\n📚 **中医知识** — 浏览中医药科普内容\n🗺️ **功能导航** — 不知道怎么用？告诉我您想做什么，我带您去\n\n试试直接问我问题吧！',
-            suggestions: ['我最近头痛', '人参有什么功效', '我是什么体质', '网站有什么功能']
-        };
+    if (['你是谁', '你叫什么', '你会什么', '能做什么', '你能干什么', '帮我干嘛'].some((w) => msg.includes(w))) {
+        return buildNavigationOverview();
     }
 
-    // 默认欢迎语
+    const userGreeting = user?.username
+        ? `您好，**${user.username}**${user.constitution ? `（当前档案体质：**${user.constitution}**）` : ''}！`
+        : '您好！';
+
     return {
-        type: 'text',
-        content: '您好！我是您的**中医药智能助手** 🌿\n\n有什么我可以帮您的吗？您可以直接描述症状、询问中药材或方剂信息。\n\n🗺️ 如果不知道网站怎么用，也可以问我哦！',
-        suggestions: ['我最近失眠', '人参的功效', '气虚怎么调理', '网站有什么功能']
+        type: 'navigation',
+        content:
+            `${userGreeting}我是您的 **岐黄 AI 向导** 🧭。\n\n` +
+            '• **不清楚怎么使用网站？** 点下方卡片直接跳转，或问我“当前页面怎么用”\n' +
+            '• **想立刻自查健康？** 直接输入症状（如“头痛失眠”）、药材名或方剂名即可',
+        navigations: ['/tongue', '/recommend', '/knowledge-graph', '/doctors']
+            .map((r) => findNavByRoute(r))
+            .filter(Boolean)
+            .map((p) => toNavCard(p)),
+        suggestions: ['网站有什么功能', '当前页面怎么用', '我最近头痛失眠', '人参有什么功效']
     };
 }
 
-/**
- * 对话主线程：消息路由总线
- * 
- * 接收用户原始消息，执行完整的“分类-提取-执行-反馈”闭环。
- * 
- * @param {string} message 用户输入的文本
- * @param {string} userId 用户ID（可选，用于个性化增强）
- * @returns {Promise<Object>} 包含意图类型、Markdown内容及建议选项的响应包
- */
-async function processMessage(message, userId = null) {
+// =========================================================================
+//                       对话主线程：上下文消息路由总线
+// =========================================================================
+
+async function processMessage(message, userOrId = null) {
+    const options =
+        userOrId && typeof userOrId === 'object' && ('user' in userOrId || 'context' in userOrId)
+            ? userOrId
+            : { user: null, context: {} };
+
+    const user = options.user || null;
+    const context = options.context || {};
+
     if (!message || message.trim().length === 0) {
-        return handleGeneral('你好');
+        return {
+            ...handleGeneral('你好', user),
+            intent: INTENTS.GENERAL,
+            timestamp: new Date().toISOString()
+        };
     }
 
+    // 1. 优先尝试基于上一轮实体的多轮追问消解（如“它的禁忌是什么”“在图谱中看它”）
+    const followUpResult = await handleFollowUpWithEntity(message, context.lastEntity);
+    if (followUpResult) {
+        console.log(`[Agent] 命中多轮上下文追踪 (${context.lastEntity?.name}): "${message}"`);
+        return {
+            ...followUpResult,
+            intent: 'contextual_followup',
+            timestamp: new Date().toISOString()
+        };
+    }
+
+    // 2. 识别用户意图并路由到各领域处理器
     const intent = classifyIntent(message);
-    console.log(`[Agent] 用户消息: "${message}" -> 命中意图: ${intent}`);
+    console.log(`[Agent] 用户消息: "${message}" -> 命中意图: ${intent} (页面: ${context.currentPath || '/'})`);
 
     let response;
-
-    // 意图路由分发
     switch (intent) {
+        case INTENTS.PAGE_GUIDE:
+            response = await handlePageGuide(context);
+            break;
+        case INTENTS.NAVIGATION_GUIDE:
+            response = handleNavigationGuide(message);
+            break;
         case INTENTS.SYMPTOM_RECOMMEND:
-            response = await handleSymptomRecommend(message);
+            response = await handleSymptomRecommend(message, user);
             break;
         case INTENTS.HERB_QUERY:
             response = await handleHerbQuery(message);
@@ -1061,7 +1381,7 @@ async function processMessage(message, userId = null) {
             response = await handleConstitutionInfo(message);
             break;
         case INTENTS.SEASONAL_HEALTH:
-            response = await handleSeasonalHealth(message);
+            response = await handleSeasonalHealth();
             break;
         case INTENTS.RECIPE_QUERY:
             response = await handleRecipeQuery(message);
@@ -1069,16 +1389,12 @@ async function processMessage(message, userId = null) {
         case INTENTS.KNOWLEDGE_QUERY:
             response = await handleKnowledgeQuery(message);
             break;
-        case INTENTS.NAVIGATION_GUIDE:
-            response = handleNavigationGuide(message);
-            break;
         case INTENTS.GENERAL:
         default:
-            response = handleGeneral(message);
+            response = handleGeneral(message, user);
             break;
     }
 
-    // 包装元数据并返回
     return {
         ...response,
         intent,
@@ -1089,5 +1405,6 @@ async function processMessage(message, userId = null) {
 module.exports = {
     processMessage,
     classifyIntent,
-    INTENTS
+    INTENTS,
+    PAGE_GUIDE_TIPS
 };

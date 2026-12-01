@@ -1,7 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, CheckCircle2, ChevronRight, Award, Sparkles, Stethoscope } from 'lucide-react';
+import { X, CheckCircle2, ChevronRight, Award, Sparkles, Stethoscope, ShieldAlert, AlertCircle } from 'lucide-react';
 import { buildDoctorsConversionUrl } from '../utils/conversion';
 
 /**
@@ -125,7 +125,7 @@ const RecommendationModal = ({
                                                 </div>
 
                                                 <div className="flex-1">
-                                                    <div className="flex items-center gap-3 mb-2">
+                                                    <div className="flex flex-wrap items-center gap-2 mb-2">
                                                         <h3 className="text-xl font-bold text-gray-800">
                                                             {rec.prescriptionName}
                                                         </h3>
@@ -135,6 +135,18 @@ const RecommendationModal = ({
                                                             }`}>
                                                             匹配度 {rec.score}%
                                                         </span>
+                                                        {rec.safetyAssessment?.blocked && (
+                                                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700">
+                                                                <ShieldAlert className="w-3 h-3" />
+                                                                禁忌拦截
+                                                            </span>
+                                                        )}
+                                                        {!rec.safetyAssessment?.blocked && rec.safetyAssessment?.riskLevel === 'caution' && (
+                                                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+                                                                <AlertCircle className="w-3 h-3" />
+                                                                需慎用
+                                                            </span>
+                                                        )}
                                                     </div>
 
                                                     {rec.details && (
@@ -175,7 +187,11 @@ const RecommendationModal = ({
                                             {/* 查看详情：由父组件决定后续详情展示方式 */}
                                             {rec.details && (
                                                 <button
-                                                    onClick={() => onViewPrescription({ ...rec.details, name: rec.prescriptionName })}
+                                                    onClick={() => onViewPrescription({
+                                                        ...rec.details,
+                                                        name: rec.prescriptionName,
+                                                        safetyAssessment: rec.safetyAssessment
+                                                    })}
                                                     className="opacity-0 group-hover:opacity-100 transition-opacity text-primary hover:text-primary-light flex items-center gap-1 text-sm font-medium"
                                                 >
                                                     详情 <ChevronRight className="w-4 h-4" />

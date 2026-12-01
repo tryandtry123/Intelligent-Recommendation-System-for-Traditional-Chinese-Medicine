@@ -10,6 +10,7 @@
  * 2. 【管理端】：分析系统推荐分布，用于算法调优。
  */
 const mongoose = require('mongoose');
+const { ALL_CONSTITUTIONS } = require('../constants/tcm');
 
 const recommendationSchema = new mongoose.Schema({
     // 关联用户：支持登录用户持久化，同时也支持游客（null）模式
@@ -27,7 +28,7 @@ const recommendationSchema = new mongoose.Schema({
     constitution: {
         type: String,
         required: true,
-        enum: ['平和质', '气虚质', '阳虚质', '阴虚质', '痰湿质', '湿热质', '血瘀质', '气郁质', '特禀质']
+        enum: ALL_CONSTITUTIONS
     },
     // 推荐结果集合：按匹配度降序排列
     recommendations: [{

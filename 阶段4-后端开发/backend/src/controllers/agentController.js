@@ -14,7 +14,7 @@ const { processMessage } = require('../services/agentService');
  */
 exports.chat = async (req, res) => {
     try {
-        const { message } = req.body;
+        const { message, context } = req.body;
 
         // 1. 请求合法性校验
         if (!message || typeof message !== 'string') {
@@ -27,11 +27,11 @@ exports.chat = async (req, res) => {
         // 2. 性能与安全保护：截断过长的聊天输入，防止注入风险或处理超时
         const trimmedMessage = message.trim().substring(0, 500);
 
-        // 3. 上下文识别：获取当前用户 ID（即使未登录也可以使用，实现“游客咨询”功能）
-        const userId = req.user?.id || null;
-
-        // 4. 调用逻辑层：委托 agentService 处理复杂的中医对话逻辑
-        const response = await processMessage(trimmedMessage, userId);
+        // 3. 上下文识别：支持游客与已登录用户（结合用户体质、禁忌档案与前端当前所在页面）
+        const response = await processMessage(trimmedMessage, {
+            user: req.user || null,
+            context: context && typeof context === 'object' ? context : {}
+        });
 
         res.status(200).json({
             success: true,
